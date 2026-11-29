@@ -2660,9 +2660,10 @@ var ENGINE = (function () {
         if (pd.n && (code === 'C' || code === 'K')) cat.push('realisasi tercatat ' + tglTxt(pd.tgl));
         if (it && S(it.cat)) cat.push(S(it.cat));
         else if (S(i.catatan)) cat.push(S(i.catatan));
-        var src = code === 'C' ? sumber(i) : code === 'K' ? (dasar === 'PUSAT' ? '➖ digeser rapat pusat' : '➖ revisi internal') : code === 'S' ? 'potensi tambahan' : '';
+        var src = code === 'C' ? sumber(i) : code === 'K' ? (dasar === 'PUSAT' ? '➖ digeser rapat pusat' : '➖ revisi internal') : code === 'S' ? 'potensi tambahan' : 'tanpa rencana';
+        var nr = code === 'S' || code === 'X' ? '—' : ''; // v2.20 kolom RA yang memang tidak berlaku diisi tanda — (bukan sel kosong)
         var rt = it && S(it.rtgl) ? S(it.rtgl) : planDate(i);
-        rows.push([no, i.pelanggan, i._pro ? i._pro.singkat : '', i.npp, i.nomor, invLabel(i), DEC_KAT[code], src, inAwal && code !== 'S' && code !== 'X' ? ra0 : '', inFinal ? raN : '', code === 'C' ? rt : '', pd.n || '', pd.tgl, cat.join(' · ')]);
+        rows.push([no, i.pelanggan, i._pro ? i._pro.singkat : '', i.npp, i.nomor, invLabel(i), DEC_KAT[code], src, inAwal && code !== 'S' && code !== 'X' ? ra0 : nr, inFinal ? raN : nr, code === 'C' ? rt : nr, pd.n || '', pd.tgl, cat.join(' · ')]);
         A0 += ra0; A += raK; B += raN; Cc += pd.n;
       });
       if (code === 'C' && vd && vd.manual) vd.luar.forEach(function (l) { no++; rows.push([no, l.pelanggan, l.proyek, '', l.nomor || '-', '', DEC_KAT.C, 'RA manual', l.nilai, l.nilai, '', '', '', 'tidak ada no. invoice yang cocok di Monitoring Invoice — RI tidak bisa dicocokkan otomatis']); A0 += l.nilai; A += l.nilai; B += l.nilai; });

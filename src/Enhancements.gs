@@ -292,7 +292,7 @@ function arLeftLabel_(value) {
  *  Laporan ditulis ulang setiap pembaruan, jadi aturan ini (bukan perataan manual) yang berlaku. */
 function arAlignBlock_(sh,b,vals,pw,fmts) {
   var headers={},special={},labels={},tile=/tile/.test(JSON.stringify(b.styles));
-  b.styles.forEach(function(s){for(var k=0;k<(s.n||1);k++){if(s.s==='hdr')headers[s.r+k]=true;if(s.s==='lbl')labels[s.r+k]=true;if(['title','note','stamp','signname','lbl'].indexOf(s.s)>=0)special[s.r+k]=true;}});
+  b.styles.forEach(function(s){for(var k=0;k<(s.n||1);k++){if(s.s==='hdr')headers[s.r+k]=true;if(s.s==='lbl')labels[s.r+k]=true;if(['title','note','stamp','signname','lbl','band'].indexOf(s.s)>=0)special[s.r+k]=true;}});
   var hdrTxt={};Object.keys(headers).forEach(function(r){(b.rows[r]||[]).forEach(function(v,j){var c=physCol_(b,j)-b.c;if(String(v).trim())hdrTxt[c]=String(v).replace(/\s+/g,' ').trim().toUpperCase();});});
   var fmtOf=function(c){for(var j=0;j<vals[0].length;j++)if(physCol_(b,j)-b.c===c)return b.fmt[j]||'';return '';};
   var isDate=function(v){return v instanceof Date||/^\d{4}-\d{2}-\d{2}$/.test(String(v))||/^\d{1,2}[-\/ ](\d{1,2}|[A-Za-z]{3,9})[-\/ ]\d{4}$/.test(String(v));};
@@ -1072,7 +1072,7 @@ function arPushPajak_(res,opt) {
   if(ss.getSpreadsheetTimeZone()!==TZ)ss.setSpreadsheetTimeZone(TZ);
   var put=function(name,rep,t1,t2,idx){
     var sh=ss.getSheetByName(name);if(!sh)sh=ss.insertSheet(name,Math.min(idx,ss.getSheets().length));names.push(name);
-    var key='PJ285_'+ss.getId()+'_'+name,dg=ENGINE.hash(JSON.stringify(rep.blocks.map(function(b){return b.rows;}))+'|'+ENGINE.VERSION+'|RT1');
+    var key='PJ285_'+ss.getId()+'_'+name,dg=ENGINE.hash(JSON.stringify(rep.blocks.map(function(b){return b.rows;}))+'|'+ENGINE.VERSION+'|RT2');
     sh.getRange('A3').setValue('Diperbarui '+stamp+' WIB · Sistem AR CSU v'+ENGINE.VERSION+' · isi file ini ditimpa sistem, jangan diubah manual.');
     if(arProps_().getProperty(key)===dg&&sh.getLastRow()>6)return;
     sh.getRange('A1').setValue(t1).setFontSize(14).setFontWeight('bold').setFontColor(C.navy);

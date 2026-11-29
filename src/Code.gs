@@ -419,6 +419,7 @@ function cellLen_(v, f) {
   if (v === '' || v === null || v === undefined) return 0;
   if (typeof v === 'number') { if (f === 'money' || f === 'money0') return ENGINE.fmtRp(v).length + (v < 0 ? 2 : 0); if (f === 'pct') return 7; if (f === 'num2') return ENGINE.fmtRp(v).length + 3; if (f === 'date') return 11; return String(Math.round(v)).length; }
   if (f === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return 11;
+  var hl = /^=HYPERLINK\("[^"]*","([^"]*)"\)$/.exec(String(v)); if (hl) return hl[1].length + 2; // v2.20 tautan tampil sebagai judulnya (mis. "PDF") — lebar kolom tidak lagi mengikuti panjang URL
   return String(v).length;
 }
 /** posisi kolom fisik untuk kolom logis j (kolom pertama blok ber-"span" menempati beberapa kolom yang digabung) */
