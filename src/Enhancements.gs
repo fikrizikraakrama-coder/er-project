@@ -271,7 +271,7 @@ function apiAfterSave() {
 }
 // ---------------- v2.8.4: cache data aplikasi (CacheService, dipecah per 30.000 karakter)
 function arBootBust_(){try{PropertiesService.getScriptProperties().setProperty('BOOT_VER',String(Date.now()));}catch(e){}}
-function arBootKey_(email){var v='0';try{v=PropertiesService.getScriptProperties().getProperty('BOOT_VER')||'0';}catch(e){}return 'BOOT_'+Utilities.base64EncodeWebSafe(String(email||'-')).slice(0,60)+'_'+v;}
+function arBootKey_(email){var v='0';try{v=PropertiesService.getScriptProperties().getProperty('BOOT_VER')||'0';}catch(e){}return 'BOOT_'+arDigest_(String(email||'-')).slice(0,48)+'_'+v;} // v2.20: sidik SHA-256 dari teks lengkap — sebelumnya base64 dipotong 60 karakter sehingga 'lembar INV|<nomor>' semua invoice berbagi kunci cache yang sama (dokumen yang terbuka tertukar)
 function arCacheGet_(key){try{var c=CacheService.getScriptCache(),n=c.get(key+'#n');if(!n)return null;var ks=[];for(var i=0;i<+n;i++)ks.push(key+'#'+i);var m=c.getAll(ks),s='';for(var j=0;j<ks.length;j++){if(m[ks[j]]==null)return null;s+=m[ks[j]];}return s;}catch(e){return null;}}
 function arCachePut_(key,s,ttl){try{var c=CacheService.getScriptCache(),o={},n=Math.ceil(s.length/30000);if(!n||n>90)return;for(var i=0;i<n;i++)o[key+'#'+i]=s.substr(i*30000,30000);o[key+'#n']=String(n);c.putAll(o,ttl||300);}catch(e){}}
 function arChartsCached_(){try{var j=arProps_().getProperty('DASH_CHARTS');return j?JSON.parse(j):null;}catch(e){return null;}}
