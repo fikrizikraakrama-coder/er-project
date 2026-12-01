@@ -413,6 +413,7 @@ function arPEStatus_(sh,text,alert){var r=sh.getRange('A3:H3');r.setBackground(a
 function arPEResetCutoff_() {
   var id=paramKV_('FILE_PE_ID');if(!id||!id.val)return 0;
   var ss=SpreadsheetApp.openById(id.val),today=Utilities.formatDate(new Date(),TZ,'yyyy-MM-dd'),n=0;
+  var rr=ss.getSheetByName(PE_RARI_NAME);if(rr){var cm=today.substring(0,7)<PE_RARI_MULAI?PE_RARI_MULAI:today.substring(0,7),want=ENGINE.monthLabel(+cm.substring(0,4),+cm.substring(5,7));if(String(rr.getRange('C4').getValue())!==want){rr.getRange('C4').setValue(want);n++;}} // v2.20 RA-RI kembali ke bulan berjalan setiap pagi
   ss.getSheets().forEach(function(sh){var nm=sh.getName();if(nm!=='RINGKASAN'&&!/^\d{3}C \d{4} [A-Z]{2}/.test(nm))return;
     var m=String(sh.getRange('E4').getValue()||''),want=nm==='RINGKASAN'?'HARI INI':'IKUT RINGKASAN';
     if(m===want&&!/^⚠/.test(String(sh.getRange('A3').getValue())))return;
@@ -437,9 +438,38 @@ function arPESelectors_(sh,isSummary,today) {
   var pr=old[0]||sh.protect().setDescription(desc);
   pr.setUnprotectedRanges([c,mode]);pr.removeEditors(pr.getEditors());if(editors.length)pr.addEditors(editors);if(pr.canDomainEdit())pr.setDomainEdit(false);
 }
+/** v2.20 sheet "RA-RI TERMIN" (paling depan) di file P&E: RA yang sudah disetujui Section Head + RI bulan itu; pilihan bulan di C4 (mulai Desember 2026) */
+var PE_RARI_NAME='RA-RI TERMIN',PE_RARI_MULAI='2026-12';
+function arPERariMonths_(today){var o=[],y=+PE_RARI_MULAI.substring(0,4),m=+PE_RARI_MULAI.substring(5,7),ty=+today.substring(0,4),tm=+today.substring(5,7)+1;if(tm>12){tm=1;ty++;}
+  while(y<ty||(y===ty&&m<=tm)){o.push([y+'-'+('0'+m).slice(-2),ENGINE.monthLabel(y,m)]);m++;if(m>12){m=1;y++;}}return o;}
+function arPERari_(ss,res,stamp){
+  var today=res.ctx.today,sh=ss.getSheetByName(PE_RARI_NAME)||ss.insertSheet(PE_RARI_NAME,0),M=arPERariMonths_(today),labels=M.map(function(x){return x[1];});
+  var cur=today.substring(0,7)<PE_RARI_MULAI?PE_RARI_MULAI:today.substring(0,7),c4=sh.getRange('C4'),pick=String(c4.getValue()||'').trim(),ref='';
+  M.forEach(function(x){if(x[1]===pick)ref=x[0];});
+  if(!ref){ref=cur;M.forEach(function(x){if(x[0]===cur)c4.setValue(x[1]);});}
+  if(sh.getMaxColumns()<12)sh.insertColumnsAfter(sh.getMaxColumns(),12-sh.getMaxColumns());
+  sh.getRange('B4').setValue('PILIH BULAN ▸').setFontWeight('bold').setHorizontalAlignment('right');
+  c4.setBackground('#FFF2CC').setFontWeight('bold').setHorizontalAlignment('center').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(labels,true).setAllowInvalid(false).build());
+  var pe=ENGINE.peRARI(res.ctx,ref),y=+ref.substring(0,4),m=+ref.substring(5,7);
+  sh.getRange('A1').setValue('RENCANA & REALISASI TERMIN (RA–RI) · '+ENGINE.monthLabel(y,m).toUpperCase()).setFontSize(14).setFontWeight('bold').setFontColor(C.navy);
+  sh.getRange('A2').setValue('PT Wijaya Karya Beton Tbk · Concrete Services Unit · RA = rencana cair yang disetujui Section Head · RI = uang yang benar-benar masuk bulan itu');
+  sh.getRange('A3').setValue('Diperbarui otomatis '+stamp+' WIB · Sistem AR CSU v'+ENGINE.VERSION+' · isi sheet ini ditimpa sistem; ubah hanya sel kuning (pilih bulan).').setFontColor('#4A5A72');
+  sh.getRange('D4').setValue(pe.status).setFontWeight('bold').setFontColor(pe.ok?'#0A5A0A':'#9C6500').setBackground(pe.ok?'#E2EFDA':'#FFF4D6').setHorizontalAlignment('left');
+  var key='PE_RARI_'+ss.getId(),dg=ENGINE.hash(JSON.stringify(pe.ok?pe.block.rows:pe.status)+'|'+ref+'|'+ENGINE.VERSION+'|R1');
+  if(arProps_().getProperty(key)!==dg){
+    if(pe.ok) writeReport_(sh,{from:5,blocks:[pe.block],wrapCols:[]},'PE_RARI',{key:key});
+    else { var mr=sh.getMaxRows(); if(mr>=5){var cl=sh.getRange(5,1,mr-4,sh.getMaxColumns());try{cl.breakApart();}catch(e){}cl.clear();} sh.getRange('A6').setValue(pe.status).setFontStyle('italic').setFontColor('#4A5A72'); }
+    arProps_().setProperty(key,dg);
+  }
+  sh.setFrozenRows(5);sh.setHiddenGridlines(true);
+  var owner=ss.getOwner(),ed=[];if(owner)ed.push(owner.getEmail());var me=Session.getEffectiveUser().getEmail();if(me)ed.push(me);
+  var desc='AR CSU v2.20 — RA-RI P&E',old=sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).filter(function(p){return p.getDescription()===desc;}),pr=old[0]||sh.protect().setDescription(desc);
+  pr.setUnprotectedRanges([c4]);pr.removeEditors(pr.getEditors());if(ed.length)pr.addEditors(ed);if(pr.canDomainEdit())pr.setDomainEdit(false);
+}
 function arPushPE_(res,npps,onlyName) {
   var ss=derivedFile_('FILE_PE_ID','KARTU PIUTANG CSU — P&E'),today=res.ctx.today,stamp=arNow_(),rs=sheetIn_(ss,'RINGKASAN',0),cache={};
   if(ss.getSpreadsheetTimeZone()!==TZ)ss.setSpreadsheetTimeZone(TZ);
+  if(!onlyName||onlyName===PE_RARI_NAME){try{arPERari_(ss,res,stamp);}catch(e){arDiag_('P&E','Sheet RA-RI TERMIN gagal diperbarui: '+e.message);}if(onlyName===PE_RARI_NAME)return 1;}
   arPESelectors_(rs,true,today);
   var cutoff=arPECutoff_(rs,today,today);
   var at=function(d){return cache[d]||(cache[d]=d===today?res:ENGINE.computeAt(res.ctx._input||readAll_(),d));};
@@ -450,7 +480,7 @@ function arPushPE_(res,npps,onlyName) {
     arPEStatus_(rs,cutoff<today?'⚠ POSISI PER '+cutoff+' — BUKAN HARI INI ('+today+'). Pilih HARI INI di E4 untuk posisi terbaru; setiap pagi pilihan tanggal kembali ke HARI INI.':'Posisi '+cutoff+' (hari ini) · diperbarui '+stamp+' WIB · berdasarkan data sumber terkini; bukan arsip master historis.',cutoff<today);
     writeReport_(rs,sum,'RINGKASAN',{key:'PE28_'+ss.getId()+'_RINGKASAN'});rs.setFrozenRows(7); rs.setHiddenGridlines(true);
   }
-  var all=ss.getSheets(),list=ENGINE.proyekAR(res.ctx).sort(),names=['RINGKASAN'],count=0,start=Date.now();
+  var all=ss.getSheets(),list=ENGINE.proyekAR(res.ctx).sort(),names=[PE_RARI_NAME,'RINGKASAN'],count=0,start=Date.now();
   arPERenamed_(ss,res,all);
   list.forEach(function(n,ix){
     var p=res.ctx.M.pro[n];if(!p)return;
@@ -474,7 +504,7 @@ function arPushPE_(res,npps,onlyName) {
     arProps_().setProperty(key,digest);count++;
   });
   // Never delete old project tabs: closed projects remain available for historical review.
-  ss.getSheets().forEach(function(sheet){if(names.indexOf(sheet.getName())>=0){sheet.setColumnWidth(5,Math.max(190,sheet.getColumnWidth(5)));sheet.getRange('E4').setWrap(true);}});
+  ss.getSheets().forEach(function(sheet){if(names.indexOf(sheet.getName())>=0&&sheet.getName()!==PE_RARI_NAME){sheet.setColumnWidth(5,Math.max(190,sheet.getColumnWidth(5)));sheet.getRange('E4').setWrap(true);}});
   // proyek ARSIP (selesai sebelum sistem): tab kartunya disembunyikan, tidak dihapus
   var arsipN=Object.keys(res.ctx.M.arsip||{});
   if(arsipN.length)ss.getSheets().forEach(function(sheet){var nm=sheet.getName();if(arsipN.some(function(n){return nm.indexOf(n)===0;})&&!sheet.isSheetHidden()){try{sheet.hideSheet();}catch(e){}}});
@@ -509,6 +539,8 @@ function onPEEditV28(e) {
   if(!e||!e.range||!e.source||!e.triggerUid||String(e.triggerUid)!==PropertiesService.getScriptProperties().getProperty('AR_PE_TRIGGER_ID'))return;
   var id=paramKV_('FILE_PE_ID');if(!id||e.source.getId()!==id.val)return;
   var r=e.range,sh=r.getSheet(),name=sh.getName();
+  if(name===PE_RARI_NAME){if(r.getRow()!==4||r.getColumn()>3||r.getLastColumn()<3)return;var lk=arLock_();if(!lk.tryLock(25000)){sh.getRange('A3').setValue('MENUNGGU PEMBARUAN — sistem sibuk; dicoba pada sinkron berikutnya.');return;}
+    try{sh.getRange('A3').setValue('MEMPERBARUI — bulan baru sedang dihitung… ('+arNow_()+')');arPushPE_(compute_(),null,PE_RARI_NAME);}catch(err){sh.getRange('A3').setValue('BELUM DIPERBARUI — '+err.message);}finally{lk.releaseLock();}return;}
   if(name!=='RINGKASAN'&&!/^\d{3}C \d{4} [A-Z]{2}/.test(name))return;
   if(r.getRow()>4||r.getLastRow()<4||r.getColumn()>5||r.getLastColumn()<3)return;
   var lock=arLock_();if(!lock.tryLock(25000)){sh.getRange('A3').setValue('MENUNGGU PEMBARUAN — sistem sibuk; akan dicoba pada sinkron berikutnya.');return;}

@@ -156,7 +156,7 @@ var ENGINE = (function () {
   };
   var MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   var OPT = {
-    validasi: ['✓ CAIR', '◇ CADANGAN', '→ BULAN DEPAN', '⏸ HOLD'],
+    validasi: ['TARGET CAIR', 'POTENSI TAMBAHAN', 'GESER', 'ADA KENDALA'],
     status_inv: ['AKTIF', 'BATAL'], /* v2.6: STATUS DOKUMEN otomatis — pembatalan lewat aplikasi */ tutup: ['CLOSE MANUAL'], lunas: ['✓'], alokasi: ['OTOMATIS', 'NETTO', 'PPN'], jenis_trx: ['PINDAH BUKU', 'KOMPENSASI'], aktif_pro: ['YA', 'TIDAK', 'SELESAI', 'ARSIP'],
     jenis: ['PROGRES', 'UANG MUKA', 'RETENSI', 'LAINNYA'], jenis_add: ['TAMBAH', 'KURANG', 'WAKTU', 'LAINNYA'], template: ['UMUM', 'IKK', 'KIDOH', 'FAJARPUTERA', 'WIKA-WITON'],
     ret_pos: ['AWAL', 'AKHIR', 'TIDAK ADA'], dasar_pph: ['SETELAH RETENSI', 'SEBELUM RETENSI'], yatidak: ['YA', 'TIDAK'],
@@ -1592,7 +1592,7 @@ var ENGINE = (function () {
     var belum = list.filter(function (i) { return !dk(i); });
     var f = function (i) { return i._res.rencana_net; }, inf = function (L) { return L.length + ' inv · Rp ' + fmtRp(sumBy(L, f)); };
     var sum = [['PERIODE', 'JUMLAH INVOICE HARUS CAIR', 'TOTAL RENCANA CAIR (DPP − PPh, TANPA PPN)', 'TUNGGAKAN (JT SEBELUM BULAN INI)', 'JATUH TEMPO DI BULAN INI', 'ESTIMASI (JT BELUM ADA)',
-      '✓ CAIR (VALIDASI SECTION HEAD F&HR)', '◇ CADANGAN', '⏸ HOLD · → BULAN DEPAN', vdM ? '☐ TIDAK ADA DI LEMBAR VALIDASI' : (pendM && pendM.status === 'MENUNGGU' ? '⏳ MENUNGGU VALIDASI SECTION HEAD F&HR' : '☐ BELUM DIVALIDASI SECTION HEAD F&HR'), 'PERKIRAAN KAS MASUK — SELURUH PIUTANG TERBUKA (INCL. PPN, SETELAH PPh)'],
+      'TARGET CAIR (DISETUJUI SECTION HEAD F&HR)', 'POTENSI TAMBAHAN', 'ADA KENDALA · GESER', vdM ? '☐ TIDAK ADA DI LEMBAR VALIDASI' : (pendM && pendM.status === 'MENUNGGU' ? '⏳ MENUNGGU VALIDASI SECTION HEAD F&HR' : '☐ BELUM DIVALIDASI SECTION HEAD F&HR'), 'PERKIRAAN KAS MASUK — SELURUH PIUTANG TERBUKA (INCL. PPN, SETELAH PPh)'],
       [sel.label, list.length, sumBy(list, f), sumBy(tung, f), sumBy(bln, f), sumBy(est, f), inf(appr), inf(wait), inf(usul), inf(belum), sumBy(open, function (i) { return i._res.sisa; })]];
     var blocks = [block(8, 1, sum, { styles: [sty(0, 'hdr'), sty(1, 'kpi')], fmt: { 1: 'int', 2: 'money', 3: 'money', 4: 'money', 5: 'money', 10: 'money' }, span: 2 })];
     var ag = { '0 – 30 hari': [0, 0, 0], '31 – 60 hari': [0, 0, 0], '61 – 90 hari': [0, 0, 0], '> 90 hari': [0, 0, 0] };
@@ -2402,13 +2402,13 @@ var ENGINE = (function () {
 
   // ================================================================== v2.5: VALIDASI RENCANA CAIR PER INVOICE, RA/RI GABUNGAN, KINERJA & PERINGATAN DINI
   /** keputusan Section Head per invoice */
-  var DEC = { C: '✓ CAIR', S: '◇ CADANGAN', N: '→ BULAN DEPAN', H: '⏸ HOLD' }, DEC_ORDER = ['C', 'S', 'H', 'N'];
+  var DEC = { C: 'TARGET CAIR', S: 'POTENSI TAMBAHAN', N: 'GESER', H: 'ADA KENDALA' } /* v2.20 istilah keuangan tanpa simbol; label lama (✓ CAIR dst.) tetap terbaca usulCode */, DEC_ORDER = ['C', 'S', 'H', 'N'];
   var VGRP = { A: 'Tunggakan (jatuh tempo sebelum awal bulan)', B: 'Jatuh tempo bulan ini', C: 'Jatuh tempo belum ada (waiting submit / belum tanda terima)', D: 'Jatuh tempo bulan depan dan seterusnya' };
   /** isi kolom USULAN AR → kode (nilai lama "✓ MASUK RENCANA" / "✗ TUNDA" tetap dikenali) */
   function usulCode(v) {
     var u = U(v); if (!u) return '';
-    if (/HOLD|TAHAN/.test(u)) return 'H';
-    if (/CADANG/.test(u)) return 'S';
+    if (/HOLD|TAHAN|KENDALA/.test(u)) return 'H';
+    if (/CADANG|POTENSI/.test(u)) return 'S';
     if (/BULAN DEPAN|TUNDA|TIDAK MASUK|GESER/.test(u)) return 'N';
     if (/CAIR|MASUK/.test(u)) return 'C';
     return '';
@@ -2524,7 +2524,7 @@ var ENGINE = (function () {
       if (pd.n > 0 && (ue === 'C' || ue === 'S') && !(rtgl >= sel.start && rtgl <= sel.end)) rtgl = pd.tgl;
       var def = ue || (px ? px.d : 'N'), defA = px && px.d === 'H' ? px.a : '';
       // lembar yang sudah diajukan: nilai, usulan & pilihan awal mengikuti isi saat diajukan (yang diputuskan = yang diajukan)
-      if (sn) { ua = S(sn.ua); ue = S(sn.u); carry = S(sn.carry); prevTxt = S(sn.prev) || prevTxt; def = S(sn.def) || def; defA = S(sn.defA); rtgl = S(sn.rtgl); cat = S(sn.cat); pf = S(sn.p); }
+      if (sn) { var rgT = D(i.rencana); ua = S(sn.ua); ue = S(sn.u); carry = S(sn.carry); prevTxt = S(sn.prev) || prevTxt; def = S(sn.def) || def; defA = S(sn.defA); rtgl = rgT >= sel.start && rgT <= sel.end ? rgT : S(sn.rtgl); cat = S(sn.cat); pf = S(sn.p); } // v2.20 tanggal cair diisi setelah disetujui
       return { nomor: i.nomor, pelanggan: i.pelanggan, npp: i.npp, proyek: i._pro ? i._pro.singkat : '', invke: invLabel(i), tgl: i.tgl, jt: jt, rencana: planDate(i), grp: sn ? (S(sn.grp) || grp) : grp,
         nilai: sn ? N(sn.nilai) : aw.net, sisa: sn ? N(sn.sisa) : aw.kas, status: i._res.status, catatan: cat, rtgl: rtgl, p: pf, cur: px ? px.d : '', curP: px ? S(px.it.p) : '', curT: px ? S(px.it.rtgl) : '', curC: px ? S(px.it.cat) : '', regU: usulCode(i.validasi), regT: D(i.rencana), regC: S(i.catatan), ua: ua, usul: ue, carry: carry, prev: prevTxt, paid: pd.n, paidTgl: pd.tgl,
         def: def, defA: defA, dec: sn ? (S(sn.dec) || def) : def, alasan: sn ? (S(sn.dec) ? S(sn.alasan) : (S(sn.alasan) || defA)) : defA, inSnap: !!sn,
@@ -2583,9 +2583,10 @@ var ENGINE = (function () {
   function valCheckUsulan(d, opt) {
     var sh = opt && opt.flow === 'SH', al = (opt && opt.plan && opt.plan.al) || {};
     // v2.9 alur Section Head: tanggal wajib hanya untuk ✓ RA; "Dalam Proses Penyelesaian" wajib beralasan
-    var bad = d.items.filter(function (x) { return !x.gone && (x.usul === 'C' || (!sh && x.usul === 'S')) && !(x.rtgl >= d.start && x.rtgl <= d.end); });
+    // v2.20: alur Section Head — tanggal cair diisi AR SETELAH RA disetujui (tidak wajib saat diajukan)
+    var bad = sh ? [] : d.items.filter(function (x) { return !x.gone && (x.usul === 'C' || x.usul === 'S') && !(x.rtgl >= d.start && x.rtgl <= d.end); });
     if (sh) { var nh = d.items.filter(function (x) { return !x.gone && x.usul === 'H' && !S(al[normInv(x.nomor)]); }); if (nh.length) return nh.length + ' invoice "Dalam Proses Penyelesaian" belum ada alasannya (' + nh.slice(0, 3).map(function (x) { return x.nomor; }).join(', ') + ') — minta Section Head melengkapi.'; }
-    if (bad.length) return bad.length + ' invoice ' + (sh ? '✓ RA' : '✓ CAIR / ◇ CADANGAN') + ' belum ada rencana tanggal cair di ' + d.label + ' (' + bad.slice(0, 3).map(function (x) { return x.nomor; }).join(', ') + (bad.length > 3 ? ', …' : '') + ').';
+    if (bad.length) return bad.length + ' invoice ' + (sh ? 'Target Cair' : 'Target Cair / Potensi Tambahan') + ' belum ada rencana tanggal cair di ' + d.label + ' (' + bad.slice(0, 3).map(function (x) { return x.nomor; }).join(', ') + (bad.length > 3 ? ', …' : '') + ').';
     if (U(opt && opt.dasar) === 'PUSAT' && !D(opt.tglRapat)) return 'Isi tanggal rapat pusat (dasar revisi: hasil rapat pusat).';
     return '';
   }
@@ -2647,7 +2648,7 @@ var ENGINE = (function () {
       if (vd && vd.manual) return 'RA manual';
       if (!vd || !v0 || v0 === vd) return 'usulan unit';
       if (awalC[k]) return 'usulan unit';
-      return p === '+' || dasar === 'PUSAT' ? '➕ rapat pusat' + (tRapat ? ' ' + tglTxt(tRapat).substring(0, 5) : '') : '➕ revisi internal';
+      return p === '+' || dasar === 'PUSAT' ? 'tambahan rapat pusat' + (tRapat ? ' ' + tglTxt(tRapat).substring(0, 5) : '') : 'tambahan revisi internal';
     };
     var sec = function (code, title, list) {
       st.push(sty(rows.length, 'band')); rows.push([title + ' · ' + list.length + ' invoice']);
@@ -2661,9 +2662,9 @@ var ENGINE = (function () {
         if (pd.n && (code === 'C' || code === 'K')) cat.push('realisasi tercatat ' + tglTxt(pd.tgl));
         if (it && S(it.cat)) cat.push(S(it.cat));
         else if (S(i.catatan)) cat.push(S(i.catatan));
-        var src = code === 'C' ? sumber(i) : code === 'K' ? (dasar === 'PUSAT' ? '➖ digeser rapat pusat' : '➖ revisi internal') : code === 'S' ? 'potensi tambahan' : 'tanpa rencana';
+        var src = code === 'C' ? sumber(i) : code === 'K' ? (dasar === 'PUSAT' ? 'digeser rapat pusat' : 'revisi internal') : code === 'S' ? 'potensi tambahan' : 'tanpa rencana';
         var nr = code === 'S' || code === 'X' ? '—' : ''; // v2.20 kolom RA yang memang tidak berlaku diisi tanda — (bukan sel kosong)
-        var rt = it && S(it.rtgl) ? S(it.rtgl) : planDate(i);
+        var rgT = D(i.rencana), rt = rgT >= sel.start && rgT <= sel.end ? rgT : (it && S(it.rtgl) ? S(it.rtgl) : '—'); // v2.20 tanggal cair diisi setelah disetujui; kosong = —
         rows.push([no, i.pelanggan, i._pro ? i._pro.singkat : '', i.npp, i.nomor, invLabel(i), DEC_KAT[code], src, inAwal && code !== 'S' && code !== 'X' ? ra0 : nr, inFinal ? raN : nr, code === 'C' ? rt : nr, pd.n || '', pd.tgl, cat.join(' · ')]);
         A0 += ra0; A += raK; B += raN; Cc += pd.n;
       });
@@ -2671,10 +2672,10 @@ var ENGINE = (function () {
       st.push(sty(rows.length, 'total')); rows.push(['', 'Subtotal ' + DEC_KAT[code], '', '', '', '', '', '', A0 || (code === 'C' || code === 'K' ? 0 : ''), code === 'C' ? B : '', '', Cc, '', '']);
       T[code] = { a0: A0, ra: A, ran: B, ri: Cc };
     };
-    sec('C', '✓ RA FINAL — DIRENCANAKAN CAIR' + (vd ? ' (VALIDASI SECTION HEAD F&HR' + rv(vd) + ')' : ' (JATUH TEMPO S.D. AKHIR BULAN)'), ra);
-    if (keluar.length) sec('K', '➖ DIKELUARKAN DARI RA SAAT REVISI' + (dasar === 'PUSAT' ? ' (RAPAT PUSAT)' : ''), keluar); else T.K = { a0: 0, ra: 0, ran: 0, ri: 0 };
-    sec('S', '◇ POTENSI INKASO TAMBAHAN — TIDAK DITARGETKAN, DIUPAYAKAN CAIR BILA MEMUNGKINKAN', cad);
-    sec('X', '✚ DI LUAR RA — CAIR TANPA RENCANA', luar);
+    sec('C', 'TARGET CAIR (RA FINAL)' + (vd ? ' — DISETUJUI SECTION HEAD F&HR' + rv(vd) : ' — JATUH TEMPO S.D. AKHIR BULAN'), ra);
+    if (keluar.length) sec('K', 'DIKELUARKAN DARI RA SAAT REVISI' + (dasar === 'PUSAT' ? ' (RAPAT PUSAT)' : ''), keluar); else T.K = { a0: 0, ra: 0, ran: 0, ri: 0 };
+    sec('S', 'POTENSI TAMBAHAN — TIDAK DITARGETKAN, DIUPAYAKAN CAIR BILA MEMUNGKINKAN', cad);
+    sec('X', 'CAIR DI LUAR RA — TANPA RENCANA', luar);
     var tri = T.C.ri + T.K.ri + T.S.ri + T.X.ri, a0 = T.C.a0 + T.K.a0;
     st.push(sty(rows.length, 'total')); rows.push(['', 'TOTAL RA / RI ' + monthLabel(sel.y, sel.m).toUpperCase(), '', '', '', '', '', '', a0, T.C.ran, '', tri, '', T.C.ran ? 'PENCAPAIAN ' + pctTxt(tri / T.C.ran) + ' (TOTAL RI ÷ RA FINAL)' : '']);
     // RA awal dalam DPP − PPh, tambahan & dikeluarkan
@@ -2690,7 +2691,7 @@ var ENGINE = (function () {
       ['+ Tambahan' + (dasar === 'PUSAT' ? ' rapat pusat' : ' revisi') + ' (' + nT + ' invoice, DPP − PPh)', tamN],
       ['− Dikeluarkan saat revisi (' + keluar.length + ' invoice, DPP − PPh)', kelN],
       ['RA FINAL (DPP − PPh)' + (vd ? ' — ' + vd.rec.id + rv(vd) : ''), T.C.ran],
-      ['RI atas ✓ RA final (nominal cair, incl. PPN)', T.C.ri], ['RI dari ◇ potensi inkaso tambahan', T.S.ri], ['RI ✚ di luar RA', T.X.ri + T.K.ri], ['TOTAL RI (seluruh uang masuk bulan ini, incl. PPN)', tri],
+      ['RI atas Target Cair (RA final, nominal cair, incl. PPN)', T.C.ri], ['RI dari Potensi Tambahan', T.S.ri], ['RI cair di luar RA', T.X.ri + T.K.ri], ['TOTAL RI (seluruh uang masuk bulan ini, incl. PPN)', tri],
       ['PENCAPAIAN = TOTAL RI ÷ RA FINAL (angka utama, sama dengan laporan ke pusat)', T.C.ran ? tri / T.C.ran : ''],
       ['Pencapaian terhadap RA awal = TOTAL RI ÷ RA awal (pembanding)', a0n ? tri / a0n : ''],
       ['RA = DPP − PPh per invoice (format rapat / pusat). RI = nominal uang yang benar-benar masuk (termasuk PPN), termasuk cadangan & yang cair di luar RA; pindah buku & kompensasi tidak dihitung. RA awal = lembar pertama yang disetujui bulan ini; RA final = revisi terakhir yang disetujui.' + (sel.end >= ctx.today ? ' Bulan berjalan: angka masih bergerak sampai akhir bulan.' : ''), '']];
@@ -2698,7 +2699,41 @@ var ENGINE = (function () {
     smB.cellFmt = [[9, 1, 'pct'], [10, 1, 'pct']];
     return { from: 8, blocks: [block(8, 1, rows, { styles: st, fmt: { 8: 'money', 9: 'money', 10: 'date', 11: 'money', 12: 'date' } }), smB], wrapCols: [14], minW: { 14: 30 } };
   }
-  var DEC_KAT = { C: '✓ RA', S: '◇ POTENSI TAMBAHAN', X: '✚ DI LUAR RA', K: '➖ DIKELUARKAN' };
+  /** v2.20 sheet "RA-RI TERMIN" file P&E: hanya RA yang SUDAH DISETUJUI Section Head (atau RA Manual); RI = seluruh uang masuk bulan itu.
+   *  out: { ok, label, status, block } — block siap ditulis writeReport_ (kolom NILAI RA, PENJELASAN = judul tagihan, tanggal kosong = —) */
+  function peRARI(ctx, ref) {
+    var y = +String(ref).substring(0, 4), m = +String(ref).substring(5, 7), sel = { y: y, m: m, start: monthStart(y, m), end: monthEnd(y, m), label: monthLabel(y, m) };
+    var vd = (ctx.valDec || {})[ref], hdr = ['NO', 'PELANGGAN', 'PROYEK', 'NPP', 'TGL INVOICE', 'NO INVOICE', 'NILAI RA', 'UMUR (HARI)', 'PENJELASAN', 'RENCANA TGL CAIR', 'NOMINAL CAIR (RI)', 'TGL CAIR'];
+    var byK = {}; ctx.invs.forEach(function (i) { if (!i._batal) byK[normInv(i.nomor)] = i; });
+    if (!vd) return { ok: false, label: sel.label, status: 'RA ' + sel.label + ' belum disetujui Section Head — sheet terisi otomatis setelah RA disetujui.' };
+    var ra = [], inRA = {};
+    Object.keys(vd.map || {}).forEach(function (k) { if (vd.map[k].d === 'C' && byK[k]) { ra.push(byK[k]); inRA[k] = 1; } });
+    var byTgl = function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : 0; };
+    ra.sort(byTgl);
+    var luar = ctx.invs.filter(function (i) { return !i._batal && !inRA[normInv(i.nomor)] && paidInMonth(i, sel).n > 0; }).sort(byTgl);
+    var rows = [hdr], st = [sty(0, 'hdr')], no = 0, tRA = 0, tRI = 0, riRA = 0, riL = 0;
+    var umur = function (i) { return i.tgl ? Math.max(0, diffDays(ctx.today < sel.end ? ctx.today : sel.end, i.tgl)) : ''; };
+    st.push(sty(rows.length, 'band')); rows.push(['TARGET CAIR (RA) · ' + (ra.length + (vd.manual ? vd.luar.length : 0)) + ' invoice']);
+    ra.forEach(function (i) {
+      no++; var k = normInv(i.nomor), x = vd.map[k], it = x ? x.it : null, v = raVal(i, it, sel.start).net, pd = paidInMonth(i, sel), rgT = D(i.rencana);
+      var rt = rgT >= sel.start && rgT <= sel.end ? rgT : (it && S(it.rtgl) >= sel.start && S(it.rtgl) <= sel.end ? S(it.rtgl) : '—');
+      rows.push([no, i.pelanggan, i._pro ? i._pro.singkat : '', i.npp, i.tgl, i.nomor, rnd(v), umur(i), invLabel(i), rt, pd.n || '', pd.tgl || '']);
+      tRA += rnd(v); riRA += pd.n;
+    });
+    if (vd.manual) vd.luar.forEach(function (l) { no++; rows.push([no, l.pelanggan, l.proyek, '', '', l.nomor || '—', rnd(l.nilai), '', 'RA manual (tanpa no. invoice yang cocok)', '—', '', '']); tRA += rnd(l.nilai); });
+    st.push(sty(rows.length, 'total')); rows.push(['', 'TOTAL RA (' + (no) + ' invoice)', '', '', '', '', tRA, '', '', '', riRA, '']);
+    st.push(sty(rows.length, 'band')); rows.push(['CAIR DI LUAR RA · ' + luar.length + ' invoice']);
+    luar.forEach(function (i) { no++; var pd = paidInMonth(i, sel); rows.push([no, i.pelanggan, i._pro ? i._pro.singkat : '', i.npp, i.tgl, i.nomor, '—', '—', invLabel(i), '—', pd.n, pd.tgl]); riL += pd.n; });
+    tRI = riRA + riL;
+    st.push(sty(rows.length, 'total')); rows.push(['', 'TOTAL RI BULAN INI (seluruh uang masuk)', '', '', '', '', '', '', '', '', tRI, '']);
+    st.push(sty(rows.length, 'total')); rows.push(['', 'PENCAPAIAN = TOTAL RI ÷ TOTAL RA', '', '', '', '', '', '', '', '', tRA ? tRI / tRA : '', '']);
+    var rvN = vd.v2 && !vd.manual ? ' · Rev.' + pad(N(vd.rec._data.rev), 2) : '';
+    var status = vd.manual ? 'RA ' + sel.label + ' = sheet RA Manual (lembar rapat di luar aplikasi)' : 'RA DISETUJUI Section Head' + rvN + ' · ' + S(vd.rec.putus_waktu).substring(0, 10).split('-').reverse().join('-') + (isDelegasi(vd.rec) ? ' (a.n. Section Head)' : '');
+    var b = block(5, 1, rows, { styles: st, fmt: { 4: 'date', 6: 'money', 7: 'int', 9: 'date', 10: 'money', 11: 'date' } });
+    b.cellFmt = [[rows.length - 1, 10, 'pct']];
+    return { ok: true, label: sel.label, status: status, block: b, nRA: ra.length, tRA: tRA, tRI: tRI };
+  }
+  var DEC_KAT = { C: 'TARGET CAIR', S: 'POTENSI TAMBAHAN', X: 'CAIR DI LUAR RA', K: 'DIKELUARKAN DARI RA' };
 
   // ------------------------------------------------------------------ KINERJA PIUTANG & PERINGATAN DINI
   function kinerjaData(ctx) {
@@ -2784,7 +2819,7 @@ var ENGINE = (function () {
       Object.keys(pv.map).forEach(function (k) {
         if (pv.map[k].d !== 'C') return; var i = byK[k]; if (!i) return;
         var got = sumBy(i._pays, function (p) { return p.tgl >= pm.s && p.tgl <= pm.e && !p._nk ? p.nominal : 0; });
-        if (got < 0.5) add('KUNING', 'RENCANA CAIR TIDAK TERCAPAI', i.pelanggan, i.nomor, '✓ CAIR ' + monthLabel(pm.y, pm.m) + ' tetapi tidak ada penerimaan di bulan itu', 'Bahas di validasi bulan ini');
+        if (got < 0.5) add('KUNING', 'RENCANA CAIR TIDAK TERCAPAI', i.pelanggan, i.nomor, 'Target Cair ' + monthLabel(pm.y, pm.m) + ' tetapi tidak ada penerimaan di bulan itu', 'Bahas di validasi bulan ini');
       });
     }
     E.sort(function (a, b) { return (a.lv === 'MERAH' ? 0 : 1) - (b.lv === 'MERAH' ? 0 : 1) || (a.kat < b.kat ? -1 : a.kat > b.kat ? 1 : 0); });
@@ -2808,7 +2843,7 @@ var ENGINE = (function () {
     var r2 = r1 + pr.length + 2, er = [['PERINGATAN DINI (EWS) — ' + K.merah + ' MERAH · ' + K.kuning + ' KUNING'], ['TINGKAT', 'KATEGORI', 'PELANGGAN', 'REFERENSI', 'SINYAL', 'TINDAKAN']];
     if (!K.ews.length) er.push(['✓', 'Tidak ada peringatan', '', '', '', '']);
     K.ews.forEach(function (e) { er.push([(e.lv === 'MERAH' ? '● ' : '● ') + e.lv, e.kat, e.pel, e.ref, e.sinyal, e.tind]); });
-    er.push(['Ambang (Parameter): lewat jatuh tempo > ' + TH.lewat + ' hari · cicilan berhenti > ' + TH.henti + ' hari · ≥ ' + TH.odPel + ' invoice overdue per pelanggan · WAITING SUBMIT > ' + TH.waiting + ' hari · konsentrasi > ' + TH.konsen + '% · ✓ CAIR bulan lalu tidak cair · proyek SELESAI bersaldo / retensi belum ditagih.']);
+    er.push(['Ambang (Parameter): lewat jatuh tempo > ' + TH.lewat + ' hari · cicilan berhenti > ' + TH.henti + ' hari · ≥ ' + TH.odPel + ' invoice overdue per pelanggan · WAITING SUBMIT > ' + TH.waiting + ' hari · konsentrasi > ' + TH.konsen + '% · Target Cair bulan lalu tidak cair · proyek SELESAI bersaldo / retensi belum ditagih.']);
     var eb = block(r2, 1, er, { styles: [sty(0, 'title'), sty(1, 'hdr'), sty(er.length - 1, 'note')] });
     eb.levels = K.ews.map(function (e, ix) { return [2 + ix, e.lv]; });
     blocks.push(eb);
@@ -3509,7 +3544,7 @@ var ENGINE = (function () {
   }
 
   return {
-    tagihanProyekRows: tagihanProyekRows, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, SURAT: SURAT, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
+    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, SURAT: SURAT, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
     MONTHS: MONTHS, CKPN_DEFAULT: CKPN_DEFAULT, kontrakAt: kontrakAt,
     compute: compute, calcInvoice: calcInvoice, kontrakStatus: kontrakStatus, addMonths: addMonths, umRetRows: umRetRows, kpFp: kpFp, rekOf: rekOf, kartuSignBlock: kartuSignBlock, invoiceAmounts: invoiceAmounts, kartuBlocks: kartuBlocks, kartuPlain: kartuPlain,
     jenisTampil: jenisTampil, labelTampil: labelTampil, HDR_LAMA: HDR_LAMA,

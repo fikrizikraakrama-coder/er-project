@@ -516,3 +516,29 @@ test('v2.11: peran KOORDINATOR tersedia & keputusan koordinator tercatat a.n. Se
   assert.strictEqual(ENGINE.isKoord({ catatan: '[DELEGASI a.n. Anas]' }), false);
   assert.strictEqual(ENGINE.isDelegasi({ catatan: '[KOORDINATOR a.n. Anas Afifudin]' }), false);
 });
+
+test('v2.20 RA: label baru tanpa simbol (label lama tetap terbaca), tanggal cair tidak wajib saat diajukan, sheet P&E RA-RI hanya RA disetujui', () => {
+  assert.strictEqual(ENGINE.usulCode('✓ CAIR'), 'C'); assert.strictEqual(ENGINE.usulCode('TARGET CAIR'), 'C');
+  assert.strictEqual(ENGINE.usulCode('◇ CADANGAN'), 'S'); assert.strictEqual(ENGINE.usulCode('POTENSI TAMBAHAN'), 'S');
+  assert.strictEqual(ENGINE.usulCode('⏸ HOLD'), 'H'); assert.strictEqual(ENGINE.usulCode('ADA KENDALA'), 'H');
+  assert.strictEqual(ENGINE.usulCode('→ BULAN DEPAN'), 'N'); assert.strictEqual(ENGINE.usulCode('GESER'), 'N');
+  const input = fixture({ submit: '2026-09-21', validasi: 'TARGET CAIR', rencana: '', invke: 'Progres 5' });
+  let ctx = ENGINE.compute(JSON.parse(JSON.stringify(input))).ctx;
+  assert.strictEqual(ENGINE.peRARI(ctx, '2026-10').ok, false, 'belum disetujui → kosong');
+  const d = ENGINE.packageFor(ctx, 'VAL', '2026-10', { fresh: true, sh: true });
+  assert.strictEqual(d.items[0].usul, 'C');
+  assert.strictEqual(ENGINE.valCheckUsulan(d, { flow: 'SH', plan: { al: {} } }), '', 'tanpa tanggal tetap boleh diajukan');
+  const snap = ENGINE.valSnapshot(d, { flow: 'SH', plan: {}, items: [] });
+  ENGINE.valApplyDecisions(snap, snap.items.map(i => ({ nomor: i.nomor, d: i.u || 'N', a: '' })));
+  input.approvals = [row(ENGINE.APPR, { id: 'APV-00001', waktu: '2026-10-02 09:00', jenis: 'VALIDASI RENCANA CAIR', ref: '2026-10', sidik: ENGINE.valSidik(d.fp, snap.items), oleh: 'maker@kantor.co.id', status: 'DISETUJUI', putus_oleh: 'sh@kantor.co.id', putus_waktu: '2026-10-02 10:00', data: JSON.stringify(snap) })];
+  ctx = ENGINE.compute(JSON.parse(JSON.stringify(input))).ctx;
+  let pe = ENGINE.peRARI(ctx, '2026-10');
+  assert.ok(pe.ok); assert.match(pe.status, /DISETUJUI/);
+  let r = pe.block.rows; assert.deepStrictEqual(r[0].slice(6, 7), ['NILAI RA']);
+  assert.strictEqual(r[2][8], 'Progres 5'); assert.strictEqual(r[2][9], '—', 'tanggal belum diisi = —'); assert.strictEqual(r[2][6], snap.items[0].nilai);
+  // tanggal cair diisi SETELAH disetujui (kolom RENCANA TGL CAIR) → tampil, lembar tidak dianggap berubah
+  input.register[0][ENGINE.REG.cols.findIndex(c => c[0] === 'rencana')] = '2026-10-20';
+  const res2 = ENGINE.compute(JSON.parse(JSON.stringify(input)));
+  pe = ENGINE.peRARI(res2.ctx, '2026-10'); assert.strictEqual(pe.block.rows[2][9], '2026-10-20');
+  const pk = ENGINE.packageFor(res2.ctx, 'VAL', '2026-10'); assert.strictEqual(pk.berubah, false); assert.strictEqual(pk.items[0].rtgl, '2026-10-20');
+});

@@ -2589,6 +2589,15 @@ function apiRaPlanSave(ref, pl, action) { arRequireAccess_();
       if (items.length) writeUsulan_({ items: items, noDraft: true });
       rp.cic = cic; rp.al = al; rp.pj = pj; rp.note = String(pl.note || '').trim().slice(0, 500); rp.init = true; rp.arAt = now; rp.arBy = me; rp.st = 'AR';
       rp.rev = !!pl.rev; rp.dasar = rp.rev && /^(PUSAT|INTERNAL)$/.test(String(pl.dasar || '')) ? String(pl.dasar) : ''; rp.tglRapat = rp.dasar === 'PUSAT' && /^\d{4}-\d{2}-\d{2}$/.test(String(pl.tglRapat || '')) ? String(pl.tglRapat) : '';
+    } else if (action === 'ar-date') {
+      // v2.20: tanggal rencana cair diisi AR SETELAH RA disetujui — hanya kolom RENCANA TGL CAIR, keputusan & nilai RA tidak berubah (tanpa approval ulang)
+      if (pend) throw new Error('RA ' + ref + ' masih menunggu persetujuan Section Head (' + pend.id + '). Tanggal cair diisi setelah disetujui.');
+      var fin = A.rows.some(function (r) { return String(r.jenis).toUpperCase() === ENGINE.DOC.VAL && String(r.ref) === ref && String(r.status).toUpperCase() === 'DISETUJUI'; });
+      if (!fin) throw new Error('RA ' + ref + ' belum disetujui Section Head.');
+      var y0 = +ref.substring(0, 4), m0 = +ref.substring(5, 7), d0 = ref + '-01', d1 = ref + '-' + ('0' + new Date(Date.UTC(y0, m0, 0)).getUTCDate()).slice(-2);
+      var dates = (pl.items || []).map(function (x) { var d = String(x.d || ''); return { nomor: x.nomor, d: /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= d0 && d <= d1 ? d : '' }; }).filter(function (x) { return x.nomor; });
+      if (dates.length) writeUsulan_({ items: dates, noDraft: true });
+      rp.dateAt = now; rp.dateBy = me;
     } else throw new Error('Tindakan tidak dikenal.');
     raPlanSet_(ref, rp);
     out = { ok: true, at: now, plan: rp };
