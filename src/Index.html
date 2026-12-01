@@ -732,7 +732,7 @@ table.cpt{width:100%;border-collapse:collapse}.cpt th{font-size:10.5px;text-tran
 .rat .rat-t tr.rat-plus td{background:#F7F0FD}
 @media(max-width:1250px){.rp-sum,.rp-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rp-pill{display:inline-block;border-radius:8px;padding:3px 8px;font-weight:800;font-size:11px;background:#EEF2F6;color:#6A7A8E}
-.rp-d small{margin-top:4px}.rp-dt{color:#33475B!important}.rp-dt.m{color:#9AA7B8!important}.rp-dhint{font-size:12px;color:#5B6B80;align-self:center}
+.rp-d small{margin-top:4px}.rp-dt{color:#33475B!important}.rp-dt.m{color:#9AA7B8!important}.rp-dhint{font-size:12px;color:#5B6B80;align-self:center}.rp-shc{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:700;color:#8A5A00;background:#FDF3D7;border-radius:5px;padding:1px 6px}
 .rp-date{border:1.5px solid #0F6E78;border-radius:8px;padding:4px 6px;font:inherit;font-size:12px;margin-top:4px;width:138px}.rp-date.bad{border:1.5px dashed #E8743B;background:#FFF8F1}
 .rp-in{width:100%;border:1px dashed #CBD5E1;border-radius:8px;padding:5px 8px;font:inherit;font-size:12px;background:#fff}.rp-in.rs{border-color:#B793E6;background:#FAF6FF}.rp-in.need{border-style:solid;border-color:#E8743B}
 .rp-nt{font-size:12px;color:#33475B}.rp-nt.rs{color:#5B2F99}
@@ -4053,13 +4053,13 @@ function planRender() {
     w.innerHTML = h; planBind(); return;
   }
   if (!PKG || PKG.kind !== 'VAL') { w.innerHTML = h + '</div></div>'; planBind(); return; }
-  var P = PKG, a = P.appr, pl = P.plan || {}, st = planStage(), eDec = st === 1 && role === 'ar', eDate = st === 4 && role === 'ar' && !P.legacy, ePj = eDec, isRev = planIsRev();
+  var P = PKG, a = P.appr, pl = P.plan || {}, st = planStage(), eDec = st === 1 && role === 'ar', eDate = st === 4 && role === 'ar' && !P.legacy, ePj = eDec, isRev = planIsRev(), eSh = st === 3 && role === 'sh', eD = eDec || eSh; // v2.20 Section Head boleh mengubah keputusan per invoice sebelum approve
   var who = st === 1 ? (role === 'ar' ? '👤 Giliran Anda · ' + (isRev ? 'susun revisi RA' : 'susun RA') : '⏳ AR sedang menyusun RA') : st === 3 ? (role === 'sh' ? '👤 Giliran Anda · approval' : '⏳ Menunggu approval Section Head') : '✓ RA final';
   h = h.replace('<h2>Rencana Termin (RA)</h2>', '<h2>Rencana Termin (RA) <span class="rp-who' + (/Giliran/.test(who) ? ' on' : '') + '">' + who + '</span></h2>');
   h += '<span class="sp"></span><button class="btn" type="button" data-rpdl="pdf">' + ico('download') + 'PDF Lembar RA–RI</button><button class="btn rp-xl" type="button" data-rpdl="xlsx">' + ico('download') + 'Excel Lembar RA–RI</button><button class="btn" type="button" data-rpdl="png" title="Gambar PNG untuk management review (WhatsApp / presentasi)">' + ico('download') + 'Gambar RA–RI</button></div>';
   // alur 3 langkah (v2.9.5): AR menyusun → Section Head approval → RA final (unduh PDF / Excel, TTD basah)
   var fs = isRev ? [['AR Officer', 'menyusun revisi · dasar rapat pusat / internal'], ['Finalkan revisi', 'tanpa approval — Section Head mengetahui di rapat'], ['RA final', 'unduh PDF / Excel · TTD basah']]
-    : [['AR Officer', 'menyusun RA: Target Cair / Potensi Tambahan / Geser / Ada Kendala'], ['Section Head', 'melihat & approve (atau kembalikan + catatan)'], ['RA final', 'unduh PDF / Excel · TTD basah']], fi = st === 1 ? 0 : st === 3 ? 1 : 2;
+    : [['AR Officer', 'menyusun RA: Target Cair / Potensi Tambahan / Geser / Ada Kendala'], ['Section Head', 'melihat, boleh ubah keputusan per invoice, lalu approve (atau kembalikan + catatan)'], ['RA final', 'unduh PDF / Excel · TTD basah']], fi = st === 1 ? 0 : st === 3 ? 1 : 2;
   h += '<div class="rp-flow">' + fs.map(function (f, i) { var s = i < fi || (st === 4 && i === 2) ? 'dn' : i === fi ? 'on' : ''; return (i ? '<i class="' + (i <= fi ? 'd' : '') + '"></i>' : '') + '<div class="' + s + '"><b>' + (s === 'dn' ? '✓' : i + 1) + '</b><span><strong>' + f[0] + '</strong>' + f[1] + '</span></div>'; }).join('') + '</div>';
   // banner
   if (pl.back && st === 1) h += '<div class="rp-ban r">↩ <b>' + esc(pl.back) + '</b></div>';
@@ -4095,29 +4095,29 @@ function planRender() {
         var v = PLAN.W[x.nomor], sub = c.k === 'C' ? esc(x.invke) + (v.d ? ' · cair ' + esc(tgS(v.d)) : '') : c.k === 'H' ? esc(v.al || '(alasan belum diisi)') : c.k === 'S' ? 'diupayakan, di luar angka RA' : 'jadwal ' + esc(planBln(planNextRef(ref)));
         return '<div><span><b>' + esc(titleCaseS(x.pelanggan).replace(/^PT\s+/, '').replace(/\s*\(Persero\)/i, '').replace(/\s+Tbk$/i, '')) + ' · ' + esc(short(x.nomor)) + '</b>' + (v.pct ? ' <i class="rp-cc">Cicilan ' + v.ke + '/' + v.kn + ' · ' + v.pct + '%</i>' : '') + (x.p ? ' ' + pTagR(x.p) : '') + '<small>' + sub + '</small></span><b>' + nfDot(planVal(x, v)) + '</b></div>';
       }).join('') : '<div class="e">—</div>') + '</div><div class="t"><span>Total</span><b>' + nfDot(tot) + '</b></div></div>';
-    }).join('') + '</div><div class="rp-sfoot"><button class="btn sm" type="button" data-rpfull="1">Lihat daftar lengkap per invoice</button></div>';
+    }).join('') + '</div><div class="rp-sfoot"><button class="btn sm primary" type="button" data-rpfull="1">Lihat &amp; ubah keputusan per invoice</button><span class="rp-dhint" style="margin-left:10px">Section Head bisa mengganti Target Cair / Potensi Tambahan / Geser / Ada Kendala sebelum approve</span></div>';
   } else {
   h += '<div class="rp-tb"><input id="rpQ" placeholder="Cari pelanggan, proyek, invoice, NPP…" value="' + esc(PLAN.q) + '">' + F.map(function (f) { return '<button type="button" class="rp-ch ' + f[2] + (PLAN.f === f[0] ? ' on' : '') + '" data-rpf="' + f[0] + '">' + f[1] + '<em>' + base.filter(function (x) { return fm(x, f[0]); }).length + '</em></button>'; }).join('') +
-    (eDec ? '<span class="rp-bulk">' + nSel + ' dipilih · jadikan ' + RAK.map(function (k) { return '<button type="button" data-rpb="' + k + '"' + (nSel ? '' : ' disabled') + '>' + raShort(k) + '</button>'; }).join('') + '</span>' : '') +
+    (eD ? '<span class="rp-bulk">' + nSel + ' dipilih · jadikan ' + RAK.map(function (k) { return '<button type="button" data-rpb="' + k + '"' + (nSel ? '' : ' disabled') + '>' + raShort(k) + '</button>'; }).join('') + '</span>' : '') +
     (eDate ? '<span class="sp"></span><span class="rp-dhint">Isi rencana tanggal cair (tanpa approval ulang), lalu <b>Simpan tanggal cair</b> di bawah</span>' : '') + (st === 3 && role === 'sh' ? '<span class="sp"></span><button class="btn sm" type="button" data-rpfull="0">← Ringkasan</button>' : '') + '</div>';
   ['A', 'B', 'C', 'D'].forEach(function (g) {
     var G = L.filter(function (x) { return x.grp === g; }); if (!G.length) return;
-    h += '<div class="rp-grp">' + g + ' · ' + esc(VGRPL[g].replace(/^Tunggakan.*/, 'Tunggakan')) + ' <span>' + G.length + ' invoice' + ' · ' + rpShort(G.reduce(function (t, x) { return t + (+x.net0 || 0); }, 0)) + (g === 'A' ? ' · umur terlama di atas' : '') + '</span>' + (eDec ? '<em data-rpga="' + g + '">☐ pilih semua grup</em>' : '') + '</div>';
+    h += '<div class="rp-grp">' + g + ' · ' + esc(VGRPL[g].replace(/^Tunggakan.*/, 'Tunggakan')) + ' <span>' + G.length + ' invoice' + ' · ' + rpShort(G.reduce(function (t, x) { return t + (+x.net0 || 0); }, 0)) + (g === 'A' ? ' · umur terlama di atas' : '') + '</span>' + (eD ? '<em data-rpga="' + g + '">☐ pilih semua grup</em>' : '') + '</div>';
     G.forEach(function (x) {
       var v = PLAN.W[x.nomor], nm = esc(x.nomor), val = planVal(x, v), col = RAC[v.u || ''], needD = v.u === 'C', badD = needD && eDate && !(v.d >= P.start && v.d <= P.end), sisaC = !v.pct && +x.full > 0 && +x.net0 < +x.full - 1;
       var ppnOnly = +x.net0 <= 0.5 && +x.sisa0 > 0.5; if (ppnOnly) sisaC = false;
       var sch = ppnOnly ? '<span class="rp-tg"><button type="button" class="on" disabled title="Netto sudah lunas — tinggal PPN, tidak masuk nilai RA (DPP − PPh)">Sisa PPN</button></span>' : eDec ? '<span class="rp-tg"><button type="button" data-rpp="' + nm + '" data-v="0" class="' + (v.pct ? '' : 'on') + '">' + (sisaC ? 'Sisa' : 'Penuh') + '</button><button type="button" data-rpp="' + nm + '" data-v="c" class="' + (v.pct ? 'on' : '') + '">' + (v.pct ? 'Cicilan ' + v.pct + '%' : 'Cicilan') + '</button></span>'
         : '<span class="rp-tg"><button type="button" class="on" disabled>' + (v.pct ? 'Cicilan ' + v.pct + '%' : sisaC ? 'Sisa cicilan' : 'Penuh') + '</button></span>';
       if (v.pct) sch += '<span class="rp-pb"><i><i style="width:' + Math.min(100, v.pct) + '%"></i></i><small>ke-' + v.ke + ' dari ' + v.kn + '</small></span>';
-      var dec = eDec ? '<span class="rp-dc">' + RAK.map(function (k) { var on = v.u === k, t = raShort(k); return '<button type="button" data-rpd="' + nm + '" data-k="' + k + '" class="' + (on ? 'k' + k + ' w' : '') + '" title="' + esc(raLbl(k)) + '">' + esc(raBtn(k)) + '</button>'; }).join('') + '</span>'
+      var dec = eD ? '<span class="rp-dc">' + RAK.map(function (k) { var on = v.u === k, t = raShort(k); return '<button type="button" data-rpd="' + nm + '" data-k="' + k + '" class="' + (on ? 'k' + k + ' w' : '') + '" title="' + esc(raLbl(k)) + '">' + esc(raBtn(k)) + '</button>'; }).join('') + '</span>'
         : '<span class="rp-pill k' + (v.u || 'x') + '" title="' + esc(raLbl(v.u)) + '">' + esc(raShort(v.u)) + '</span>';
       var dt = eDate && (v.u === 'C' || v.u === 'S') ? '<input type="date" class="rp-date' + (badD ? ' bad' : '') + '" data-rpt="' + nm + '" value="' + esc(v.d) + '" min="' + P.start + '" max="' + P.end + '"><small>' + (needD ? 'rencana tgl cair' : 'opsional') + '</small>'
         : v.u === 'C' || v.u === 'S' ? (v.d ? '<small class="rp-dt">rencana cair ' + esc(tg(v.d)) + '</small>' : '<small class="rp-dt m">' + (st === 4 ? 'tgl cair —' : 'tgl cair diisi setelah disetujui') + '</small>') : '<small class="rp-dt m">' + (v.u === 'H' ? 'ada kendala' : v.u === 'N' ? 'geser ke ' + planBln(planNextRef(ref)) : '') + '</small>';
-      var pjT = planPj(x, v), nt = v.u === 'H' ? (eDec ? '<input class="rp-in rs' + (!v.al ? ' need' : '') + '" data-rpa="' + nm + '" value="' + esc(v.al) + '" placeholder="Kendalanya apa (wajib) — mis. sengketa volume, menunggu BAP ulang">' : '<span class="rp-nt rs">' + esc(v.al || '(alasan belum diisi)') + '</span>')
+      var pjT = planPj(x, v), nt = v.u === 'H' ? (eD ? '<input class="rp-in rs' + (!v.al ? ' need' : '') + '" data-rpa="' + nm + '" value="' + esc(v.al) + '" placeholder="Kendalanya apa (wajib) — mis. sengketa volume, menunggu BAP ulang">' : '<span class="rp-nt rs">' + esc(v.al || '(alasan belum diisi)') + '</span>')
         : ePj && v.u ? '<input class="rp-in" data-rpj="' + nm + '" value="' + esc(v.pj) + '" placeholder="' + esc(pjT) + '">' : '<span class="rp-nt">' + esc(v.u ? pjT : '') + '</span>';
-      h += '<div class="rp-r' + (PLAN.sel[x.nomor] ? ' sel' : '') + (badD ? ' bad' : '') + '"><span class="s" style="background:' + col + '"></span>' + (eDec ? '<input type="checkbox" data-rps="' + nm + '"' + (PLAN.sel[x.nomor] ? ' checked' : '') + '>' : '<span></span>') +
+      h += '<div class="rp-r' + (PLAN.sel[x.nomor] ? ' sel' : '') + (badD ? ' bad' : '') + '"><span class="s" style="background:' + col + '"></span>' + (eD ? '<input type="checkbox" data-rps="' + nm + '"' + (PLAN.sel[x.nomor] ? ' checked' : '') + '>' : '<span></span>') +
         '<div><b>' + esc(titleCaseS(x.pelanggan)) + '</b><small>' + esc(x.npp) + ' · ' + esc(x.proyek) + '</small></div>' +
-        '<div><b>' + esc(short(x.nomor)) + '</b> ' + pTagR(pmk(x)) + '<small>' + esc(x.invke) + ' · ' + planAge(x) + '</small>' + (+x.paid > 0 ? '<small class="rp-paid">sudah cair ' + esc(tg(x.paidTgl)) + ' · Rp ' + nfDot(x.paid) + '</small>' : '') + '</div>' +
+        '<div><b>' + esc(short(x.nomor)) + '</b> ' + pTagR(pmk(x)) + (st === 3 && x.usul && v.u && v.u !== x.usul ? '<span class="rp-shc">diubah SH · usulan AR: ' + esc(raShort(x.usul)) + '</span>' : '') + '<small>' + esc(x.invke) + ' · ' + planAge(x) + '</small>' + (+x.paid > 0 ? '<small class="rp-paid">sudah cair ' + esc(tg(x.paidTgl)) + ' · Rp ' + nfDot(x.paid) + '</small>' : '') + '</div>' +
         '<div class="rp-sc">' + sch + '</div>' +
         '<div class="rp-val"><b style="color:' + (v.u && v.u !== 'C' ? col : '#14284B') + '">' + nfDot(val) + '</b>' + (ppnOnly ? '<small style="color:#B45309">PPN Rp ' + nfDot(x.sisa0) + ' (di luar RA)</small>' : v.pct ? '<span class="full">' + nfDot(x.net0) + '</span>' : '<small>' + (v.u === 'S' ? 'di luar angka RA' : v.u === 'H' ? 'ditahan' : v.u === 'N' ? planBln(planNextRef(ref)) : 'DPP − PPh') + '</small>') + '</div>' +
         '<div class="rp-d">' + dec + dt + '</div><div class="rp-n">' + nt + '</div></div>';
@@ -4154,6 +4154,9 @@ function planRender() {
   h += '<div class="rp-ft"><div><small>Target Cair (RA)</small><b>' + T.C.n + ' · ' + rpShort(T.C.v).replace('Rp ', '') + '</b></div><i></i><div><small>Potensi Tambahan</small><b>' + T.S.n + ' · ' + rpShort(T.S.v).replace('Rp ', '') + '</b></div><div><small>Geser</small><b>' + (T.N.n + T[''].n) + ' · ' + rpShort(T.N.v + T[''].v).replace('Rp ', '') + '</b></div><div><small>Ada Kendala</small><b>' + T.H.n + ' · ' + rpShort(T.H.v).replace('Rp ', '') + '</b></div><span class="sp"></span><span class="rp-msg" id="rpMsg">' + esc(msg) + '</span>' + act + '</div></div>';
   w.innerHTML = h; w.scrollTop = sy; planBind();
 }
+/** v2.20 keputusan Section Head per invoice (dikirim saat approve) & daftar yang berbeda dari usulan AR */
+function planShDecisions() { return (PKG.items || []).filter(function (x) { return PLAN.W[x.nomor]; }).map(function (x) { var v = PLAN.W[x.nomor]; return { nomor: x.nomor, d: v.u || 'N', a: v.u === 'H' ? String(v.al || '').trim() : '' }; }); }
+function planShChanged() { return (PKG.items || []).filter(function (x) { var v = PLAN.W[x.nomor]; return v && !x.gone && (v.u || 'N') !== (x.usul || 'N'); }); }
 function planMsg(t, err) { var m = $('rpMsg'); if (m) { m.className = 'rp-msg' + (err ? ' e' : ''); m.textContent = t; } if (err) toast(t); }
 /** v2.9.5: draf AR lengkap — keputusan, tanggal, cicilan, alasan On Hold, penjelasan, catatan, dasar revisi */
 function planArPayload() {
@@ -4197,10 +4200,11 @@ function planAct(k) {
     });
   }
   if (k === 'approve' || k === 'reject') {
-    var a = PKG.appr, ok = k === 'approve';
-    return confirmDlg(ok ? 'Approve RA Termin ' + esc(planBln(ref)) + ' ' + revTxt(PKG) + '?' : 'Kembalikan ke AR?', (ok ? 'RA Termin berlaku: <b>' + rpShort(planTot().T.C.v) + '</b> (Target Cair). Setelah di-approve, AR mengisi rencana tanggal cair dan mengunduh Lembar RA–RI untuk tanda tangan basah.' : 'RA kembali menjadi draf AR untuk diperbaiki, lalu diajukan lagi.') + '<textarea id="dlgNote" placeholder="' + (ok ? 'Catatan (opsional)' : 'Catatan untuk AR (wajib) — mis. Waskita 0201 jadikan Target Cair, sudah konfirmasi bayar') + '"></textarea>', ok ? 'Approve' : 'Kembalikan', function () {
+    var a = PKG.appr, ok = k === 'approve', nCh = planShChanged().length, nH = (PKG.items || []).filter(function (x) { var v = PLAN.W[x.nomor]; return ok && v && !x.gone && v.u === 'H' && !String(v.al || '').trim(); });
+    if (nH.length) { PLAN.full = true; PLAN.f = 'H'; planRender(); return planMsg('Isi kendalanya untuk ' + nH.length + ' invoice Ada Kendala.', true); }
+    return confirmDlg(ok ? 'Approve RA Termin ' + esc(planBln(ref)) + ' ' + revTxt(PKG) + '?' : 'Kembalikan ke AR?', (ok ? (nCh ? '<b>' + nCh + ' keputusan diubah Section Head</b> dari usulan AR.<br>' : '') + 'RA Termin berlaku: <b>' + rpShort(planTot().T.C.v) + '</b> (Target Cair). Setelah di-approve, AR mengisi rencana tanggal cair dan mengunduh Lembar RA–RI untuk tanda tangan basah.' : 'RA kembali menjadi draf AR untuk diperbaiki, lalu diajukan lagi.') + '<textarea id="dlgNote" placeholder="' + (ok ? 'Catatan (opsional)' : 'Catatan untuk AR (wajib) — mis. Waskita 0201 jadikan Target Cair, sudah konfirmasi bayar') + '"></textarea>', ok ? 'Approve' : 'Kembalikan', function () {
       PLAN.busy = true; planMsg('Menyimpan keputusan…');
-      call('apiDecide', [a.id, ok ? 'SETUJU' : 'TOLAK', ($('dlgNote').value || '').trim(), []], done(ok ? 'RA Termin di-approve.' : 'Dikembalikan ke AR.'), fail);
+      call('apiDecide', [a.id, ok ? 'SETUJU' : 'TOLAK', ($('dlgNote').value || '').trim(), ok ? planShDecisions() : []], done(ok ? 'RA Termin di-approve.' : 'Dikembalikan ke AR.'), fail);
     }, function () { if (!ok && !($('dlgNote').value || '').trim()) { toast('Isi catatan untuk AR.'); return false; } });
   }
 }
