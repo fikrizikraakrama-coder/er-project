@@ -2609,6 +2609,16 @@ var ENGINE = (function () {
       var x = m[normInv(it.nomor)], d = x ? U(x.d) : '';
       if (!DEC[d]) { miss.push(it.nomor); return; }
       it.dec = d; it.alasan = d === 'H' ? S(x.a) : '';
+      // v2.20: Section Head boleh mengubah cicilan saat approve (alur SH) — nilai RA dihitung ulang (DPP − PPh) × persen
+      if (x.pct !== undefined && it.net0 !== undefined) {
+        var p = N(x.pct); p = p > 0 && p < 100 ? Math.round(p * 100) / 100 : 0;
+        if (p !== N(it.pct)) {
+          var v = raPlanValue({ net0: it.net0, nilai: it.net0, full: it.full }, p);
+          it.pct = p; it.ke = p ? Math.max(1, N(x.ke) || 1) : 0; it.kn = p ? Math.max(2, N(x.kn) || 2) : 0; it.nilai = v;
+          if (p) { it.nilaiM = v; it.sisa = N(it.net0) > 0.5 ? rnd(N(it.sisa0) * v / N(it.net0)) : N(it.sisa0); } else { delete it.nilaiM; it.sisa = N(it.sisa0); }
+          it.pj = raPlanPj({ invke: it.invke, net0: it.net0, nilai: it.net0, full: it.full, sisa0: it.sisa0 }, p, it.ke); it.cat = it.pj; it.shCic = true;
+        } else if (p) { it.ke = Math.max(1, N(x.ke) || N(it.ke) || 1); it.kn = Math.max(2, N(x.kn) || N(it.kn) || 2); }
+      }
       if (d === 'H' && !it.alasan) noReason.push(it.nomor);
     });
     if (miss.length) return 'Keputusan belum lengkap untuk ' + miss.length + ' invoice (' + miss.slice(0, 3).join(', ') + (miss.length > 3 ? ', …' : '') + ').';

@@ -542,3 +542,22 @@ test('v2.20 RA: label baru tanpa simbol (label lama tetap terbaca), tanggal cair
   pe = ENGINE.peRARI(res2.ctx, '2026-10'); assert.strictEqual(pe.block.rows[2][9], '2026-10-20');
   const pk = ENGINE.packageFor(res2.ctx, 'VAL', '2026-10'); assert.strictEqual(pk.berubah, false); assert.strictEqual(pk.items[0].rtgl, '2026-10-20');
 });
+
+test('v2.20 Section Head mengubah cicilan saat approve: nilai RA dihitung ulang', () => {
+  const input = fixture({ submit: '2026-09-21', validasi: 'TARGET CAIR', rencana: '', invke: 'Progres 5' });
+  const ctx = ENGINE.compute(JSON.parse(JSON.stringify(input))).ctx;
+  const d = ENGINE.packageFor(ctx, 'VAL', '2026-10', { fresh: true, sh: true }), x = d.items[0];
+  const snap = ENGINE.valSnapshot(d, { flow: 'SH', plan: {}, items: [] });
+  assert.strictEqual(snap.items[0].pct, 0);
+  const err = ENGINE.valApplyDecisions(snap, [{ nomor: x.nomor, d: 'C', a: '', pct: 40, ke: 1, kn: 3 }]);
+  assert.strictEqual(err, '');
+  const it = snap.items[0];
+  assert.strictEqual(it.pct, 40); assert.strictEqual(it.kn, 3); assert.strictEqual(it.nilai, Math.round(x.full * 0.4)); assert.strictEqual(snap.nilai, it.nilai);
+  assert.match(it.pj, /Cicilan 1 Prog 5 \(40%\)/);
+  // kembali penuh
+  ENGINE.valApplyDecisions(snap, [{ nomor: x.nomor, d: 'C', a: '', pct: 0 }]);
+  assert.strictEqual(snap.items[0].pct, 0); assert.strictEqual(snap.items[0].nilai, Math.round(x.net0));
+  // tanpa pct (keputusan lama) tidak mengubah cicilan
+  ENGINE.valApplyDecisions(snap, [{ nomor: x.nomor, d: 'S', a: '' }]);
+  assert.strictEqual(snap.items[0].dec, 'S');
+});
