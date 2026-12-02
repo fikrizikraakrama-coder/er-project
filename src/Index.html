@@ -2219,9 +2219,20 @@ function footer(d, kind) {
     bankBox(d, 'abs bank', 'left:' + bx + 'mm;top:' + (top + (kind === 'fajar' ? 13.6 : 13.2)) + 'mm;width:' + (kind === 'fajar' ? 59.3 : 50.8) + 'mm') +
     '<div class="abs" style="left:' + left + 'mm;top:' + (top + (kind === 'fajar' ? 31.6 : 31.4)) + 'mm;font-size:' + fs + '"><div class="b u">' + esc(d.sg.nama) + '</div><div>' + esc(d.sg.jabatan) + '</div></div>';
 }
+/** v2.21 perkiraan jumlah baris teks pada lebar tertentu (mm) — dipakai agar kotak invoice tidak tertimpa judul / terbilang panjang */
+function txtLines(t, font, wMm) {
+  try { var cv = txtLines.c || (txtLines.c = document.createElement('canvas')), cx = cv.getContext('2d'); cx.font = font;
+    var max = wMm * 96 / 25.4, n = 1, cur = 0, sp = cx.measureText(' ').width;
+    String(t || '').split(/\s+/).forEach(function (w) { var ww = cx.measureText(w).width; if (cur && cur + sp + ww > max) { n++; cur = ww; } else cur += (cur ? sp : 0) + ww; });
+    return n; } catch (e) { return 1; }
+}
 function invFajar(d) {
   var c = d.c, pl = d.pl, a = (pl && pl.alamat) || [];
   d.shift = (kontrakLines(d).length - 1) * 6.2;
+  // v2.21 judul / terbilang lebih dari 1 baris → kotak diperpanjang & blok tanda tangan ikut turun (tidak saling menimpa)
+  var AQ = '"Book Antiqua",Palatino,"Palatino Linotype","URW Palladio L",Georgia,serif', LH = 10 * 1.25 * 25.4 / 72;
+  var xJ = Math.max(0, txtLines(d.judul, '10pt ' + AQ, 152) - 1), xT = Math.max(0, txtLines(E.terbilang(c.total) + ' Rupiah', 'italic 700 10pt ' + AQ, 118) - 2); // kotak terbilang memuat 2 baris
+  d.shift += (xJ + xT) * LH;
   var h = '<div class="page pg-inv inv f-antiqua">' + kop() +
     '<div class="abs" style="left:120mm;top:28.2mm">' + esc(d.kota) + ', ' + tglIndo(d.tgl) + '</div>' +
     '<div class="abs to" style="left:60mm;top:36mm;--tol:58mm;width:140mm"><div class="lbl b i">Kepada Yth :</div><div></div><div style="margin-left:-4mm"><div class="b">' + esc(pl ? pl.inv : '') + '</div>' +
