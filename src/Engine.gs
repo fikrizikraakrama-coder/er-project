@@ -417,7 +417,10 @@ var ENGINE = (function () {
       o.tarif_eff = isNum(o.tarif) && o.tarif > 0 ? o.tarif : tarifDefault(params, n);
       o.ret_pct = N(o.ret_pct); o.ret_pos = U(o.ret_pos) || (o.ret_pct ? 'AWAL' : 'TIDAK ADA');
       o.dasar_pph = U(o.dasar_pph) || 'SETELAH RETENSI'; o.tampil_pph = U(o.tampil_pph) || 'YA';
-      o.template = U(o.template) || 'UMUM'; o.top = isNum(o.top) ? o.top : 30; o.um = N(o.um); o.um_awal = N(o.um_awal); o.aktif = U(o.aktif) || 'YA'; o.selesai = o.aktif === 'SELESAI';
+      o.template = U(o.template) || 'UMUM';
+      // v2.21 WIKA-HARBOUR: dasar PPh selalu nilai progres penuh (sebelum retensi), sesuai BAP pemberi kerja (PPh 2,65% x tagihan saat ini)
+      if (o.template === 'WIKA-HARBOUR') o.dasar_pph = 'SEBELUM RETENSI';
+      o.top = isNum(o.top) ? o.top : 30; o.um = N(o.um); o.um_awal = N(o.um_awal); o.aktif = U(o.aktif) || 'YA'; o.selesai = o.aktif === 'SELESAI';
       o.akun_peng = U(o.akun_peng) === 'HAD' ? 'HAD' : (U(o.akun_peng) === 'TAGBRUT' ? 'TAGBRUT' : (n.slice(-2) === 'JL' ? 'HAD' : 'TAGBRUT'));
       o.kode_jasa = S(o.kode_jasa);
       o.singkat = S(o.singkat) || n;

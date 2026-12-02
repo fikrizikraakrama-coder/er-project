@@ -1952,7 +1952,7 @@ function update() {
       (kk.tambah || kk.kurang ? ch('Adendum', kk.list.length + ' · ' + (kk.tambah ? '+' + rpShort(kk.tambah).replace('Rp ', '') : '') + (kk.kurang ? ' −' + rpShort(kk.kurang).replace('Rp ', '') : '')) : '') +
       (p.um ? ch('Uang muka', rpShort(p.um)) + (p.umSisa !== '' && p.umLengkap !== false ? ch('Sisa UM', rpShort(p.umSisa)) : '') : '') +
       (p.ret_pct ? ch('Retensi ' + pctf(p.ret_pct).replace('.00', '').replace('.', ','), '· di ' + (tpl === 'UMUM' ? 'awal' : 'akhir')) : '') +
-      ch('PPh ' + pctf(p.tarif).replace('.', ','), p.tampil_pph === 'TIDAK' || tpl === 'IKK' || tpl === 'WIKA-HARBOUR' || tpl === 'FAJARPUTERA' || tpl === 'WIKA-WITON' ? '· tidak dicetak' : '· dicetak') +
+      ch('PPh ' + pctf(p.tarif).replace('.', ','), p.tampil_pph === 'TIDAK' || tpl === 'IKK' || tpl === 'WIKA-HARBOUR' || tpl === 'FAJARPUTERA' || tpl === 'WIKA-WITON' ? '· tidak dicetak' : '· dicetak') + (p.ret_pct && tpl !== 'UMUM' && tpl !== 'FAJARPUTERA' && tpl !== 'WIKA-WITON' ? ch('Dasar PPh', String(p.dasar_pph).toUpperCase() === 'SEBELUM RETENSI' ? 'progres penuh' : 'setelah retensi') : '') +
       ch('Penanda tangan', esc(sg.nama || '—')) + (S.jenis === 'RETENSI' ? ch('Retensi belum ditagih', rpShort(p.retSisa)) : '');
     $('facts').hidden = false;
   } else $('facts').hidden = true;

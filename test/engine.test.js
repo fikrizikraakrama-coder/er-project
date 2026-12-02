@@ -574,3 +574,16 @@ test('v2.21 template WIKA-HARBOUR: angka sama dengan Progres 9 (Payment Certific
   const a = ENGINE.invoiceAmounts({ dpp: 277209737, ppn: 0, jenis: 'RETENSI', template: 'WIKA-HARBOUR', dasar: 'SEBELUM RETENSI', tarif: 0.0265 }, null, {});
   assert.strictEqual(a.pph, 0, 'pelepasan retensi AKHIR dasar SEBELUM RETENSI tanpa PPh, sama dengan IKK');
 });
+
+test('v2.21 WIKA-HARBOUR: dasar PPh selalu progres penuh (1.920.000.000 x 2,65%)', () => {
+  const input = fixture();
+  input.proyek[0] = row(ENGINE.MPRO, { npp: NPP, pelanggan: 'PT CONTOH', singkat: 'CONTOH', nilai: 36558569500, nilai_ok: 36558569500, tarif: 0.0265, top: 30, aktif: 'YA', template: 'WIKA-HARBOUR', dasar_pph: 'SETELAH RETENSI', ret_pct: 0.05, ret_pos: 'AKHIR' }).concat(['']);
+  const res = ENGINE.compute(JSON.parse(JSON.stringify(input)));
+  const p = ENGINE.bootstrap(res, 'maker@kantor.co.id').proyek.filter(x => x.npp === NPP)[0];
+  assert.strictEqual(p.dasar_pph, 'SEBELUM RETENSI');
+  const c = ENGINE.calcInvoice({ template: 'WIKA-HARBOUR', jenis: 'PROGRES', nilaiKontrak: 36558569500, progres: 1920000000, umDiterima: 0, retPct: 0.05, tarif: 0.0265, dasar: p.dasar_pph });
+  assert.strictEqual(c.pph, 50880000);
+  const a = ENGINE.invoiceAmounts({ dpp: c.dpp, ppn: c.ppn, retensi: c.retensi, retpos: 'AKHIR', tarif: 0.0265, dasar: p.dasar_pph, template: 'WIKA-HARBOUR' }, null, {});
+  assert.strictEqual(a.pph, 50880000);
+  assert.strictEqual(a.kas, 1920000000 - 96000000 + 211200000 - 50880000);
+});
