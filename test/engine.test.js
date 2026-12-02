@@ -587,3 +587,19 @@ test('v2.21 WIKA-HARBOUR: dasar PPh selalu progres penuh (1.920.000.000 x 2,65%)
   assert.strictEqual(a.pph, 50880000);
   assert.strictEqual(a.kas, 1920000000 - 96000000 + 211200000 - 50880000);
 });
+
+test('v2.21 RA TTD basah: sidik ulang (fresh, alur SH) sama dengan fp0 walau ada cicilan; berubah bila nilai invoice berubah', () => {
+  const K = n => 'KU.02.02/WB-4C.' + n + '/2026';
+  const input = fixture(); input.today = '2026-12-02';
+  input.proyek[0] = row(ENGINE.MPRO, { npp: NPP, pelanggan: 'PT CONTOH', singkat: 'CONTOH', nilai: 1e10, nilai_ok: 1e10, tarif: 0.0265, top: 30, aktif: 'YA' }).concat(['']);
+  input.register = [1, 2, 3].map(i => row(ENGINE.REG, { no: i, tgl: '2026-09-0' + i, nomor: K('010' + i), jenis: 'PROGRES', pelanggan: 'PT CONTOH', npp: NPP, dpp: 100e6 * i, ppn: 11e6 * i, tarif: 0.0265, top: 30, status_inv: 'AKTIF', submit: '2026-09-0' + i, validasi: i === 1 ? 'TARGET CAIR' : i === 2 ? 'ADA KENDALA' : 'GESER' }));
+  let ctx = ENGINE.compute(JSON.parse(JSON.stringify(input))).ctx; const ref = '2026-12';
+  const d = ENGINE.packageFor(ctx, 'VAL', ref, { fresh: true, sh: true });
+  const snap = ENGINE.valSnapshot(d, { flow: 'SH', plan: { cic: { [ENGINE.normInv(K('0102'))]: { pct: 40, ke: 1, kn: 2 } }, al: {}, pj: {} }, items: [] }); snap.ap = 1;
+  input.approvals.push(row(ENGINE.APPR, { id: 'APV-1', waktu: '2026-12-02 09:50', jenis: ENGINE.DOC.VAL, ref, sidik: d.fp, oleh: 'maker@kantor.co.id', status: 'MENUNGGU', data: JSON.stringify(snap) }));
+  ctx = ENGINE.compute(JSON.parse(JSON.stringify(input))).ctx;
+  assert.strictEqual(ENGINE.packageFor(ctx, 'VAL', ref, { fresh: true, sh: true }).fp, snap.fp0, 'tanpa perubahan data → boleh disahkan');
+  input.register[0][ENGINE.REG.cols.findIndex(c => c[0] === 'dpp')] = 150e6;
+  ctx = ENGINE.compute(JSON.parse(JSON.stringify(input))).ctx;
+  assert.notStrictEqual(ENGINE.packageFor(ctx, 'VAL', ref, { fresh: true, sh: true }).fp, snap.fp0, 'nilai invoice berubah → ditolak');
+});

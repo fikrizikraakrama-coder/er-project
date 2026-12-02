@@ -2554,8 +2554,9 @@ function apiRaSahkanBasah(ref, tglTtd) { arRequireMaker_(); var tP = Date.now();
     if (!r) throw new Error('Tidak ada RA ' + ref + ' yang menunggu persetujuan Section Head.');
     var data = null; try { data = JSON.parse(String(r.data || '')); } catch (e) { data = null; }
     if (!data || data.flow !== 'SH' || data.v !== 2) throw new Error('Pengajuan ' + r.id + ' bukan RA alur Section Head.');
-    var d = ENGINE.packageFor(res.ctx, 'VAL', ref);
-    if (!d || d.berubah) throw new Error('Data RA ' + ref + ' berubah sejak diajukan. Tarik kembali, periksa, lalu ajukan ulang dan cetak lembar barunya untuk ditandatangani.');
+    // sidik dihitung dengan cara yang sama seperti saat diajukan (isian terbaru Monitoring Invoice, alur Section Head) — cicilan tidak dianggap perubahan
+    var d = ENGINE.packageFor(res.ctx, 'VAL', ref, { fresh: true, sh: true });
+    if (!d || (data.fp0 && d.fp !== String(data.fp0))) throw new Error('Data RA ' + ref + ' berubah sejak diajukan. Tarik kembali, periksa, lalu ajukan ulang dan cetak lembar barunya untuk ditandatangani.');
     kTglD = arGuardClosed_('VAL', { ref: r.ref }, 'Pengesahan ' + r.id);
     var now = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), rp = raPlan_(ref) || {};
     raFinal_(r, data, { shBy: me }, now);
