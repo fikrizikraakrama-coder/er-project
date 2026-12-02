@@ -1573,3 +1573,18 @@ function apiFpUpload(id, jenis, file, nama) {
   } finally { lock.releaseLock(); }
   return { ok: true, link: link };
 }
+
+/** v2.21 dropdown TEMPLATE INVOICE di sheet Master Proyek disamakan dengan daftar template aplikasi (ENGINE.OPT.template).
+ *  Dipasang sekali tiap daftar berubah (ditandai di Script Properties), dipanggil dari pembaruan laporan & menu. */
+function arTemplateDropdown_(ss, force) {
+  var key = 'TPL_DD', want = ENGINE.OPT.template.join('|'), dp = arProps_();
+  if (!force && dp.getProperty(key) === want) return false;
+  var mp = (ss || arSpreadsheet_()).getSheetByName('Master Proyek'); if (!mp) return false;
+  var pm = colMap_(mp, ENGINE.MPRO, ENGINE.MPRO_ALIAS); if (!pm.template) return false;
+  var n = Math.max(mp.getMaxRows() - ENGINE.MPRO.firstRow + 1, 1);
+  mp.getRange(ENGINE.MPRO.firstRow, pm.template, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(ENGINE.OPT.template, true).setAllowInvalid(true)
+    .setHelpText('UMUM = retensi di awal. IKK / KIDOH = retensi di akhir. WIKA-HARBOUR = format Payment Certificate WIKA Harbour (retensi tercetak di atas, dasar PPh progres penuh). FAJARPUTERA / WIKA-WITON = format khusus pelanggan.').build());
+  dp.setProperty(key, want); return true;
+}
+/** menu: perbarui pilihan template di Master Proyek sekarang */
+function arTemplateDropdownMenu() { arRequireAccess_(); arTemplateDropdown_(arSpreadsheet_(), true); SpreadsheetApp.getUi().alert('Pilihan TEMPLATE INVOICE di Master Proyek sudah diperbarui: ' + ENGINE.OPT.template.join(', ') + '.'); }

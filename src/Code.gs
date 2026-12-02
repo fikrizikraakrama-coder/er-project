@@ -39,6 +39,7 @@ function onOpen() {
       .addItem('Bangun ulang blok memorial (baris terpilih)', 'memoRebuildSelected'))
     .addSubMenu(ui.createMenu('Data proyek')
       .addItem('Ganti NPP proyek…', 'renameNpp')
+      .addItem('Perbarui pilihan Template Invoice', 'arTemplateDropdownMenu')
       .addItem('Pindahkan proyek ARSIP ke sheet arsip…', 'arArsipPindahMenu')
       .addItem('Kembalikan proyek dari arsip…', 'arArsipKembalikanMenu'))
     .addSubMenu(ui.createMenu('Pengaturan (pemilik)')
@@ -296,6 +297,7 @@ function rebuildAll_(opt) {
       writeAutoColumns_(ss.getSheetByName('Log Penerimaan'), ENGINE.LOG, null, res.logOut);
       try { arRepairInvoiceDates_(ss); } catch (err) { }
       try { arRepairPayDates_(ss); } catch (err) { }
+      try { arTemplateDropdown_(ss); } catch (err) { } // v2.21 pilihan TEMPLATE INVOICE di Master Proyek ikut daftar aplikasi (mis. WIKA-HARBOUR)
       try { arEnsureDppAdj_(ss.getSheetByName('Monitoring Invoice')); } catch (err) { } // v2.15.1 kolom ADJUSTMENT DPP (cek judul saja bila sudah ada)
       if (daily) {
         try { arHideArsip_(ss, {}); } catch (err) { }
