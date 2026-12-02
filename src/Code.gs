@@ -2540,6 +2540,38 @@ function raFinal_(rec, snap, rp, now) {
   rec.kode = sign_({ id: rec.id, jenis: String(rec.jenis).toUpperCase(), ref: rec.ref, sidik: rec.sidik, putus_oleh: rec.putus_oleh, putus_waktu: now, status: 'DISETUJUI' });
   return rec;
 }
+/** v2.21 RA disahkan dengan TTD basah Section Head (koordinasi di meja SH, SH tidak membuka aplikasi).
+ *  Dipakai AR (pengaju) setelah Lembar RA–RI ditandatangani basah. Keputusan = usulan AR apa adanya (bila SH minta ubah: tarik kembali, ubah, ajukan ulang).
+ *  Nama yang mengesahkan tidak ditampilkan; akun tercatat di kolom PUTUS OLEH sebagai jejak audit. */
+function apiRaSahkanBasah(ref, tglTtd) { arRequireMaker_(); var tP = Date.now();
+  ref = String(ref || ''); tglTtd = String(tglTtd || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tglTtd)) throw new Error('Isi tanggal tanda tangan Section Head.');
+  var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); if (tglTtd > today) throw new Error('Tanggal tanda tangan tidak boleh setelah hari ini.');
+  var lock = arLock_(), out, kTglD; lock.waitLock(28000);
+  try {
+    var res = computeLight_('memo'), me = email_(), A = apprRows_();
+    var r = A.rows.filter(function (x) { return String(x.jenis).toUpperCase() === ENGINE.DOC.VAL && String(x.ref) === ref && String(x.status).toUpperCase() === 'MENUNGGU'; }).pop();
+    if (!r) throw new Error('Tidak ada RA ' + ref + ' yang menunggu persetujuan Section Head.');
+    var data = null; try { data = JSON.parse(String(r.data || '')); } catch (e) { data = null; }
+    if (!data || data.flow !== 'SH' || data.v !== 2) throw new Error('Pengajuan ' + r.id + ' bukan RA alur Section Head.');
+    var d = ENGINE.packageFor(res.ctx, 'VAL', ref);
+    if (!d || d.berubah) throw new Error('Data RA ' + ref + ' berubah sejak diajukan. Tarik kembali, periksa, lalu ajukan ulang dan cetak lembar barunya untuk ditandatangani.');
+    kTglD = arGuardClosed_('VAL', { ref: r.ref }, 'Pengesahan ' + r.id);
+    var now = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), rp = raPlan_(ref) || {};
+    raFinal_(r, data, { shBy: me }, now);
+    r.catatan = ENGINE.TTD_BASAH_TAG + ' Lembar RA–RI Rev.' + ('0' + (Number(data.rev) || 0)).slice(-2) + ' ditandatangani Section Head ' + tglTtd;
+    r.kode = sign_({ id: r.id, jenis: String(r.jenis).toUpperCase(), ref: r.ref, sidik: r.sidik, putus_oleh: me, putus_waktu: now, status: 'DISETUJUI' });
+    ['status', 'putus_oleh', 'putus_waktu', 'catatan', 'kode', 'sidik', 'data'].forEach(function (k) { if (A.map[k]) A.sh.getRange(r._row, A.map[k]).setNumberFormat('@').setValue(r[k]); });
+    if (A.map.nilai) A.sh.getRange(r._row, A.map.nilai).setNumberFormat(NUMF.money).setValue(r.nilai);
+    raMarkReplaced_(A, r, ref);
+    rp.st = 'DONE'; rp.back = ''; rp.rev = false; rp.finalAt = now; rp.decAt = now; rp.apv = r.id; rp.basah = tglTtd; raPlanSet_(ref, rp);
+    out = { ok: true, id: r.id, status: 'DISETUJUI', kode: r.kode, warnings: [] };
+  } finally { lock.releaseLock(); }
+  if (kTglD) { rebuildAll(); var rf = arRefreshClosedMonths_([kTglD], out.id + ' ' + ref); out.warnings = out.warnings.concat(rf.warnings); out.snapshots = rf.ids; }
+  else out.background = arQueueAfterSave_().background;
+  arPerfLog_('ra-basah', Date.now() - tP, '');
+  return out;
+}
 /** revisi sebelumnya untuk bulan yang sama tetap sah sebagai riwayat, ditandai digantikan */
 function raMarkReplaced_(A, rec, ref) {
   A.rows.filter(function (x) { return x.id !== rec.id && String(x.jenis).toUpperCase() === ENGINE.DOC.VAL && String(x.ref) === ref && String(x.status).toUpperCase() === 'DISETUJUI'; })

@@ -782,6 +782,7 @@ var ENGINE = (function () {
     appr.forEach(function (r) {
       r.jenis = U(r.jenis); r.ref = S(r.ref); r.status = U(r.status);
       var u = userBy(params, r.putus_oleh); r.putus_nama = u ? u.nama : S(r.putus_oleh); r.putus_jabatan = u ? S(u.jabatan) : '';
+      if (isBasah(r)) { r.putus_nama = ''; r.putus_jabatan = ''; } // v2.21 TTD basah: yang menekan tombol sahkan tidak ditampilkan (akun tetap di kolom PUTUS OLEH untuk audit)
       var u2 = userBy(params, r.oleh); r.oleh_nama = u2 ? u2.nama : S(r.oleh); r.oleh_jabatan = u2 ? S(u2.jabatan) : ''; r.oleh_peran = u2 ? U(u2.peran) : '';
       r.waktu = S(r.waktu); r.putus_waktu = S(r.putus_waktu);
       try { r._data = S(r.data) ? JSON.parse(S(r.data)) : null; } catch (e) { r._data = null; }

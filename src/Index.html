@@ -1786,7 +1786,7 @@ function alamatRapi(s) { s = String(s || '').trim(); if (!/[A-Z]{3}/.test(s) || 
 function titleCase(s) { return String(s || '').toLowerCase().replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); }).replace(/\bPt\b/g, 'PT').replace(/\bTbk\b/g, 'Tbk').replace(/\bKso\b/g, 'KSO'); }
 function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 4200); }
 /** v2.8.6: pengajuan, keputusan & draf usulan langsung selesai — laporan diperbarui di latar belakang */
-var BG_FN = { apiSubmit: 1, apiDecide: 1, apiSaveUsulan: 1 };
+var BG_FN = { apiSubmit: 1, apiDecide: 1, apiSaveUsulan: 1, apiRaSahkanBasah: 1 };
 function call(fn, args, ok, fail) {
   if (!RUN) { if (window.MOCK && MOCK[fn]) { setTimeout(function () { try { var x = MOCK[fn].apply(null, args || []); ok(x); if (BG_FN[fn] && x && x.background) bgReports(); } catch (e) { (fail || alert)(e); } }, 30); } return; }
   var r = RUN.withSuccessHandler(BG_FN[fn] ? function (x) { ok(x); if (x && x.background) bgReports(); } : ok).withFailureHandler(function (e) { (fail || function (x) { alert(x.message || x); })(e); });
@@ -4088,7 +4088,7 @@ function planRender() {
   h += '<div class="rp-flow">' + fs.map(function (f, i) { var s = i < fi || (st === 4 && i === 2) ? 'dn' : i === fi ? 'on' : ''; return (i ? '<i class="' + (i <= fi ? 'd' : '') + '"></i>' : '') + '<div class="' + s + '"><b>' + (s === 'dn' ? '✓' : i + 1) + '</b><span><strong>' + f[0] + '</strong>' + f[1] + '</span></div>'; }).join('') + '</div>';
   // banner
   if (pl.back && st === 1) h += '<div class="rp-ban r">↩ <b>' + esc(pl.back) + '</b></div>';
-  if (st === 4 && a) h += '<div class="rp-ban g"><b>✓ RA Termin ' + esc(planBln(ref)) + ' final ' + esc(tgJam(a.putus_waktu)) + '</b> · ' + esc(a.id) + ' ' + revTxt(P) + (P.dasar ? ' · revisi ' + (P.dasar === 'PUSAT' ? 'hasil rapat pusat' + (P.tglRapat ? ' ' + esc(tg(P.tglRapat)) : '') : 'koreksi internal') : '') + (P.dasar ? ' · difinalkan AR' : ' · approve Section Head') + (a.putus_nama ? ' (' + esc(a.putus_nama) + ')' : '') + ' · unduh Lembar RA–RI untuk TTD basah' + (role === 'ar' ? '<span class="sp"></span><button class="btn sm" type="button" id="rpRev">✎ Revisi RA</button>' : '') + '</div>';
+  if (st === 4 && a) h += '<div class="rp-ban g"><b>✓ RA Termin ' + esc(planBln(ref)) + ' final ' + esc(tgJam(a.putus_waktu)) + '</b> · ' + esc(a.id) + ' ' + revTxt(P) + (P.dasar ? ' · revisi ' + (P.dasar === 'PUSAT' ? 'hasil rapat pusat' + (P.tglRapat ? ' ' + esc(tg(P.tglRapat)) : '') : 'koreksi internal') : '') + (P.dasar ? ' · difinalkan AR' : a.basah ? ' · disetujui · TTD basah Section Head' + (raBasahTgl(a) ? ' ' + esc(tg(raBasahTgl(a))) : '') : ' · approve Section Head') + (a.putus_nama && !a.basah ? ' (' + esc(a.putus_nama) + ')' : '') + (a.basah && !P.dasar ? ' · simpan lembar bertanda tangan sebagai bukti' : ' · unduh Lembar RA–RI untuk TTD basah') + (role === 'ar' ? '<span class="sp"></span><button class="btn sm" type="button" id="rpRev">✎ Revisi RA</button>' : '') + '</div>';
   if (isRev && st === 1) {
     h += '<div class="rp-ban y">Anda menyusun <b>revisi ' + esc('Rev.' + ('0' + (P.revNext || 0)).slice(-2)) + '</b>' + (P.curId ? ' atas ' + esc(P.curId) : '') + '. RA yang berlaku tetap dipakai sampai revisi ini difinalkan. Revisi <b>tidak perlu approval</b> Section Head (sudah diketahui di rapat) — bukti tertulis: TTD basah Lembar RA–RI revisi.</div>';
     h += '<div class="rp-ban rp-das"><b>Dasar revisi:</b>' + (eDec ? '<label><input type="radio" name="rpDas" value="PUSAT"' + (PLAN.dasar === 'PUSAT' ? ' checked' : '') + '> Hasil rapat pusat</label><label><input type="radio" name="rpDas" value="INTERNAL"' + (PLAN.dasar === 'INTERNAL' ? ' checked' : '') + '> Koreksi internal</label>' +
@@ -4173,9 +4173,10 @@ function planRender() {
   // bar bawah
   var act = '';
   if (st === 1 && role === 'ar') act = (isRev ? '<button class="btn" type="button" data-rpa2="cancelrev">Batal revisi</button>' : '') + '<button class="btn" type="button" data-rpa2="arsave">Simpan draf</button><button class="btn go" type="button" data-rpa2="arsubmit">' + (isRev ? '✓ Finalkan revisi' : 'Ajukan ke Section Head ➜') + '</button>';
+  else if (st === 3 && (role === 'ar' || raOwn(P))) act = (P.appr && P.appr.status === 'MENUNGGU' ? '<button class="btn ok" type="button" data-rpa2="arbasah" title="Section Head sudah menandatangani Lembar RA–RI cetak">✓ Sahkan · TTD basah Section Head</button>' : '');
   else if (st === 3 && role === 'sh') act = '<button class="btn red" type="button" data-rpa2="reject">↩ Kembalikan ke AR</button><button class="btn ok" type="button" data-rpa2="approve">✓ Approve RA</button>';
   else if (st === 4) act = (eDate ? '<button class="btn ok" type="button" data-rpa2="ardate">Simpan tanggal cair</button>' : '') + '<button class="btn go" type="button" data-rpdl="pdf">' + ico('download') + 'PDF (TTD basah)</button><button class="btn xl" type="button" data-rpdl="xlsx">' + ico('download') + 'Excel</button><button class="btn" type="button" data-rpdl="png">' + ico('download') + 'Gambar</button>';
-  var msg = st === 1 ? (role === 'ar' ? (T[''].n ? T[''].n + ' belum dipilih → Geser' : 'siap diajukan') : 'AR sedang menyusun RA') : st === 3 ? (role === 'sh' ? 'RA ' + revTxt(P) + ' menunggu approval Anda' : 'menunggu approval Section Head') : eDate ? 'tanggal cair terisi ' + TT.nd + ' dari ' + TT.nc + ' Target Cair' : 'RA berlaku';
+  var msg = st === 1 ? (role === 'ar' ? (T[''].n ? T[''].n + ' belum dipilih → Geser' : 'siap diajukan') : 'AR sedang menyusun RA') : st === 3 ? (role === 'sh' && !raOwn(P) ? 'RA ' + revTxt(P) + ' menunggu approval Anda' : 'menunggu Section Head · approve di aplikasi atau TTD basah Lembar RA–RI') : eDate ? 'tanggal cair terisi ' + TT.nd + ' dari ' + TT.nc + ' Target Cair' : 'RA berlaku';
   h += '<div class="rp-ft"><div><small>Target Cair (RA)</small><b>' + T.C.n + ' · ' + rpShort(T.C.v).replace('Rp ', '') + '</b></div><i></i><div><small>Potensi Tambahan</small><b>' + T.S.n + ' · ' + rpShort(T.S.v).replace('Rp ', '') + '</b></div><div><small>Geser</small><b>' + (T.N.n + T[''].n) + ' · ' + rpShort(T.N.v + T[''].v).replace('Rp ', '') + '</b></div><div><small>Ada Kendala</small><b>' + T.H.n + ' · ' + rpShort(T.H.v).replace('Rp ', '') + '</b></div><span class="sp"></span><span class="rp-msg" id="rpMsg">' + esc(msg) + '</span>' + act + '</div></div>';
   w.innerHTML = h; w.scrollTop = sy; planBind();
 }
@@ -4191,6 +4192,10 @@ function planArPayload() {
   var rev = planIsRev();
   return { items: items, cic: cic, al: al, pj: pj, note: PLAN.note, rev: rev, dasar: rev ? PLAN.dasar : '', tglRapat: rev && PLAN.dasar === 'PUSAT' ? PLAN.tglRapat : '' };
 }
+/** v2.21 pengajuan RA milik akun ini (tampilan SH tidak bisa approve sendiri → jalur TTD basah) */
+function raOwn(P) { var a = P && P.appr; return !!(a && a.status === 'MENUNGGU' && B.user && String(a.oleh || '').toLowerCase() === String(B.user.email || '').toLowerCase()); }
+/** tanggal TTD basah RA dari catatan pengesahan */
+function raBasahTgl(a) { var m = /ditandatangani Section Head (\d{4}-\d{2}-\d{2})/.exec(String(a && a.catatan || '')); return m ? m[1] : ''; }
 function planAct(k) {
   if (PLAN.busy) return; var ref = PLAN.ref, done = function (t) { return function (r) { PLAN.busy = false; PLAN.edit = false; toast(t); refreshAll(function () { planLoad(ref); }); }; }, fail = function (e) { PLAN.busy = false; planMsg(e.message || String(e), true); };
   var run = function (fn, args, t) { PLAN.busy = true; planMsg('Menyimpan…'); call(fn, args, done(t), fail); };
@@ -4223,6 +4228,18 @@ function planAct(k) {
         call('apiSubmit', ['VAL', ref, { flow: 'SH', items: items }], done(rev ? 'Revisi RA Termin ' + planBln(ref) + ' final — unduh Lembar RA–RI untuk TTD basah.' : 'RA Termin ' + planBln(ref) + ' diajukan ke Section Head.'), fail);
       }, fail);
     });
+  }
+  if (k === 'arbasah') {
+    var ab = PKG.appr || {}, TB = planTot().T;
+    return confirmDlg('Sahkan RA Termin ' + esc(planBln(ref)) + ' dengan TTD basah Section Head?',
+      'Lembar RA–RI ' + revTxt(PKG) + ' · <b>Target Cair ' + TB.C.n + ' invoice · ' + rpShort(TB.C.v) + '</b><br>' +
+      '<label style="display:block;margin:10px 0 6px">Tanggal TTD Section Head <input type="date" id="rbTgl" value="' + esc(today()) + '" max="' + esc(today()) + '"></label>' +
+      '<label style="display:flex;gap:7px;align-items:flex-start;font-weight:600"><input type="checkbox" id="rbOk" style="margin-top:3px"> Lembar RA–RI di atas sudah ditandatangani Section Head</label>' +
+      '<span style="display:block;font-size:12px;color:var(--steel);margin-top:8px">Keputusan yang disahkan = RA yang diajukan apa adanya. Bila Section Head meminta perubahan, pilih <b>Tarik kembali untuk diubah</b>, ubah, ajukan ulang, lalu cetak lembar barunya untuk ditandatangani.</span>',
+      'Sahkan', function () {
+        PLAN.busy = true; planMsg('Mengesahkan…');
+        call('apiRaSahkanBasah', [ref, $('rbTgl').value], done('RA Termin ' + planBln(ref) + ' disahkan (TTD basah Section Head) — isi tanggal cair.'), fail);
+      }, function () { if (!$('rbOk').checked) { toast('Centang dulu: lembar sudah ditandatangani Section Head.'); return false; } if (!$('rbTgl').value) { toast('Isi tanggal TTD Section Head.'); return false; } });
   }
   if (k === 'approve' || k === 'reject') {
     var a = PKG.appr, ok = k === 'approve', nCh = planShChanged().length, nH = (PKG.items || []).filter(function (x) { var v = PLAN.W[x.nomor]; return ok && v && !x.gone && v.u === 'H' && !String(v.al || '').trim(); });
