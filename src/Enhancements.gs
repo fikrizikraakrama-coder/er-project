@@ -785,7 +785,7 @@ function arCheckInvoiceNumbers_(p, nomor) {
   var want = { bruto: c.bruto, umk: c.umk || 0, retensi: c.retensi || 0, dpp: c.dppFaktur || c.dpp, ppn: c.ppn, tagih: c.bayar }, beda = [];
   Object.keys(want).forEach(function(k) { if (Math.abs((Number(p[k]) || 0) - (Number(want[k]) || 0)) > 1) beda.push(k.toUpperCase() + ' in app Rp ' + ENGINE.fmtRp(Number(p[k]) || 0) + ' ≠ server Rp ' + ENGINE.fmtRp(Number(want[k]) || 0)); });
   if (beda.length) throw new Error('Nilai invoice berbeda dengan perhitungan server (' + beda.join('; ') + '). Project data or the remaining down payment may have changed — reload the app and check again.');
-  if (p.jenis === 'RETENSI' && (pr.template === 'IKK' || pr.template === 'KIDOH') && Number(pr.ret_pct) > 0 && want.ppn > 0 && !String((p.form || {}).ppnRetensiAlasan || '').trim())
+  if (p.jenis === 'RETENSI' && (pr.template === 'IKK' || pr.template === 'WIKA-HARBOUR' || pr.template === 'KIDOH') && Number(pr.ret_pct) > 0 && want.ppn > 0 && !String((p.form || {}).ppnRetensiAlasan || '').trim())
     throw new Error('Pencairan retensi proyek ' + p.npp + ' (posisi retensi AKHIR, template ' + pr.template + ') dikenai PPN, padahal PPN retensi sudah ditagih di invoice progres. Matikan pilihan PPN, atau isi dasar tertulis dari Pajak / Akuntansi di kolom bawahnya.');
   // atribut pajak & template selalu dari Master Proyek
   p.template = pr.template; p.tarif = pr.tarif; p.dasar = pr.dasar_pph; p.retpos = c.retPos || 'TIDAK ADA';

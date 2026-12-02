@@ -1766,11 +1766,12 @@ var BULAN = E.MONTHS;
 var RUN = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
 
 /* ====================================================== util */
-function nf(x) { x = Math.round(Number(x) || 0); var s = String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (x < 0 ? '-' : '') + s; }
+var NF_DOT = false; // v2.21 true selama mencetak invoice WIKA-HARBOUR (angka 36.558.569.500, persen 5,25%)
+function nf(x) { x = Math.round(Number(x) || 0); var s = String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, NF_DOT ? '.' : ','); return (x < 0 ? '-' : '') + s; }
 function nfDot(x) { return nf(x).replace(/,/g, '.'); }
 /** v2.20 nilai progres boleh berdesimal sesuai Payment Certificate (9.347.294.513,86) — desimal tetap tampil di form */
 function nfDec(x) { x = Number(x) || 0; var r = Math.round(x * 100) / 100, i = Math.trunc(r), f = Math.round(Math.abs(r - i) * 100); return f ? nfDot(i) + ',' + String(f).padStart(2, '0') : nfDot(r); }
-function pctf(x) { return ((Number(x) || 0) * 100).toFixed(2) + '%'; }
+function pctf(x) { var s = ((Number(x) || 0) * 100).toFixed(2) + '%'; return NF_DOT ? s.replace('.', ',') : s; }
 function num(v) { if (typeof v === 'number') return v; var s = String(v || '').trim(); if (!s) return 0; s = s.replace(/[^\d,.\-]/g, ''); if (/,\d{1,2}$/.test(s) && s.indexOf(',') === s.lastIndexOf(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); else s = s.replace(/,/g, ''); return parseFloat(s) || 0; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function tglIndo(s, pad2) { if (!s) return ''; var p = s.split('-'); var d = +p[2]; return (pad2 && d < 10 ? '0' + d : d) + ' ' + BULAN[+p[1] - 1] + ' ' + p[0]; }
@@ -1925,7 +1926,7 @@ function update() {
   // tampilkan grup sesuai template
   var tpl = p ? p.template : 'UMUM', isProg = S.jenis === 'PROGRES';
   $('grpItems').hidden = tpl !== 'WIKA-WITON';
-  $('grpProgres').hidden = !(isProg && (tpl === 'UMUM' || tpl === 'IKK' || tpl === 'KIDOH'));
+  $('grpProgres').hidden = !(isProg && (tpl === 'UMUM' || tpl === 'IKK' || tpl === 'KIDOH' || tpl === 'WIKA-HARBOUR'));
   $('grpDpp').hidden = !(tpl === 'FAJARPUTERA' || (!isProg && tpl !== 'WIKA-WITON'));
   if ($('adjRow')) $('adjRow').hidden = !tpl || tpl === 'FAJARPUTERA' || tpl === 'WIKA-WITON';
   $('ppnOnWrap').hidden = tpl === 'FAJARPUTERA';
@@ -1951,7 +1952,7 @@ function update() {
       (kk.tambah || kk.kurang ? ch('Adendum', kk.list.length + ' · ' + (kk.tambah ? '+' + rpShort(kk.tambah).replace('Rp ', '') : '') + (kk.kurang ? ' −' + rpShort(kk.kurang).replace('Rp ', '') : '')) : '') +
       (p.um ? ch('Uang muka', rpShort(p.um)) + (p.umSisa !== '' && p.umLengkap !== false ? ch('Sisa UM', rpShort(p.umSisa)) : '') : '') +
       (p.ret_pct ? ch('Retensi ' + pctf(p.ret_pct).replace('.00', '').replace('.', ','), '· di ' + (tpl === 'UMUM' ? 'awal' : 'akhir')) : '') +
-      ch('PPh ' + pctf(p.tarif).replace('.', ','), p.tampil_pph === 'TIDAK' || tpl === 'IKK' || tpl === 'FAJARPUTERA' || tpl === 'WIKA-WITON' ? '· tidak dicetak' : '· dicetak') +
+      ch('PPh ' + pctf(p.tarif).replace('.', ','), p.tampil_pph === 'TIDAK' || tpl === 'IKK' || tpl === 'WIKA-HARBOUR' || tpl === 'FAJARPUTERA' || tpl === 'WIKA-WITON' ? '· tidak dicetak' : '· dicetak') +
       ch('Penanda tangan', esc(sg.nama || '—')) + (S.jenis === 'RETENSI' ? ch('Retensi belum ditagih', rpShort(p.retSisa)) : '');
     $('facts').hidden = false;
   } else $('facts').hidden = true;
@@ -2009,7 +2010,7 @@ function warnDlg(W, ok) {
   confirmDlg('Simpan dengan ' + plural(W.length, 'peringatan') + '?', '<ul style="margin:4px 0 8px;padding-left:18px;font-size:12.5px">' + W.map(function (x) { return '<li><b>' + esc(x.t) + '</b>' + (x.m ? ' — ' + esc(x.m) : '') + '</li>'; }).join('') + '</ul>Tulis alasannya (disimpan bersama invoice dan ditampilkan kepada Section Head di lembar pengesahan).<textarea id="dlgWarn" placeholder="mis. DPP mengikuti faktur pajak yang disepakati dengan pelanggan…"></textarea>', 'Simpan dengan alasan', function () { ok(WARN_WHY); }, function () {
     WARN_WHY = (($('dlgWarn') || {}).value || '').trim(); if (WARN_WHY.length < 5) { toast('Isi alasan (minimal 5 karakter).'); return false; } });
 }
-function retAkhirPpn(p) { return !!(p && (p.template === 'IKK' || p.template === 'KIDOH') && +p.ret_pct > 0); }
+function retAkhirPpn(p) { return !!(p && (p.template === 'IKK' || p.template === 'WIKA-HARBOUR' || p.template === 'KIDOH') && +p.ret_pct > 0); }
 function renderSummary() {
   var c = CUR; if (!c) { $('sumTbl').innerHTML = '<tr><td>Pilih pelanggan dan proyek untuk melihat perhitungan.</td><td></td></tr>'; return; }
   var r = [], neg = function (v) { return '(' + nfDot(v) + ')'; };
@@ -2116,6 +2117,22 @@ function rowsCalc(d) {
       pr({ no: L(), lbl: 'Total Tagihan Saat ini - PPh', eq: true, rp2: c.bayar, ul2: true }); }
     return R;
   }
+  if (T === 'WIKA-HARBOUR') {
+    // v2.21 format WIKA Harbour (Payment Certificate Jalan Tol Ancol Timur - Pluit): retensi tercetak di atas, PPN tetap dari tagihan penuh, retensi dipotong di akhir
+    var hR = L(); pr({ no: hR, lbl: 'Retensi', colon: true, pct: pctf(c.retPct), x: true, rp1: c.progres, eq: true, rp2: c.retensi, ul2: true });
+    pr({ no: L(), lbl: 'Progres - Retensi (' + kProg + ' - ' + hR + ')', eq: true, rp2: c.progres - c.retensi });
+    pr({ gap: true });
+    var hU;
+    if (c.umk) hU = umR();
+    else { hU = L(); pr({ no: hU, lbl: 'Pengembalian Uang Muka', colon: true, pct: pctf(0), x: true, rp1: '-', eq: true, rp2: '-' }); }
+    pr({ gap: true });
+    var hT = L(); pr({ no: hT, lbl: 'Tagihan Saat ini' + (c.umk ? ' (' + kProg + ' - ' + hU + ')' : ''), colon: true, rp1: c.dpp });
+    var hA = c.dppAdj ? L() : null; if (hA) pr({ no: hA, lbl: 'Adjustment DPP (dasar PPN saja)', colon: true, rp1: c.dppAdj });
+    var hP = L(); pr({ no: hP, lbl: hA ? 'PPN 12% ((' + hT + ' + ' + hA + ') x 11/12 x 12%)' : 'PPN 12% (DPP x 11/12 x 12%)', colon: true, rp1: c.ppn, ul1: true });
+    var hTP = L(); pr({ no: hTP, lbl: 'Tagihan Saat ini + PPN (' + hT + ' + ' + hP + ')', colon: true, rp1: c.total });
+    pr({ no: L(), lbl: 'Total Tagihan Saat ini - Retensi (' + hTP + ' - ' + hR + ')', eq: true, rp2: c.bayar, ul2: true });
+    return R;
+  }
   if (T === 'IKK') {
     var kU2 = null;
     if (c.umk) { kU2 = umR({ ul2: true, suf2: '(-)' }); }
@@ -2150,9 +2167,9 @@ function calcTable(d, widths) {
       '<td>' + esc(r.no || '') + '</td>' +
       '<td' + (long ? ' colspan="7"' : '') + '>' + (r.lblH || esc(r.lbl)) + '</td>' +
       (long ? '' : '<td class="c">' + colon + '</td><td class="' + (r.pctL ? '' : 'r') + '"' + (r.pctL ? ' style="padding-left:2mm"' : '') + '>' + esc(r.pct || r.pctC || '') + '</td><td class="c">' + (r.x ? 'X' : r.eqM ? '=' : '') + '</td>' +
-        '<td>' + (r.rp1 !== undefined && !r.noRp1 ? 'Rp.' : '') + '</td><td class="r num' + (r.ul1 ? ' ul' : '') + '">' + (r.rp1 !== undefined ? nf(r.rp1) : '') + '</td><td' + (r.sufP ? ' style="padding-left:1.4mm"' : ' class="c"') + '>' + (r.sufP && r.suf1 ? r.suf1 : '') + '</td>') +
+        '<td>' + (r.rp1 !== undefined && !r.noRp1 ? 'Rp.' : '') + '</td><td class="r num' + (r.ul1 ? ' ul' : '') + '">' + (r.rp1 !== undefined ? (r.rp1 === '-' ? '-' : nf(r.rp1)) : '') + '</td><td' + (r.sufP ? ' style="padding-left:1.4mm"' : ' class="c"') + '>' + (r.sufP && r.suf1 ? r.suf1 : '') + '</td>') +
       '<td class="c">' + (r.eq ? '=' : (r.suf1 ? (r.sufP ? '' : '<span style="margin-left:-5mm">' + r.suf1 + '</span>') : '')) + '</td>' +
-      '<td>' + (r.rp2 !== undefined ? 'Rp.' : '') + '</td><td class="r num' + (r.ul2 ? ' ul' : '') + '">' + (r.rp2 !== undefined ? nf(r.rp2) : '') + '</td>' +
+      '<td>' + (r.rp2 !== undefined ? 'Rp.' : '') + '</td><td class="r num' + (r.ul2 ? ' ul' : '') + '">' + (r.rp2 !== undefined ? (r.rp2 === '-' ? '-' : nf(r.rp2)) : '') + '</td>' +
       '<td style="padding-left:1.2mm">' + (r.suf2 || '') + '</td></tr>';
   }).join('');
   return '<table class="calc num">' + cols + body + '</table>';
@@ -2250,6 +2267,7 @@ function renderInvoice(d) {
   var t = d.p.template;
   if (t === 'FAJARPUTERA') return invFajar(d);
   if (t === 'WIKA-WITON') return invWton(d);
+  if (t === 'WIKA-HARBOUR') { NF_DOT = true; try { return invTahoma(d); } finally { NF_DOT = false; } }
   return invTahoma(d);
 }
 /** v2.15.1 latar panel kwitansi (titik biru & belah ketupat hijau) digambar SEKALI sebagai satu gambar PNG ±380 dpi.

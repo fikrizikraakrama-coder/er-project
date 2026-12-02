@@ -157,7 +157,7 @@ var ENGINE = (function () {
   var OPT = {
     validasi: ['TARGET CAIR', 'POTENSI TAMBAHAN', 'GESER', 'ADA KENDALA'],
     status_inv: ['AKTIF', 'BATAL'], /* v2.6: STATUS DOKUMEN otomatis — pembatalan lewat aplikasi */ tutup: ['CLOSE MANUAL'], lunas: ['✓'], alokasi: ['OTOMATIS', 'NETTO', 'PPN'], jenis_trx: ['PINDAH BUKU', 'KOMPENSASI'], aktif_pro: ['YA', 'TIDAK', 'SELESAI', 'ARSIP'],
-    jenis: ['PROGRES', 'UANG MUKA', 'RETENSI', 'LAINNYA'], jenis_add: ['TAMBAH', 'KURANG', 'WAKTU', 'LAINNYA'], template: ['UMUM', 'IKK', 'KIDOH', 'FAJARPUTERA', 'WIKA-WITON'],
+    jenis: ['PROGRES', 'UANG MUKA', 'RETENSI', 'LAINNYA'], jenis_add: ['TAMBAH', 'KURANG', 'WAKTU', 'LAINNYA'], template: ['UMUM', 'IKK', 'KIDOH', 'FAJARPUTERA', 'WIKA-WITON', 'WIKA-HARBOUR'],
     ret_pos: ['AWAL', 'AKHIR', 'TIDAK ADA'], dasar_pph: ['SETELAH RETENSI', 'SEBELUM RETENSI'], yatidak: ['YA', 'TIDAK'],
     jenis_pel: ['WIKA', 'BUMN', 'SWASTA', 'JO'], kelompok: ['PIHAK BERELASI', 'PIHAK KETIGA'], dasar_jt: ['TGL SUBMIT', 'TGL TANDA TERIMA'],
     akun_peng: ['TAGBRUT', 'HAD'], sumber_tag: ['P&E MINGGUAN', 'LK BULANAN', 'SALDO AWAL LK', 'KOREKSI'],
@@ -466,7 +466,7 @@ var ENGINE = (function () {
     var tpl = U(inv.template) || (proj ? proj.template : 'UMUM');
     var jenis = U(inv.jenis) || 'PROGRES';
     // retensi posisi AKHIR (IKK/KIDOH) dengan dasar PPh SEBELUM RETENSI: PPh atas retensi sudah dipotong di invoice progres → pelepasan retensi tanpa PPh
-    var pphRetLunas = jenis === 'RETENSI' && (tpl === 'IKK' || tpl === 'KIDOH') && dasar === 'SEBELUM RETENSI';
+    var pphRetLunas = jenis === 'RETENSI' && (tpl === 'IKK' || tpl === 'WIKA-HARBOUR' || tpl === 'KIDOH') && dasar === 'SEBELUM RETENSI';
     var pph = pphRetLunas ? 0 : tpl === 'KIDOH' ? flo(tarif * base) : rnd(tarif * base);
     var altBase = dasar === 'SEBELUM RETENSI' ? netto : dppAr;
     var pphAlt = pphRetLunas ? 0 : tpl === 'KIDOH' ? flo(tarif * altBase) : rnd(tarif * altBase);
@@ -3172,11 +3172,11 @@ var ENGINE = (function () {
     }
     if (J !== 'PROGRES') {
       // pelepasan retensi AKHIR (IKK/KIDOH) dengan dasar PPh SEBELUM RETENSI: PPh sudah dipotong dari nilai penuh di invoice progres
-      var retLunas = J === 'RETENSI' && (T === 'IKK' || T === 'KIDOH') && U(f.dasar) === 'SEBELUM RETENSI';
+      var retLunas = J === 'RETENSI' && (T === 'IKK' || T === 'WIKA-HARBOUR' || T === 'KIDOH') && U(f.dasar) === 'SEBELUM RETENSI';
       var b = N(f.dpp), p = f.ppnOn === false ? 0 : b * 11 / 12 * 0.12, pph0 = retLunas ? 0 : T === 'KIDOH' ? flo(tarif * b) : ROUND(tarif * b);
       o.dpp = ROUND(b); o.ppn = f.ppnOn === false ? 0 : ROUND(p); o.total = ROUND(b + o.ppn); o.bruto = o.dpp; o.umk = 0; o.retensi = 0; o.retPos = 'TIDAK ADA';
       o.netto = o.dpp; o.pph = pph0;
-      o.showPPh = U(f.tampilPPh) !== 'TIDAK' && T !== 'IKK';
+      o.showPPh = U(f.tampilPPh) !== 'TIDAK' && T !== 'IKK' && T !== 'WIKA-HARBOUR';
       o.bayar = o.showPPh ? ROUND(b + o.ppn - pph0) : o.total;
       if (T === 'KIDOH' && o.showPPh) o.bayar = flo(b + o.ppn - pph0);
       return o;
@@ -3197,7 +3197,8 @@ var ENGINE = (function () {
       else if (Math.abs(kum - umRaw) > 1) { o.umKum = { pct: pk / K, target: tgt, lalu: ROUND(N(f.umLalu)), fin: fin, perTermin: ROUND(umRaw) }; o.umLbl = fin ? 'Pengembalian Sisa Uang Muka' : 'Pengembalian Uang Muka'; }
       umRaw = kum;
     }
-    if (T === 'IKK') {
+    // v2.21 WIKA-HARBOUR: perhitungan sama dengan IKK (PPN dari progres - UM, retensi dipotong di akhir); hanya susunan cetak berbeda
+    if (T === 'IKK' || T === 'WIKA-HARBOUR') {
       var umPct = K ? UM / K : 0, k19 = capUM(umRaw), h21 = prog - k19, h22 = ppnOf(h21), h23 = ROUND(h21 + h22), h24 = rp * prog;
       o.umPct = umPct; o.umk = ROUND(k19); o.dpp = ROUND(h21); o.ppn = h22; o.total = h23; o.retensi = ROUND(h24); o.retPos = rp ? 'AKHIR' : 'TIDAK ADA';
       o.netto = o.dpp - o.retensi;

@@ -561,3 +561,16 @@ test('v2.20 Section Head mengubah cicilan saat approve: nilai RA dihitung ulang'
   ENGINE.valApplyDecisions(snap, [{ nomor: x.nomor, d: 'S', a: '' }]);
   assert.strictEqual(snap.items[0].dec, 'S');
 });
+
+test('v2.21 template WIKA-HARBOUR: angka sama dengan Progres 9 (Payment Certificate) dan sama dengan IKK', () => {
+  const f = { template: 'WIKA-HARBOUR', jenis: 'PROGRES', nilaiKontrak: 36558569500, progres: 640000000, umDiterima: 0, retPct: 0.05, tarif: 0.0265, dasar: 'SETELAH RETENSI', tampilPPh: 'YA' };
+  const c = ENGINE.calcInvoice(f);
+  assert.deepStrictEqual([c.dpp, c.ppn, c.total, c.retensi, c.bayar, c.showPPh, c.retPos], [640000000, 70400000, 710400000, 32000000, 678400000, false, 'AKHIR']);
+  const c10 = ENGINE.calcInvoice(Object.assign({}, f, { progres: 1920000000 }));
+  assert.strictEqual(c10.bayar, 2035200000);
+  const ikk = ENGINE.calcInvoice(Object.assign({}, f, { template: 'IKK' }));
+  ['dpp', 'ppn', 'total', 'retensi', 'bayar', 'pph', 'netto'].forEach(k => assert.strictEqual(c[k], ikk[k], k));
+  assert.ok(ENGINE.OPT.template.indexOf('WIKA-HARBOUR') >= 0);
+  const a = ENGINE.invoiceAmounts({ dpp: 277209737, ppn: 0, jenis: 'RETENSI', template: 'WIKA-HARBOUR', dasar: 'SEBELUM RETENSI', tarif: 0.0265 }, null, {});
+  assert.strictEqual(a.pph, 0, 'pelepasan retensi AKHIR dasar SEBELUM RETENSI tanpa PPh, sama dengan IKK');
+});
