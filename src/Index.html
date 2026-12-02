@@ -5899,7 +5899,8 @@ function mdWizRender() {
   var C1 = E.masterChecks('PEL', z.pel, { pel: MD.d.pel, pro: MD.d.pro }, ''), C2 = E.masterChecks('PRO', Object.assign({}, z.pro, { pelanggan: String(z.pel.nama || '').toUpperCase() }), all, '');
   var C = st === 1 ? C1 : st === 2 ? C2 : C1.concat(C2), nE = C.filter(function (x) { return x.lvl === 'E'; }).length;
   MD.chk = C; var tab0 = MD.tab; MD.tab = kind; MD.form = st === 1 ? z.pel : z.pro; MD.orig = '';
-  var secs = st === 1 ? pelF : proF.filter(function (s) { return s[0] !== 'Lainnya'; });
+  // v2.21 bagian "Lainnya" di proyek baru: NPP produk / adendum terpisah, PIC & catatan tetap bisa diisi (status & UM sebelum sistem tidak perlu)
+  var secs = st === 1 ? pelF : proF.map(function (s) { return s[0] !== 'Lainnya' ? s : ['NPP produk & lainnya', 'NPP produk tampil di kartu piutang · isi bila proyek punya NPP produk / adendum terpisah', s[2].filter(function (f) { return ['npp_produk', 'npp_adendum', 'pic', 'catatan'].indexOf(f[0]) >= 0; })]; });
   var body = st === 3 ? mdWizReview(z, C) : secs.map(function (s) { return '<div class="card md-card"><h3>' + esc(s[0]) + (s[1] ? ' <small>' + esc(s[1]) + '</small>' : '') + '</h3><div class="md-grid">' + s[2].filter(function (f) { return !(st === 2 && (f[0] === 'pelanggan' || f[0] === 'nilai_ok')); }).map(function (f) { return mdField(f, null, true, []); }).join('') + '</div></div>'; }).join('');
   MD.tab = tab0;
   var stp = function (n, t) { return '<span class="' + (st > n ? 'd' : st === n ? 'c' : '') + '"><i>' + (st > n ? '✓' : n) + '</i>' + t + '</span>'; };
