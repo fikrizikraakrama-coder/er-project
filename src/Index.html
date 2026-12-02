@@ -82,7 +82,7 @@ dialog .dact{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;bor
 .pg-ps{width:210mm;height:297mm}
 /* v2.20 kwitansi di cetakan campuran (portrait + landscape): diputar di dalam halaman portrait — printer Windows sering mencetak semua halaman portrait sehingga kwitansi terpotong */
 .pg-kwr{width:210mm;height:297mm;contain:strict}
-.pg-kwr .kwr-in{position:absolute;left:0;top:0;width:297mm;height:210mm;transform-origin:0 0;transform:translateY(297mm) rotate(-90deg);overflow:hidden;background:#fff;color:#000}
+.pg-kwr .kwr-in{position:absolute;left:0;top:0;width:297mm;height:210mm;transform-origin:0 0;transform:translate(4.2mm,291.06mm) rotate(-90deg) scale(.96);overflow:hidden;background:#fff;color:#000}
 /* v2.20 Payment Summary PT Mustika Indah Permai (format dari MIP) */
 .ps{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:#000;font-size:11.5pt;line-height:1.3}
 .ps .ps-frm{position:absolute;left:15mm;top:15mm;right:15mm;border:.65mm solid #000;padding:11mm 9mm 12mm}
@@ -117,8 +117,8 @@ dialog .dact{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;bor
 /* ---- kwitansi */
 .kw{font-size:8.6pt}
 .kw .yel{position:absolute;left:1.4mm;top:13.5mm;width:294mm;height:113mm;background:#FFE87C;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.kw .lab{position:absolute;left:60mm;line-height:1.15}
-.kw .val{position:absolute;left:96mm;width:171mm}
+.kw .lab{position:absolute;left:52mm;line-height:1.15}
+.kw .val{position:absolute;left:84.3mm;width:182.7mm}
 /* v2.21 tanggal & penanda tangan tidak boleh keluar dari area kuning (tepi kanan 295 mm): jabatan panjang dibungkus ke baris berikutnya */
 .kw .kwsg{width:64mm;line-height:1.25;overflow-wrap:anywhere}
 .kw .says{font-weight:700;font-style:italic;font-size:9pt;line-height:5.2mm;position:relative;height:10.4mm;overflow:hidden}
@@ -158,7 +158,7 @@ dialog .dact{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;bor
 .kw .panel .ptxt{position:absolute;left:-22.4mm;top:47mm;width:100.8mm;height:14mm;transform:rotate(-90deg);text-align:center;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:#000;line-height:1.18}
 .kw .panel .ptxt b{display:block;font-size:15.6pt}
 .kw .panel .ptxt span{display:block;font-size:8.8pt;margin-top:.3mm}
-.kw .pgram{position:absolute;left:91.7mm;top:72.4mm;width:71.7mm;height:11.1mm;overflow:visible}
+.kw .pgram{position:absolute;left:80mm;top:72.4mm;width:71.7mm;height:11.1mm;overflow:visible}
 .kw .bank{position:absolute;left:70mm;top:100.2mm;width:43.8mm;height:19mm;border:1px solid #000;background:#fff;font-size:6.6pt;line-height:3.5mm;padding:.5mm 1mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* ---- BAP */
 .bap{font-family:Arial,Helvetica,"Liberation Sans",sans-serif;font-size:10pt;line-height:1.3}
@@ -2289,12 +2289,12 @@ function kwBg() {
   } catch (e) { kwBg.v = null; }
   return kwBg.v;
 }
-/** v2.20 terbilang kwitansi harus muat di 2 garis (171 mm): huruf dikecilkan otomatis bila terlalu panjang */
+/** v2.20 terbilang kwitansi harus muat di 2 garis (182,7 mm sejak v2.21): huruf dikecilkan otomatis bila terlalu panjang */
 function kwSaysSize(t, fam) {
   var fs = 9;
   try { var cv = kwSaysSize.c || (kwSaysSize.c = document.createElement('canvas')), cx = cv.getContext('2d');
     cx.font = 'italic 700 ' + fs + 'pt ' + (fam === 'f-antiqua' ? '"Book Antiqua",Palatino,"Palatino Linotype","URW Palladio L",Georgia,serif' : 'Tahoma,"Segoe UI",Verdana,Geneva,sans-serif');
-    var w = cx.measureText(t).width, max = 2 * 171 * 96 / 25.4 * 0.9; if (w > max) fs = Math.max(6.5, Math.floor(fs * max / w * 10) / 10); } catch (e) { }
+    var w = cx.measureText(t).width, max = 2 * 182.7 * 96 / 25.4 * 0.9; if (w > max) fs = Math.max(6.5, Math.floor(fs * max / w * 10) / 10); } catch (e) { }
   return fs;
 }
 function renderKwitansi(d) {
@@ -2305,17 +2305,17 @@ function renderKwitansi(d) {
   var h = '<div class="page pg-kw kw ' + fam + '"><div class="yel" style="background:' + esc(B.params.KWITANSI_WARNA || '#FFE87C') + '"></div>' +
     '<div class="panel"' + (bg ? ' style="background:#fff url(' + bg.panel + ') 0 0/100% 100% no-repeat"' : '') + '><div class="inner"' + (bg ? ' style="background:#fff url(' + bg.inner + ') 0 0/100% 100% no-repeat"' : '') + '></div><img class="logo" src="' + LOGO_KW + '" alt="WIKA Beton">' +
     '<div class="ptxt"><b>PT. WIJAYA KARYA BETON, Tbk.</b><span>' + esc(B.params.KWITANSI_ALAMAT || 'Concrete Services Unit, Jl. Letjen. M.T. Haryono No. 12, Cipinang Cempedak, Jatinegara, Jakarta Timur, DKI Jakarta 13340') + '</span></div></div>' +
-    '<div class="abs b" style="left:60mm;top:18mm">Nomor : <span class="i" style="margin-left:1.5mm;font-size:8pt">' + esc(d.nomor) + '</span></div>' +
+    '<div class="abs b" style="left:52mm;top:18mm">Nomor : <span class="i" style="margin-left:1.5mm;font-size:8pt">' + esc(d.nomor) + '</span></div>' +
     '<div class="abs b" style="left:242mm;top:18mm;line-height:4.1mm"><div>NPP&nbsp;&nbsp;&nbsp;&nbsp;: <span style="margin-left:3mm">' + esc(d.p.npp) + '</span></div><div>NPWP : <span style="margin-left:2mm;font-weight:400">' + esc(d.npwp) + '</span></div></div>' +
     '<div class="lab" style="top:26mm">Sudah terima dari<br><span class="i">Received from</span></div>' +
-    '<div class="abs b" style="left:91.7mm;top:26mm">:</div><div class="val b i" style="top:26mm">' + esc(d.pl ? d.pl.inv : '') + '</div>' +
+    '<div class="abs b" style="left:80mm;top:26mm">:</div><div class="val b i" style="top:26mm">' + esc(d.pl ? d.pl.inv : '') + '</div>' +
     '<div class="lab" style="top:40mm">Banyaknya uang<br><span class="i">Says</span></div>' +
-    '<div class="abs b" style="left:91.7mm;top:39.6mm">:</div><div class="val" style="top:38.6mm"><div class="sayw"><div class="gl gl1"></div><div class="gl gl2"></div><div class="says" style="font-size:' + kwSaysSize(E.terbilang(amt) + ' Rupiah', fam) + 'pt">' + esc(E.terbilang(amt)) + ' Rupiah</div></div></div>' +
+    '<div class="abs b" style="left:80mm;top:39.6mm">:</div><div class="val" style="top:38.6mm"><div class="sayw"><div class="gl gl1"></div><div class="gl gl2"></div><div class="says" style="font-size:' + kwSaysSize(E.terbilang(amt) + ' Rupiah', fam) + 'pt">' + esc(E.terbilang(amt)) + ' Rupiah</div></div></div>' +
     '<div class="lab" style="top:52.2mm">Untuk<br><span class="i">Payment of</span></div>' +
-    '<div class="abs" style="left:92mm;top:52.2mm">:</div><div class="val" style="top:52.2mm;font-size:7.8pt;line-height:1.25">' + esc(d.judulKw || d.judul) + '</div>' +
+    '<div class="abs" style="left:80.3mm;top:52.2mm">:</div><div class="val" style="top:52.2mm;font-size:7.8pt;line-height:1.25">' + esc(d.judulKw || d.judul) + '</div>' +
     '<div class="lab" style="top:75mm">Jumlah<br><span class="i">Amount</span></div>' +
     '<svg class="pgram" viewBox="0 0 71.7 11.1" preserveAspectRatio="none"><polygon points="2.8,0 71.7,0 68.9,11.1 0,11.1" fill="none" stroke="#2E4D6B" stroke-width=".3"/></svg>' +
-    '<div class="abs b" style="left:97mm;top:74.9mm;font-size:13pt">Rp&nbsp;&nbsp;&nbsp;&nbsp;' + nf(amt) + '</div>' +
+    '<div class="abs b" style="left:85.3mm;top:74.9mm;font-size:13pt">Rp&nbsp;&nbsp;&nbsp;&nbsp;' + nf(amt) + '</div>' +
     '<div class="abs kwsg" style="left:227mm;top:77.6mm"><div>' + esc(d.kota) + ', ' + tglIndo(d.tgl) + '</div><div class="b">' + esc(d.pt) + '</div></div>' +
     bankBox(d, 'bank') +
     '<div class="abs kwsg" style="left:227mm;top:110.6mm"><div class="b u">' + esc(d.sg.nama) + '</div><div>' + esc(d.sg.jabatan) + '</div></div>' +
@@ -2407,7 +2407,8 @@ function doPrint(which) {
   if (!SAVED) { confirmDlg('Invoice belum disimpan', 'Dokumen ini belum tercatat di Monitoring Invoice. Tetap cetak, atau simpan dulu?', 'Cetak tanpa menyimpan', function () { reallyPrint(which); }); return; }
   reallyPrint(which);
 }
-/** v2.20 kwitansi (landscape) selalu dicetak diputar di dalam halaman A4 portrait — juga bila dicetak sendiri.
+/** v2.21 diperkecil 96% & di tengah kertas: garis tepi ±6 mm dari tepi (di luar area tak tercetak printer).
+ *  v2.20 kwitansi (landscape) selalu dicetak diputar di dalam halaman A4 portrait — juga bila dicetak sendiri.
  *  Banyak driver printer Windows memakai satu orientasi untuk seluruh pekerjaan cetak → kwitansi landscape tercetak di kertas portrait & terpotong. */
 function kwRotate(root) {
   var kws = root.querySelectorAll('.page.pg-kw'); if (!kws.length) return;
