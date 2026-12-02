@@ -3649,7 +3649,8 @@ function lpInv() {
   lpBind(w);
   w.querySelectorAll('[data-lpsub]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); lpSubDlg(b.dataset.lpsub); }; });
   if ($('lpNew')) $('lpNew').onclick = function () { setMode('buat'); };
-  if ($('lpRekap')) $('lpRekap').onclick = function () { var b = $('btnRekap') || document.querySelector('[data-rekap]'); if (b) b.click(); else toast('Rekap bulan tersedia di menu Tutup Buku ▸ Dokumen.'); };
+  // v2.21 Rekap bulan langsung dibuka untuk bulan yang dipilih di daftar (Semua bulan = bulan berjalan) — tidak perlu lewat Tutup Buku ▸ Dokumen
+  if ($('lpRekap')) $('lpRekap').onclick = function () { openPackage('REK', /^\d{4}-\d{2}$/.test(String(mon || '')) ? mon : B.today.slice(0, 7)); };
 }
 /* ---------- Daftar Penerimaan */
 function lpPayGroups(pm, q) {
