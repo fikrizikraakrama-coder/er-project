@@ -119,6 +119,8 @@ dialog .dact{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;bor
 .kw .yel{position:absolute;left:1.4mm;top:13.5mm;width:294mm;height:113mm;background:#FFE87C;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .kw .lab{position:absolute;left:60mm;line-height:1.15}
 .kw .val{position:absolute;left:96mm;width:171mm}
+/* v2.21 tanggal & penanda tangan tidak boleh keluar dari area kuning (tepi kanan 295 mm): jabatan panjang dibungkus ke baris berikutnya */
+.kw .kwsg{width:64mm;line-height:1.25;overflow-wrap:anywhere}
 .kw .says{font-weight:700;font-style:italic;font-size:9pt;line-height:5.2mm;position:relative;height:10.4mm;overflow:hidden}
 /* v2.20 terbilang di kertas bergaris: tiap baris teks duduk di garisnya sendiri (2 garis) */
 .kw .sayw{position:relative;height:10.4mm}.kw .sayw .gl{position:absolute;left:0;right:0;border-bottom:1px solid #000}.kw .sayw .gl1{top:0;height:5.2mm}.kw .sayw .gl2{top:5.2mm;height:5.2mm}.kw .sayw .says{position:absolute;left:0;right:0;top:0}
@@ -2297,6 +2299,7 @@ function kwSaysSize(t, fam) {
 }
 function renderKwitansi(d) {
   if (!d.c) return '';
+  if (d.p.template === 'WIKA-HARBOUR' && !NF_DOT) { NF_DOT = true; try { return renderKwitansi(d); } finally { NF_DOT = false; } } // v2.21 angka bertitik seperti kwitansi Progres 9
   var bg = kwBg();
   var t = d.p.template, fam = (t === 'FAJARPUTERA' || t === 'WIKA-WITON') ? 'f-antiqua' : 'f-tahoma', c = d.c, amt = c.bayar;
   var h = '<div class="page pg-kw kw ' + fam + '"><div class="yel" style="background:' + esc(B.params.KWITANSI_WARNA || '#FFE87C') + '"></div>' +
@@ -2313,9 +2316,9 @@ function renderKwitansi(d) {
     '<div class="lab" style="top:75mm">Jumlah<br><span class="i">Amount</span></div>' +
     '<svg class="pgram" viewBox="0 0 71.7 11.1" preserveAspectRatio="none"><polygon points="2.8,0 71.7,0 68.9,11.1 0,11.1" fill="none" stroke="#2E4D6B" stroke-width=".3"/></svg>' +
     '<div class="abs b" style="left:97mm;top:74.9mm;font-size:13pt">Rp&nbsp;&nbsp;&nbsp;&nbsp;' + nf(amt) + '</div>' +
-    '<div class="abs" style="left:227mm;top:77.6mm"><div>' + esc(d.kota) + ', ' + tglIndo(d.tgl) + '</div><div class="b">' + esc(d.pt) + '</div></div>' +
+    '<div class="abs kwsg" style="left:227mm;top:77.6mm"><div>' + esc(d.kota) + ', ' + tglIndo(d.tgl) + '</div><div class="b">' + esc(d.pt) + '</div></div>' +
     bankBox(d, 'bank') +
-    '<div class="abs" style="left:227mm;top:110.6mm"><div class="b u">' + esc(d.sg.nama) + '</div><div>' + esc(d.sg.jabatan) + '</div></div>' +
+    '<div class="abs kwsg" style="left:227mm;top:110.6mm"><div class="b u">' + esc(d.sg.nama) + '</div><div>' + esc(d.sg.jabatan) + '</div></div>' +
     '</div>';
   return h;
 }
