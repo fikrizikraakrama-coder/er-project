@@ -2078,7 +2078,8 @@ function call(fn, args, ok, fail) {
   var r = RUN.withSuccessHandler(BG_FN[fn] ? function (x) { ok(x); if (x && x.background) bgReports(); } : ok).withFailureHandler(function (e) { (fail || function (x) { alert(x.message || x); })(e); });
   r[fn].apply(r, args || []);
 }
-function confirmDlg(title, html, yes, onYes, valid) { $('dlgT').textContent = title; $('dlgB').innerHTML = html; $('dlgYes').textContent = yes || 'Lanjutkan'; var d = $('dlg'); $('dlgYes').onclick = function () { if (valid && valid() === false) return; d.close(); onYes(); }; $('dlgNo').onclick = function () { d.close(); }; d.showModal(); }
+var EMOJI_LEAD = /^(?:[\u2190-\u2BFF\u2600-\u27BF\uFE0F\u200D]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])+\s*/;
+function confirmDlg(title, html, yes, onYes, valid) { $('dlgT').textContent = orxOn() ? String(title).replace(EMOJI_LEAD, '') : title; /* tema Oracle: judul dialog tanpa ikon emoji */ $('dlgB').innerHTML = html; $('dlgYes').textContent = yes || 'Lanjutkan'; var d = $('dlg'); $('dlgYes').onclick = function () { if (valid && valid() === false) return; d.close(); onYes(); }; $('dlgNo').onclick = function () { d.close(); }; d.showModal(); }
 function pel() { return B.pelanggan.filter(function (p) { return p.nama === S.pelanggan; })[0] || null; }
 function pro() { return B.proyek.filter(function (p) { return p.npp === S.npp; })[0] || null; }
 function today() { return B ? B.today : new Date().toISOString().slice(0, 10); }
