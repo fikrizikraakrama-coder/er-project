@@ -1307,7 +1307,22 @@ body.orx .lp-tabs button.on,body.orx .lku-tabs button.on{color:#0B7B77;box-shado
 body.orx .md-side,body.orx .md-list{border-radius:4px}
 }
 /* v2.23 Kartu Piutang: saat Tinjau Invoice dibuka, daftar proyek kiri disembunyikan (lebar penuh) */
-#kpWrap .kp.kp-tvon{grid-template-columns:minmax(0,1fr)}#kpWrap .kp.kp-tvon>.kp-side{display:none!important}
+#kpWrap .kp.kp-tvon{grid-template-columns:minmax(0,1fr)}
+/* v2.24 Daftar Kartu Piutang & kartu proyek lebar penuh */
+.kp.kp-ox{grid-template-columns:minmax(0,1fr)}.kp-oxw{display:flex;flex-direction:column;min-height:0;min-width:0}.kp-oxw>.kp-main{flex:1;padding-top:12px}
+.kp-oxnav{display:flex;align-items:center;gap:14px;padding:14px 24px 0;font-size:13px}.kp-oxnav>a{color:#0B7B77;font-weight:600;text-decoration:none;white-space:nowrap}.kp-oxnav>a:hover{text-decoration:underline}.kp-oxnav .sp{flex:1}
+.kp-oxs{position:relative;width:min(460px,40vw)}.kp-oxs input{width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #B9C3C3;border-radius:4px;font-size:13.5px;background:#fff}.kp-oxs input:focus{border-color:#2E9A8B;box-shadow:0 0 0 3px rgba(46,154,139,.15);outline:0}
+.kp-oxdd{position:absolute;left:0;right:0;top:40px;background:#fff;border:1px solid #C9D2D2;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:50;font-size:13px;max-height:70vh;overflow:auto}.kp-oxdd .hd{padding:7px 12px;color:#667;font-size:11.5px;border-bottom:1px solid #E6EBEB;background:#F5F7F7}
+.kp-oxdd .it{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 12px;border-bottom:1px solid #EEF1F1;cursor:pointer}.kp-oxdd .it.on,.kp-oxdd .it:hover{background:#E7F4F2}.kp-oxdd .it b{color:#0B7B77}.kp-oxdd .it small{color:#667}.kp-oxdd .it .n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.kp-oxdd .it .r{text-align:right;color:#C8102E;font-size:12px}.kp-oxdd .it .m{text-align:right;color:#889;font-size:12px}
+.kp-oxdd .ft{padding:7px 12px;color:#667;font-size:11.5px}.kp-oxdd kbd{border:1px solid #C9D2D2;border-radius:3px;padding:0 4px;background:#F5F7F7;font-size:11px}
+.kp-oxpg{display:flex;gap:8px;align-items:center;color:#555;white-space:nowrap}.kp-oxpg .btn{width:auto;padding:5px 12px}
+.kpl{height:100%;overflow:auto;padding:20px 26px 40px;box-sizing:border-box;color:#14213D}.kpl-hd h2{margin:0;font-size:22px;font-weight:400;color:#0B7B77}.kpl-hd p{color:#5F6F86;font-size:12.5px;margin:3px 0 14px}
+.kpl-k{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #D6DCDC;border-radius:4px;margin-bottom:14px}.kpl-k>div{padding:10px 16px;border-right:1px solid #E3E8E8}.kpl-k>div:last-child{border:0}.kpl-k small{color:#555;font-size:12px}.kpl-k b{display:block;font-size:20px;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}.kpl-k b.red{color:#C8102E}.kpl-k b.yl{color:#8A5A00}
+.kpl-box{background:#fff;border:1px solid #D6DCDC;border-radius:4px}.kpl-bar{display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #D6DCDC;flex-wrap:wrap}.kpl-tb{display:flex}.kpl-tb button{background:none;border:0;padding:12px 16px;color:#555;font-size:13px;cursor:pointer}.kpl-tb button.on{color:#0B7B77;font-weight:700;box-shadow:inset 0 -3px 0 #2E9A8B}.kpl-tb i{font-style:normal;background:#EEF1F1;border-radius:9px;padding:0 6px;font-size:11px;margin-left:5px;color:#556}
+.kpl-q{margin-left:auto;width:280px;padding:7px 10px;border:1px solid #B9C3C3;border-radius:3px;font-size:13px}
+.kpl-t{width:100%;border-collapse:collapse;font-size:13px}.kpl-t th{background:#F5F7F7;text-align:left;padding:8px 12px;border-bottom:1px solid #C9D2D2;font-weight:700;color:#333;white-space:nowrap}.kpl-t td{padding:9px 12px;border-bottom:1px solid #E6EBEB;vertical-align:middle}.kpl-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpl-t tr.g td{background:#FAFBFB;font-weight:700;color:#1F3D3A;font-size:12.5px}.kpl-t tr.g .kp-av{width:20px;height:20px;font-size:9px;margin-right:8px;vertical-align:middle;display:inline-grid}.kpl-t tr.r{cursor:pointer}.kpl-t tr.r:hover td{background:#E7F4F2}.kpl-t a{color:#0B7B77;font-weight:600;text-decoration:none}.kpl-t small{color:#889;font-weight:400}
+.kpl-t .red{color:#C8102E}.kpl-t .mut{color:#99A}.kpl-t td{text-align:left}.kpl-t td.n{text-align:right}.kpl-t .kpl-mb{width:110px;display:inline-flex;margin:0;vertical-align:middle;height:6px}#kpWrap .kp.kp-tvon>.kp-side{display:none!important}
 /* v2.23 Catat Penerimaan gaya Oracle */
 @media screen and (min-width:1000px){
 body.orx.pwox.payw:not(.stack) #mode-bayar{padding:16px 26px 30px}
@@ -1328,6 +1343,20 @@ body.orx.pwox #mode-bayar .row4>div>label,body.orx.pwox #mode-bayar .pw-ket>labe
 body.orx.pwox #mode-bayar .row4>div>.hint,body.orx.pwox #mode-bayar #pjKom .row>div>.hint{grid-column:2}
 body.orx.pwox #mode-bayar .pw-ket{margin-top:8px}body.orx.pwox #mode-bayar .note{margin-left:140px}body.orx.pwox #mode-bayar #pjTrf .note,body.orx.pwox #mode-bayar>.note{margin-left:0}
 body.orx.pwox #act-bayar #paySum>*{border-radius:4px;box-shadow:none}
+body.orx.pwox.payw:not(.stack) aside{grid-template-columns:minmax(0,1fr)}
+body.orx.pwox #act-bayar{display:none!important}
+body.orx.pwox .pw-ig{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 30px;align-items:start}
+body.orx.pwox .pw-igr{border-left:1px solid #D6DCDC;padding:0 0 2px 22px;min-height:100%}
+body.orx.pwox .pw-igr .pw-sum{background:none;border:0;padding:0;border-radius:0}
+body.orx.pwox .pw-igr .pw-sum h4{display:none}
+body.orx.pwox .pw-igr .pw-l{border:0;padding:3px 0;font-size:13px}
+body.orx.pwox .pw-igr .pw-l span{color:#555}body.orx.pwox .pw-igr .pw-l b{font-weight:400}
+body.orx.pwox .pw-igr .pw-l.big{font-size:13px}body.orx.pwox .pw-igr .pw-l.big b{font-size:15px;font-weight:600}
+body.orx.pwox .pw-igr .pw-bal{background:none!important;border-top:1px solid #C9D2D2;border-radius:0;margin-top:6px;padding:7px 0 0;font-size:13px}
+body.orx.pwox .pw-igr .pw-bal.ok b{color:#1E7B3C}body.orx.pwox .pw-igr .pw-bal.bad b{color:#C8102E}body.orx.pwox .pw-igr .pw-bal>div{color:#222}
+body.orx.pwox #mode-bayar #payChk{margin-top:10px}body.orx.pwox #mode-bayar #payStatus{margin:8px 0;font-size:13px}
+body.orx.pwox #mode-bayar .pw-t .no{white-space:nowrap}
+@media (max-width:1180px){body.orx.pwox .pw-ig{grid-template-columns:minmax(0,1fr)}body.orx.pwox .pw-igr{border-left:0;border-top:1px solid #D6DCDC;padding:10px 0 0;margin-top:12px;width:min(420px,100%);justify-self:end}}
 }
 .rp-no{white-space:nowrap;display:block;font-size:12.5px}
 @media(min-width:1251px) and (max-width:1499px){.rp-lay{grid-template-columns:1fr}}
@@ -1347,8 +1376,25 @@ body.orx.pwox #act-bayar #paySum>*{border-radius:4px;box-shadow:none}
 .kp-tvt{width:100%;border-collapse:collapse;font-size:13px}.kp-tvt th{text-align:left;font-weight:700;color:#333;padding:7px 10px;border-bottom:1px solid #C9D2D2}.kp-tvt td{padding:7px 10px;border-bottom:1px solid #E6EBEB;vertical-align:top}
 .kp-tvt .n{text-align:right;white-space:nowrap}.kp-tvt td small{display:block;color:#667;font-size:11.5px}.kp-tvt tr.end td{font-weight:700;background:#F5F7F7}.kp-tvt tr.hi td{background:#E7F4F2}
 .kp-tvs{min-width:min(640px,86vw)}
+.tv-crumb{margin:0 0 10px;font-size:13px}.tv-crumb a{color:#0B7B77;font-weight:600;text-decoration:none}.tv-crumb a:hover{text-decoration:underline}
+.lp .kp-tv .pill{white-space:nowrap}
+.kp-tvtabs{display:flex;gap:0;border-bottom:1px solid #D6DCDC;margin:20px 0 4px;flex-wrap:wrap}.kp-tvtabs button{background:none;border:0;padding:9px 18px;font-size:13.5px;color:#555;cursor:pointer}.kp-tvtabs button.on{color:#0B7B77;font-weight:700;box-shadow:inset 0 -3px 0 #2E9A8B}
+.cu .kp-tv .pill{white-space:nowrap}
+.kp-tvt a{color:#0B7B77}
+/* v2.24 Master Pelanggan / Proyek gaya Oracle (layar ≥ 1000 px): label di kiri isian, bagian datar berjudul hijau, saat mengubah memakai lebar penuh */
+@media screen and (min-width:1000px){
+body.orx .md.mded{grid-template-columns:minmax(0,1fr)}body.orx .md.mded .md-left{display:none}
+body.orx .md .md-card{background:none;border:0;box-shadow:none;padding:0;margin-top:18px}
+body.orx .md .md-card>h3{color:#0B7B77;font-weight:400;font-size:16px;border-bottom:1px solid #D6DCDC;padding-bottom:6px;margin:0 0 10px}
+body.orx .md .md-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 34px}
+body.orx .md .md-f{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:10px;align-items:center}
+body.orx .md .md-f>label{grid-column:1;text-align:right;margin:0;font-weight:400;color:#444;font-size:12.5px;text-transform:none;letter-spacing:0}
+body.orx .md .md-f>*:not(label){grid-column:2}
+body.orx .md .md-in{border-radius:3px}body.orx .md .md-in.ro{background:none;border-color:transparent;padding-left:0}
+}
 @media(max-width:900px){.kp-tvg,.kp-tvg.two{grid-template-columns:1fr}.kp-tvg .kv{grid-template-columns:120px minmax(0,1fr)}.kp-tvg .num .kv>b{text-align:left}.kp-tv{padding:14px}.kp-tvt{display:block;overflow-x:auto}}
 @media print{.kp-tv{display:none}}
+.kp-tvp h1{margin:0 0 6px;font-size:18px;font-weight:600;color:#0B7B77}.kp-tvp h2{font-size:14px;color:#0B7B77;margin:14px 0 6px}.kp-tvp .kp-tvtabs button{color:#333}.kp-tvp .kp-tvtabs button:not(.on){display:none}
 /* v2.23 Buat Invoice satu halaman (gaya Oracle, layar ≥ 1000 px): formulir kiri, pratinjau dokumen kanan */
 .ivprev-tg{display:none!important}
 @media screen and (min-width:1000px){
@@ -3320,6 +3366,9 @@ function setMode(m) {
   if (m === 'exec') m = 'dashboard'; // v2.14: Ringkasan Eksekutif digabung ke Ringkasan
   if (B && B.access && B.access.viewer && ['dashboard', 'plan', 'dok', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'dashboard';
   if (B && B.access && !B.access.maker && !B.access.viewer && ['setuju', 'plan', 'dashboard', 'dok', 'exec', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'setuju';
+  if (m === 'tbayar' && MODE !== 'tbayar' && typeof LP !== 'undefined') LP.pay.tv = '';
+  if (m === 'bal' && MODE !== 'bal' && typeof CU !== 'undefined') CU.tv = '';
+  if (m === 'kp' && MODE !== 'kp' && typeof KP !== 'undefined') { if (!KP.toCard) { KP.view = 'list'; KP.tv = ''; } KP.toCard = false; }
   MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar'); document.body.classList.toggle('buatw', m === 'buat');
   document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'tt' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('fpmWrap').hidden = m !== 'fpm'; $('ttWrap').hidden = m !== 'tt'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
   $('kpiBar').hidden = m !== 'setuju';
@@ -3777,9 +3826,11 @@ function lpBind(w) {
   var ms = $('lpMon'); if (ms) ms.onchange = function () { var k = MODE === 'buka' ? 'inv' : 'pay'; LP[k].m = ms.value; lpRender(); };
   w.querySelectorAll('[data-lpmenu]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); LP.menu = LP.menu === b.dataset.lpmenu ? '' : b.dataset.lpmenu; lpRender(); }; });
   w.querySelectorAll('[data-lpa]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var a = b.dataset.lpa, id = b.dataset.lpid; LP.menu = ''; lpRender(); lpAct(a, id); }; });
-  w.querySelectorAll('tr[data-lpo]').forEach(function (tr) { tr.onclick = function (e) { if (e.target.closest('input,button,a:not([data-nl]),label,.lp-mw')) return; var o = tr.dataset.lpo.split('|'); lpAct(o[0], o.slice(1).join('|')); }; });
+  w.querySelectorAll('tr[data-lpo]').forEach(function (tr) { tr.onclick = function (e) { if (e.target.closest('input,button,a:not([data-nl]),label,.lp-mw')) return; var o = tr.dataset.lpo.split('|'), oid = o.slice(1).join('|'); if (o[0] === 'inv' && lpTvOk(oid)) return lpAct('tv', oid); if (o[0] === 'pay' && orxOn()) { LP.pay.tv = oid; LP.menu = ''; return lpRender(); } lpAct(o[0], oid); }; });
   if (LP.menu) setTimeout(function () { var off = function (e) { if (!e.target.closest('.lp-mw')) { document.removeEventListener('click', off, true); if (LP.menu) { LP.menu = ''; lpRender(); } } }; document.addEventListener('click', off, true); }, 0);
 }
+/** v2.24 gaya Oracle: klik baris Daftar Invoice membuka Tinjau Invoice (kartu piutang) bila invoice ada di kartu proyek */
+function lpTvOk(id) { if (typeof orxOn !== 'function' || !orxOn()) return false; var i = invBy(id); return !!(i && i.npp && i.status_inv !== 'BATAL'); }
 function lpAct(a, id) {
   id = String(id || '').replace(/^[ip]:/, ''); // id menu ⋯ diberi awalan i:/p:
   if (a === 'inv') return openPackage('INV', E.normInv(id));
@@ -3878,7 +3929,7 @@ function lpInv() {
       '<td class="n">' + nfDot(i.total) + '</td><td class="n"><b>' + (act ? nfDot(i.sisa) : '—') + '</b></td><td>' + lpJt(i) + '</td><td>' + lpDocs(i) + '</td><td>' + lpInvStat(i) + '</td><td>' + lpMenu('i:' + id, M.map(function (m) { return m === '-' ? m : [m[0] + '', m[1], m[2]]; })) + '</td></tr>';
   }).join('');
   var mo = '<select id="lpMon" class="lp-sel">' + monthOpts(st.m, [['ALL', 'Semua bulan']]) + '</select>';
-  w.innerHTML = lpShell({ key: 'inv', t: 'Daftar Invoice', s: 'Invoice keluar · revisi, berkas tagihan &amp; faktur pajak, tanggal submit / tanda terima, pembatalan, tutup manual · klik baris untuk membuka dokumen',
+  w.innerHTML = lpShell({ key: 'inv', t: 'Daftar Invoice', s: 'Invoice keluar · revisi, berkas tagihan &amp; faktur pajak, tanggal submit / tanda terima, pembatalan, tutup manual · klik baris untuk ' + (orxOn() ? 'meninjau invoice (saldo, riwayat &amp; tindakan)' : 'membuka dokumen'),
     act: (maker ? '<button class="btn" type="button" id="lpRekap">' + ico('print') + 'Rekap bulan</button><button class="btn primary" type="button" id="lpNew">+ Buat Invoice</button>' : ''),
     k: [{ l: 'Invoice bulan ini', v: cur.length + ' · ' + bgRpS(sum(cur, 'total')), s: 'DPP ' + bgRpS(sum(cur, 'dpp')) + ' · PPN ' + bgRpS(sum(cur, 'ppn')) }, { l: 'Belum jatuh tempo', v: bgRpS(sum(openL, 'sisa') - sum(od, 'sisa')), s: (openL.length - od.length) + ' invoice terbuka', f: 'open' },
       { l: 'Lewat jatuh tempo', v: bgRpS(sum(od, 'sisa')), s: od.length ? od.length + ' invoice · terlama ' + oldest + ' hari' : 'tidak ada', c: od.length ? 'kr' : '', f: 'od' }, { l: 'Berkas belum lengkap', v: docs.length + ' invoice', s: 'invoice ber-TTD / faktur pajak belum diupload', c: docs.length ? 'ky' : '', f: 'docs' }],
@@ -3937,6 +3988,7 @@ function lpBupotDlg(idp) {
 }
 function lpPay() {
   var w = $('lstWrap'); if (!w || !B) return;
+  if (LP.pay.tv) { if (lpPayTv(LP.pay.tv)) return; LP.pay.tv = ''; }
   var st = LP.pay, q = st.q.toUpperCase().trim(), pm = st.m === 'CUR' ? B.today.slice(0, 7) : st.m, maker = lpIsMaker();
   var base = lpPayGroups(pm, q), cur = lpPayGroups(B.today.slice(0, 7), ''), allG = lpPayGroups('ALL', ''), noho = allG.filter(function (g) { return lpPayMatch(g, 'noho'); }), nosap = allG.filter(function (g) { return !g.rv && !g.sap; });
   var L = st.f === 'bupot' ? [] : base.filter(function (g) { return lpPayMatch(g, st.f); });
@@ -3951,7 +4003,7 @@ function lpPay() {
     return '<tr data-lpo="pay|' + esc(g.key) + '"><td><b>' + nlA({ go: 'lp', a: 'pay', id: g.key }, esc(no)) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : '') + '</b><div class="lp-s">' + esc(tg(g.tgl)) + (g.revPend ? ' · <span style="color:#B42318">reverse diajukan</span>' : '') + '</div></td><td>' + esc(bgPelS(g.pel)) + '<div class="lp-s">' + esc(g.npp.join(', ')) + '</div></td><td>' + esc(g.inv.join(', ')) + '<div class="lp-s">' + esc(g.invke.join(', ')) + '</div></td>' +
       '<td>' + (g.kom ? 'kompensasi' : g.pb ? 'pindah buku' : esc(g.rek || '')) + '<div class="lp-s">' + esc(g.ref || '') + '</div></td><td class="n"><b>' + nfDot(g.n) + '</b></td><td class="n">' + nfDot(g.N) + '</td><td class="n">' + nfDot(g.P) + '</td><td>' + apv + '</td><td>' + ho + '</td><td>' + lpMenu('p:' + g.key, M) + '</td></tr>';
   }).join('');
-  w.innerHTML = lpShell({ key: 'pay', t: 'Daftar Penerimaan', s: 'Kas masuk · lembar pengesahan, cetak paket (dengan invoice ber-TTD &amp; faktur pajak), serah terima ke Akuntansi, pembalikan · klik baris untuk membuka',
+  w.innerHTML = lpShell({ key: 'pay', t: 'Daftar Penerimaan', s: 'Kas masuk · lembar pengesahan, cetak paket (dengan invoice ber-TTD &amp; faktur pajak), serah terima ke Akuntansi, pembalikan · klik baris untuk ' + (orxOn() ? 'meninjau penerimaan' : 'membuka'),
     act: '<button class="btn" type="button" id="lpPrint">' + ico('print') + 'Cetak rekap</button>' + (maker ? '<button class="btn primary" type="button" id="lpNewP">+ Catat Penerimaan</button>' : ''),
     k: [{ l: 'Penerimaan bulan ini', v: (cash.length + off.length) + ' · ' + bgRpS(cash.reduce(function (t, g) { return t + g.n; }, 0)), s: cash.length + ' transfer bank' + (off.length ? ' · ' + off.length + ' pindah buku / kompensasi' : '') }, { l: 'Belum diserahkan ke Akuntansi', v: noho.length + ' penerimaan', s: noho.length ? 'terlama ' + noho.reduce(function (m, g) { return Math.max(m, lpHoAge(g)); }, 0) + ' hari' : 'semua sudah diserahkan', c: noho.length ? 'ky' : '', f: 'noho' }, { l: 'Belum ada no. dokumen SAP', v: nosap.length, s: 'diisi setelah posting F-28' }, { l: 'Dibalik (reverse)', v: rv.length, s: 'bulan ini', f: 'rev' }],
     tabs: [['all', 'Semua', base.length], ['trf', 'Transfer bank', base.filter(function (g) { return lpPayMatch(g, 'trf'); }).length], ['off', 'Pindah buku / kompensasi', base.filter(function (g) { return lpPayMatch(g, 'off'); }).length], ['noho', 'Belum diserahkan', base.filter(function (g) { return lpPayMatch(g, 'noho'); }).length, 1], ['rev', 'Dibalik', base.filter(function (g) { return lpPayMatch(g, 'rev'); }).length], ['bupot', 'Bupot belum diterima', BP.length, 1]],
@@ -3961,6 +4013,42 @@ function lpPay() {
   if ($('lpNewP')) $('lpNewP').onclick = function () { setMode('bayar'); };
   w.querySelectorAll('[data-bpi]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); lpBupotDlg(b.dataset.bpi); }; });
   if ($('lpPrint')) $('lpPrint').onclick = function () { renderPayReg.last = { L: L.filter(function (g) { return !g.rv; }), pm: pm, q: q, cash: L.reduce(function (t, g) { return t + (g.rv || g.pb || g.kom ? 0 : g.n); }, 0), off: L.reduce(function (t, g) { return t + (!g.rv && (g.pb || g.kom) ? g.n : 0); }, 0) }; printHtml(pgPayReg()); };
+}
+/** v2.24 gaya Oracle: Tinjau Penerimaan (klik baris Daftar Penerimaan) — informasi umum, pelanggan, alokasi ke invoice, status dokumen, menu Tindakan */
+function lpPayTv(key) {
+  var w = $('lstWrap'), P = B.payments.filter(function (p) { return p.key === key; }), g = lpPayGroups('ALL', '').filter(function (x) { return !x.rv && x.key === key; })[0];
+  if (!w || !P.length || !g) return false;
+  var maker = lpIsMaker(), no = g.ids[0] || String(g.key).replace(/^REF\s+/, ''), ok = /^✓/.test(g.appr || '');
+  var kv = function (a, b, cls) { return '<div class="kv"><span>' + a + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + b + '</b></div>'; };
+  var apv = ok ? '<span class="pill pg">✓ disahkan</span>' : g.appr ? '<span class="pill py">' + esc(apprId(g.appr)) + '</span>' : '<span class="pill py">belum diajukan</span>';
+  var hoTx = /^✓/.test(g.ho) ? '<span class="pill pg">' + esc(String(g.ho).replace(/^✓\s*/, '✓ ')) + '</span>' : /BELUM|LAGI/.test(g.ho) ? '<span class="pill py">belum diserahkan · ' + lpHoAge(g) + ' hari</span>' : '—';
+  var pph = P.reduce(function (t, p) { return t + (+p.pph || 0); }, 0), noBp = P.filter(function (p) { return (+p.pph || 0) > 0.5 && !p.bupot && !p.migr; }), sap = P.map(function (p) { return p.sap; }).filter(String).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  var cek = P.map(function (p) { return p.cek; }).filter(String), jenis = g.kom ? 'Kompensasi (BA / memo)' : g.pb ? 'Pindah buku (tanpa kas masuk)' : 'Transfer bank';
+  var acts = [['pay', 'Lihat &amp; cetak paket penerimaan', 1], ['ho', 'Serahkan ke Akuntansi', maker && /BELUM|LAGI/.test(g.ho) && ok], ['bupot', 'Lengkapi bukti potong PPh', maker && noBp.length], 0, ['revp', 'Reverse penerimaan', maker && !g.revPend]];
+  var rows = P.map(function (p) { var i = invBy(p.nomor) || {};
+    return '<tr><td><a href="#" data-pytvi="' + esc(p.nomor) + '">' + esc(short(p.nomor)) + '</a>' + (P.length > 1 && g.ids.length > 1 ? '<small>' + esc(p.idp) + '</small>' : '') + '</td><td>' + esc(i.invke || '') + '<small>' + esc(p.npp || '') + '</small></td><td class="n num">' + nfDot(p.keP || 0) + '</td><td class="n num">' + nfDot(p.keN || 0) + '</td><td class="n num">' + ((+p.pph || 0) ? nfDot(p.pph) : '—') + '</td><td class="n num">' + nfDot(p.nominal) + '</td><td>' + (i.nomor ? lpInvStat(i) + ((+i.sisa || 0) > 0.5 && !i.closed ? '<small>sisa saat ini ' + nfDot(i.sisa) + '</small>' : '') : '') + '</td></tr>'; }).join('');
+  var st = [['Tanggal valuta', esc(tg(g.tgl)), 'penerimaan dicatat'], ['Pengesahan Section Head', apv, ''], ['Serah terima ke Akuntansi', hoTx, ''], ['No. dokumen SAP (F-28)', sap.length ? esc(sap.join(', ')) : '<span class="lp-mut">— diisi setelah posting</span>', '']];
+  if (pph > 0.5) st.push(['Bukti potong PPh', noBp.length ? '<span class="pill py">belum diterima</span>' : '<span class="pill pg">✓ ' + esc(P.map(function (p) { return p.bupot; }).filter(String).join(', ') || 'lengkap') + '</span>', '']);
+  if (g.revPend) st.push(['Reverse', '<span class="pill pr">diajukan</span>', esc(g.revPend)]);
+  w.innerHTML = '<div class="lp"><div class="tv-crumb"><a href="#" id="lpTvBack">‹ Daftar Penerimaan</a></div><div class="kp-tv"><div class="kp-tvh"><h1>Tinjau Penerimaan: ' + esc(no) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : '') + '</h1><div class="kp-tvb"><div class="kp-tvw"><button type="button" class="btn primary" id="lpTvAct">Tindakan ▾</button><div class="kp-tvdd" id="lpTvDd" hidden>' +
+    acts.map(function (a) { return a === 0 ? '<hr>' : '<button type="button" data-lptva="' + a[0] + '"' + (a[2] ? '' : ' disabled') + '>' + a[1] + '</button>'; }).join('') + '</div></div><button type="button" class="btn" data-lptva="pay">Cetak lembar pengesahan</button><button type="button" class="btn" id="lpTvX">Selesai</button></div></div>' +
+    (cek.length ? '<div class="note y" style="margin:0 0 10px;font-size:12px">' + esc(cek.join('; ')) + '</div>' : '') +
+    '<h2>Informasi Umum</h2><div class="kp-tvg"><div>' + kv('No. penerimaan', esc(g.ids.join(', ') || no)) + kv('Jenis', esc(jenis)) + kv('Tanggal valuta', esc(tg(g.tgl))) + kv('Status', apv) + '</div><div>' +
+    kv(g.kom ? 'No. BA / memo' : g.pb ? 'Referensi' : 'Rekening penerima', esc(g.kom || g.pb ? (g.ref || '—') : (g.rek || '—'))) + (g.kom || g.pb ? '' : kv('Referensi bank', esc(g.ref || '—'))) + kv('Serah terima', hoTx) + kv('No. dokumen SAP', sap.length ? esc(sap.join(', ')) : '<span class="lp-mut">— diisi Akuntansi</span>') + '</div><div class="num">' +
+    kv('Nilai diterima', nfDot(g.n), 'tv-b') + kv('→ PPN', nfDot(g.P), 'tv-t') + kv('→ Neto', nfDot(g.N), 'tv-t') + kv('PPh dipotong', pph ? nfDot(pph) : '0') + '</div></div>' +
+    '<h2>Pelanggan</h2><div class="kp-tvg two"><div>' + kv('Nama pelanggan', '<a href="#" data-pytvp="' + esc(g.pel) + '">' + esc(g.pel) + '</a>') + '</div><div>' + kv('Proyek (NPP)', g.npp.map(function (n) { return '<a href="#" data-pytvn="' + esc(n) + '">' + esc(n) + '</a>'; }).join(', ') || '—') + '</div></div>' +
+    '<h2>Alokasi ke Invoice</h2><table class="kp-tvt"><thead><tr><th>Invoice</th><th>Tagihan</th><th class="n">PPN</th><th class="n">Neto</th><th class="n">PPh</th><th class="n">Dialokasikan</th><th>Status invoice saat ini</th></tr></thead><tbody>' + rows +
+    '<tr class="end"><td colspan="2">Total</td><td class="n num">' + nfDot(g.P) + '</td><td class="n num">' + nfDot(g.N) + '</td><td class="n num">' + (pph ? nfDot(pph) : '—') + '</td><td class="n num">' + nfDot(P.reduce(function (t, p) { return t + (+p.nominal || 0); }, 0)) + '</td><td></td></tr></tbody></table>' +
+    '<h2>Status Dokumen</h2><table class="kp-tvt"><thead><tr><th style="width:260px">Tahap</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>' + st.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + (r[2] || '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  var dd = $('lpTvDd'), close = function () { dd.hidden = true; document.removeEventListener('click', off, true); }, off = function (e) { if (!e.target.closest('.kp-tvw')) close(); };
+  $('lpTvAct').onclick = function () { if (dd.hidden) { dd.hidden = false; document.addEventListener('click', off, true); } else close(); };
+  var back = function (e) { if (e) e.preventDefault(); LP.pay.tv = ''; lpRender(); };
+  $('lpTvX').onclick = back; $('lpTvBack').onclick = back;
+  w.querySelectorAll('[data-lptva]').forEach(function (b) { b.onclick = function () { close(); var a = b.dataset.lptva; if (a === 'bupot') return lpBupotDlg(noBp[0].idp); lpAct(a, key); }; });
+  w.querySelectorAll('[data-pytvi]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var id = a.dataset.pytvi; if (lpTvOk(id)) lpAct('tv', id); else lpAct('inv', id); }; });
+  w.querySelectorAll('[data-pytvn]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); kpGoto(a.dataset.pytvn); }; });
+  w.querySelectorAll('[data-pytvp]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); pelTvOpen(a.dataset.pytvp); }; });
+  w.scrollTop = 0; return true;
 }
 function apprId(a) { var m = /APV-\d+/.exec(String(a || '')); return m ? 'diajukan ' + m[0] : String(a || '').toLowerCase().slice(0, 30); }
 /* ---------- Serah Terima ke Akuntansi */
@@ -5429,7 +5517,7 @@ function dkRender() {
   w.querySelectorAll('[data-dk]').forEach(function (b) { b.onclick = function () { var a = b.dataset.dk;
     if (a === 'plan') { PLAN.ref = m; setMode('plan'); } else if (a === 'rek') openPackage('REK', m); else if (a === 'close') { CL.m = m; setMode('close'); }
     else if (a === 'lk') { CL.m = m; setMode('close'); lkuOpen(); } else if (a === 'an' || a === 'anb') { STACK = true; document.body.classList.add('stack'); openAnalisis(a === 'anb'); } else setMode(a); }; });
-  w.querySelectorAll('[data-dkn]').forEach(function (b) { b.onclick = function () { KP.npp = b.dataset.dkn; KP.tab = 'mut'; setMode('kp'); }; });
+  w.querySelectorAll('[data-dkn]').forEach(function (b) { b.onclick = function () { KP.npp = b.dataset.dkn; KP.tab = 'mut'; KP.toCard = true; KP.view = 'card'; setMode('kp'); }; });
 }
 /* ====================================================== v2.8.7: serah terima dokumen ke Akuntansi */
 var HO = { d: null, sel: {}, last: null, tab: 'INV', f: 'all', q: '' };
@@ -5778,7 +5866,7 @@ function mdRender() {
   if (!F.some(function (f) { return f[0] === MD.f; })) MD.f = F[0][0];
   var L = base.filter(function (r) { return fm(r, MD.f); }).sort(function (a, b) { return String(mdKey(a)) < String(mdKey(b)) ? -1 : 1; });
   if (!MD.sel && L.length) MD.sel = mdKey(L[0]);
-  var h = '<div class="md"><div class="md-left"><div class="md-lh"><h2>Master Pelanggan<em class="ap-tc">BP</em></h2><p>Pelanggan &amp; proyek yang dipakai invoice, penerimaan dan laporan</p></div>' +
+  var h = '<div class="md' + (MD.edit ? ' mded' : '') + '"><div class="md-left"><div class="md-lh"><h2>Master Pelanggan<em class="ap-tc">BP</em></h2><p>Pelanggan &amp; proyek yang dipakai invoice, penerimaan dan laporan</p></div>' +
     '<div class="md-seg"><button type="button" data-mdt="PEL" class="' + (pel ? 'on' : '') + '">Pelanggan <em>' + D.pel.length + '</em></button><button type="button" data-mdt="PRO" class="' + (!pel ? 'on' : '') + '">Proyek <em>' + D.pro.length + '</em></button></div>' +
     '<div class="md-tb"><input id="mdQ" placeholder="' + (pel ? 'Cari nama, NPWP, kode BP…' : 'Cari NPP, proyek atau pelanggan…') + '" value="' + esc(MD.q) + '"></div>' +
     '<div class="md-chips">' + F.map(function (f) { return '<button type="button" class="cp-ch' + (MD.f === f[0] ? ' on' : '') + (f[0] === 'inc' ? ' w' : '') + '" data-mdf="' + f[0] + '">' + f[1] + '<em>' + base.filter(function (r) { return fm(r, f[0]); }).length + '</em></button>'; }).join('') + '</div><div class="md-list">' +
@@ -6256,7 +6344,7 @@ function lkuXlsx() { var V = LKU.pv, S0 = xSheet(), r = 1, ST = { BELUM: 'Belum'
   if (!n) { S0.set(r, 2, 'Tidak ada selisih', 7); r++; }
   saveFile(xlsxBook(xSheetXml(S0, { widths: [5, 26, 30, 13, 22, 16, 16, 16, 40, 40, 16, 30, 11, 13], freeze: 4, label: 'Rekonsiliasi LK' }), 'Rekonsiliasi LK'), 'Rekonsiliasi AR vs LK ' + tg(V.C) + '.xlsx'); toast('Excel rekonsiliasi diunduh.'); }
 function kpGoto(npp, nomor) { var p = B.proyek.filter(function (x) { return String(x.npp).toUpperCase().replace(/\s+/g, '') === String(npp).toUpperCase().replace(/\s+/g, ''); })[0]; if (!p) { toast('Proyek ' + npp + ' tidak ditemukan.'); return; }
-  KP.npp = p.npp; KP.asOf = ''; KP.open = {}; KP.tab = 'mut'; KP.mlist = false; KP.focus = nomor || ''; if (nomor) { KP.open[nomor] = 1; KP.lunas = true; } setMode('kp'); }
+  KP.npp = p.npp; KP.asOf = ''; KP.open = {}; KP.tab = 'mut'; KP.mlist = false; KP.focus = nomor || ''; if (nomor) { KP.open[nomor] = 1; KP.lunas = true; } KP.toCard = true; KP.view = 'card'; setMode('kp'); }
 function lkuRender() {
   var w = $('closeWrap'); if (!w || !LKU) return;
   var L = LKU.lk, P = LKU.bp, M2 = function (v) { v = +v || 0; return Math.abs(v) >= 1e9 ? 'Rp ' + (v / 1e9).toFixed(2).replace('.', ',') + ' M' : Math.abs(v) >= 1e6 ? 'Rp ' + Math.round(v / 1e6) + ' jt' : 'Rp ' + nfDot(Math.round(v)); };
@@ -6587,7 +6675,7 @@ function revSubmit() {
   $('rvOpt').querySelectorAll('[data-sb]').forEach(function (b) { b.onclick = function () { $('rvOpt').querySelectorAll('[data-sb]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
 }
 /* ====================================================== v2.9: Customer Balances (FD10N) & Credit Limits (UKM_BP) */
-var CU = { q: '', open: '' };
+var CU = { q: '', open: '', tv: '', tab: 'inv' };
 function custAgg() {
   var M = {}, T = B.today, mk = function (nama, p) { return M[nama] || (M[nama] = { nama: nama, jenis: p ? p.jenis : '', kel: p ? p.kelompok : '', limit: p ? +p.limit || 0 : 0, n: 0, open: 0, nd: 0, b30: 0, b90: 0, b90p: 0, nojt: 0, od: 0, npp: {}, last: '', oldest: 0 }); };
   B.pelanggan.forEach(function (p) { mk(p.nama, p); });
@@ -6600,6 +6688,7 @@ function custAgg() {
   return Object.keys(M).map(function (k) { return M[k]; });
 }
 function custRender() {
+  if (CU.tv && MODE === 'bal') { if (pelTv(CU.tv)) return; CU.tv = ''; }
   var lim = MODE === 'lim', A = custAgg(), maker = !!(B.access && B.access.maker), q = CU.q.toUpperCase(), h = '<div class="cu">', mv = function (v) { return v > 0.5 ? nfDot(v) : '<span class="z">–</span>'; };
   var tc = function (t) { return '<em class="tc" title="Padanan SAP">' + t + '</em>'; };
   if (lim) {
@@ -6619,7 +6708,7 @@ function custRender() {
     var L2 = A.filter(function (x) { return x.open > 0.5; }).sort(function (a, b) { return b.open - a.open; }), tot = { open: 0, nd: 0, b30: 0, b90: 0, b90p: 0, nojt: 0, od: 0 };
     L2.forEach(function (x) { Object.keys(tot).forEach(function (k) { tot[k] += x[k]; }); });
     if (q) L2 = L2.filter(function (x) { return x.nama.indexOf(q) >= 0 || Object.keys(x.npp).some(function (n) { return n.toUpperCase().indexOf(q) >= 0; }); });
-    h += '<div class="cu-hd"><div><h2>Saldo Pelanggan' + tc('FD10N') + '</h2><p>Item terbuka per pelanggan menurut umur lewat jatuh tempo · posisi ' + esc(dateEn(B.today)) + ' · klik pelanggan untuk melihat proyek dan kartu piutangnya</p></div><span class="sp"></span><button class="btn" type="button" id="cuPrint">' + ico('print') + ' Cetak</button></div>' +
+    h += '<div class="cu-hd"><div><h2>Saldo Pelanggan' + tc('FD10N') + '</h2><p>Item terbuka per pelanggan menurut umur lewat jatuh tempo · posisi ' + esc(dateEn(B.today)) + ' · klik pelanggan untuk ' + (orxOn() ? 'meninjau pelanggan (invoice, penerimaan, surat, proyek)' : 'melihat proyek dan kartu piutangnya') + '</p></div><span class="sp"></span><button class="btn" type="button" id="cuPrint">' + ico('print') + ' Cetak</button></div>' +
       '<div class="cu-k"><div><small>Pelanggan dengan saldo terbuka</small><b>' + L2.length + '</b></div><div><small>Piutang terbuka</small><b>' + rpShort(tot.open) + '</b></div><div class="k-r"><small>Lewat jatuh tempo</small><b>' + rpShort(tot.od) + '</b></div><div class="k-r"><small>&gt; 90 hari</small><b>' + rpShort(tot.b90p) + '</b></div></div>' +
       '<div class="cu-tb"><input id="cuQ" placeholder="Cari pelanggan atau NPP…" value="' + esc(CU.q) + '"></div>' +
       '<div class="cu-c"><table class="cu-t"><tr><th>Pelanggan</th><th class="n">Saldo terbuka</th><th class="n">Tanpa JT</th><th class="n">Belum JT</th><th class="n">1–30 hari</th><th class="n">31–90 hari</th><th class="n">&gt; 90 hari</th><th>Penerimaan terakhir</th></tr>' +
@@ -6636,11 +6725,60 @@ function custRender() {
   $('custWrap').querySelectorAll('[data-culim]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var nm = b.dataset.culim;
     confirmDlg('Ubah batas kredit · ' + esc(titleCaseS(nm)), '<label>Batas kredit baru (Rp) — kosongkan = tanpa batas</label><input id="dlgLim" class="num" value="' + (+b.dataset.cuv ? nfDot(+b.dataset.cuv) : '') + '"><label>Dasar perubahan (wajib, dicatat di riwayat)</label><textarea id="dlgWhy" rows="2" placeholder="mis. memo Manager No. …"></textarea>', 'Simpan limit', function () {
       call('apiMasterSave', ['PEL', nm, { limit: num(bgV('dlgLim')) || '' }, bgV('dlgWhy')], function () { toast('Batas kredit ' + titleCaseS(nm) + ' diperbarui.'); refreshAll(function () { if (MODE === 'lim') custRender(); }); }, function (er) { toast(er.message || er); }); }, bgNeedWhy); }; });
-  $('custWrap').querySelectorAll('[data-cuo]').forEach(function (r) { r.onclick = function () { CU.open = CU.open === r.dataset.cuo ? '' : r.dataset.cuo; custRender(); }; });
-  $('custWrap').querySelectorAll('[data-cukp]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); KP.npp = b.dataset.cukp; KP.asOf = ''; KP.open = {}; KP.tab = 'mut'; KP.mlist = false; setMode('kp'); }; });
+  $('custWrap').querySelectorAll('[data-cuo]').forEach(function (r) { r.onclick = function () { if (orxOn()) return pelTvOpen(r.dataset.cuo); CU.open = CU.open === r.dataset.cuo ? '' : r.dataset.cuo; custRender(); }; });
+  $('custWrap').querySelectorAll('[data-cukp]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); KP.npp = b.dataset.cukp; KP.asOf = ''; KP.open = {}; KP.tab = 'mut'; KP.mlist = false; KP.toCard = true; KP.view = 'card'; setMode('kp'); }; });
+}
+/** v2.24 gaya Oracle: Tinjau Pelanggan (klik pelanggan di Saldo Pelanggan / Tinjau Penerimaan) — informasi umum, ringkasan piutang, tab invoice terbuka · penerimaan · surat · proyek */
+function pelTvOpen(nama) { if (!nama) return; if (MODE !== 'bal') setMode('bal'); CU.tv = nama; CU.tab = 'inv'; custRender(); var w = $('custWrap'); if (w) w.scrollTop = 0; }
+function pelTv(nama) {
+  var w = $('custWrap'), pl = (B.pelanggan || []).filter(function (x) { return x.nama === nama; })[0], A = custAgg().filter(function (x) { return x.nama === nama; })[0];
+  if (!w || (!pl && !A)) return false; pl = pl || {}; A = A || { open: 0, od: 0, b90p: 0, last: '', n: 0 };
+  var acc = B.access || {}, maker = !!acc.maker, tab = CU.tab || 'inv', T = B.today;
+  var kv = function (a, b, cls) { return '<div class="kv"><span>' + a + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + b + '</b></div>'; }, mut = function (t) { return '<span class="lp-mut">' + t + '</span>'; };
+  var INV = B.invoices.filter(function (i) { return i.pelanggan === nama && i.status_inv !== 'BATAL' && !i.closed && (+i.sisa || 0) > 0.5; }).sort(function (a, b) { return String(b.tgl).localeCompare(String(a.tgl)); });
+  var PAY = lpPayGroups('ALL', '').filter(function (g) { return !g.rv && g.pel === nama; });
+  var PRO = B.proyek.filter(function (q) { return q.pelanggan === nama; }), KR = {}; kpRows().forEach(function (r) { KR[r.npp] = r; });
+  var jtP = function (i) { if (!i.jt) return mut('belum ada'); var d = lpDays(i.jt, T); return '<span class="pill ' + (d < 0 ? 'pr' : d <= 7 ? 'py' : 'pg') + '">' + (d < 0 ? 'lewat ' + (-d) + ' hari' : d === 0 ? 'hari ini' : esc(tg(i.jt))) + '</span>'; };
+  var acts = [['surat', 'Siapkan surat penagihan', maker && A.od > 0.5], ['bayar', 'Catat penerimaan', maker && A.open > 0.5], 0, ['md', 'Ubah data Master Pelanggan', maker], ['print', 'Cetak halaman ini', 1]];
+  var body = '';
+  if (tab === 'inv') body = INV.length ? '<table class="kp-tvt"><thead><tr><th>Invoice</th><th>Proyek</th><th>Tagihan</th><th>Tanggal</th><th>Jatuh tempo</th><th class="n">Nilai</th><th class="n">Sisa</th><th>Status</th></tr></thead><tbody>' +
+    INV.map(function (i) { return '<tr><td><a href="#" data-pltvi="' + esc(i.nomor) + '">' + esc(short(i.nomor)) + '</a></td><td>' + esc(i.npp) + '</td><td>' + esc(i.invke || '') + '</td><td>' + esc(tg(i.tgl)) + '</td><td>' + jtP(i) + '</td><td class="n num">' + nfDot(i.total) + '</td><td class="n num">' + nfDot(i.sisa) + '</td><td>' + lpInvStat(i) + '</td></tr>'; }).join('') +
+    '<tr class="end"><td colspan="6">Total ' + INV.length + ' invoice</td><td class="n num">' + nfDot(INV.reduce(function (t, i) { return t + (+i.sisa || 0); }, 0)) + '</td><td></td></tr></tbody></table>' : '<div class="note ok" style="margin-top:10px">Tidak ada invoice terbuka.</div>';
+  else if (tab === 'pay') body = PAY.length ? '<table class="kp-tvt"><thead><tr><th>No. penerimaan</th><th>Tanggal</th><th>Invoice dibayar</th><th>Rekening · ref. bank</th><th class="n">Nominal</th><th>Pengesahan</th></tr></thead><tbody>' +
+    PAY.slice(0, 200).map(function (g) { var no = g.ids[0] || String(g.key).replace(/^REF\s+/, ''); return '<tr><td><a href="#" data-pltvp="' + esc(g.key) + '">' + esc(no) + '</a>' + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : '') + '</td><td>' + esc(tg(g.tgl)) + '</td><td>' + esc(g.inv.join(', ')) + '</td><td>' + (g.kom ? 'kompensasi' : g.pb ? 'pindah buku' : esc(g.rek || '')) + '<small>' + esc(g.ref || '') + '</small></td><td class="n num">' + nfDot(g.n) + '</td><td>' + (/^✓/.test(g.appr || '') ? '<span class="pill pg">✓ disahkan</span>' : '<span class="pill py">' + esc(g.appr ? apprId(g.appr) : 'belum diajukan') + '</span>') + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="note" style="margin-top:10px">Belum ada penerimaan dari pelanggan ini.</div>';
+  else if (tab === 'sr') body = '<div id="plTvSr"><div class="note" style="margin-top:10px">Memuat riwayat surat penagihan…</div></div>';
+  else body = PRO.length ? '<table class="kp-tvt"><thead><tr><th>NPP</th><th>Proyek</th><th class="n">Invoice terbuka</th><th class="n">Saldo kartu piutang</th><th class="n">Lewat JT</th><th></th></tr></thead><tbody>' +
+    PRO.map(function (q) { var r = KR[q.npp] || {}; return '<tr><td><a href="#" data-pltvn="' + esc(q.npp) + '">' + esc(q.npp) + '</a></td><td>' + esc(q.singkat || q.deskripsi || '') + (q.selesai ? '<small>selesai</small>' : '') + '</td><td class="n">' + (r.n || 0) + '</td><td class="n num">' + nfDot(Math.round(r.saldo || 0)) + '</td><td class="n num">' + (r.odV ? '<span style="color:#C8102E">' + nfDot(Math.round(r.odV)) + '</span>' : '—') + '</td><td><button type="button" class="linkbtn" data-pltvn="' + esc(q.npp) + '">Kartu piutang ›</button></td></tr>'; }).join('') + '</tbody></table>' : '<div class="note" style="margin-top:10px">Belum ada proyek.</div>';
+  var tabs = [['inv', 'Invoice terbuka · ' + INV.length], ['pay', 'Penerimaan · ' + PAY.length], ['sr', 'Surat penagihan'], ['pro', 'Proyek · ' + PRO.length]];
+  w.innerHTML = '<div class="cu"><div class="tv-crumb"><a href="#" id="plTvBack">‹ Saldo Pelanggan</a></div><div class="kp-tv"><div class="kp-tvh"><h1>Tinjau Pelanggan: ' + esc(nama) + '</h1><div class="kp-tvb"><div class="kp-tvw"><button type="button" class="btn primary" id="plTvAct">Tindakan ▾</button><div class="kp-tvdd" id="plTvDd" hidden>' +
+    acts.map(function (a) { return a === 0 ? '<hr>' : '<button type="button" data-pltva="' + a[0] + '"' + (a[2] ? '' : ' disabled') + '>' + a[1] + '</button>'; }).join('') + '</div></div><button type="button" class="btn" data-pltva="print">Cetak</button><button type="button" class="btn" id="plTvX">Selesai</button></div></div>' +
+    '<h2>Informasi Umum</h2><div class="kp-tvg"><div>' + kv('Nama di invoice', esc(pl.inv || nama)) + kv('Kode BP (SAP)', pl.kode_bp ? esc(pl.kode_bp) : mut('—')) + kv('NPWP', pl.npwp ? esc(pl.npwp) : mut('—')) + kv('Jenis · kelompok', esc([pl.jenis, pl.kelompok].filter(String).join(' · ') || '—')) + '</div><div>' +
+    kv('PIC penagihan', pl.pic_nama ? esc(pl.pic_nama) + (pl.pic_jab ? ' (' + esc(pl.pic_jab) + ')' : '') : mut('belum diisi')) + kv('Kontak', [pl.pic_email, pl.pic_telp].filter(String).map(esc).join(' · ') || mut('—')) + kv('Batas kredit', pl.limit ? nfDot(pl.limit) : mut('belum diatur')) + kv('Syarat dokumen', pl.syarat_dok ? esc(pl.syarat_dok) : mut('—')) + '</div><div class="num">' +
+    kv('Piutang terbuka', nfDot(A.open), 'tv-b') + kv('Lewat jatuh tempo', nfDot(A.od), A.od > 0.5 ? 'tv-r' : '') + kv('&gt; 90 hari', nfDot(A.b90p), A.b90p > 0.5 ? 'tv-r' : '') + kv('Penerimaan terakhir', A.last ? esc(tg(A.last)) : mut('—')) + '</div></div>' +
+    '<div class="kp-tvtabs">' + tabs.map(function (t) { return '<button type="button" data-pltab="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' + body + '</div></div>';
+  var dd = $('plTvDd'), close = function () { dd.hidden = true; document.removeEventListener('click', off, true); }, off = function (e) { if (!e.target.closest('.kp-tvw')) close(); };
+  $('plTvAct').onclick = function () { if (dd.hidden) { dd.hidden = false; document.addEventListener('click', off, true); } else close(); };
+  var back = function (e) { if (e) e.preventDefault(); CU.tv = ''; custRender(); };
+  $('plTvX').onclick = back; $('plTvBack').onclick = back;
+  w.querySelectorAll('[data-pltva]').forEach(function (b) { b.onclick = function () { close(); var a = b.dataset.pltva;
+    if (a === 'print') { var c = w.querySelector('.kp-tv').cloneNode(true), bb = c.querySelector('.kp-tvb'); if (bb) bb.parentNode.removeChild(bb); c.className = 'kp-tvp'; return printHtml('<div class="cu cup">' + c.outerHTML + '</div>'); }
+    if (a === 'md') { MD.tab = 'PEL'; MD.sel = nama; MD.edit = false; MD.q = ''; return setMode('md'); }
+    if (a === 'surat') { setMode('surat'); return setTimeout(function () { try { openSurat(nama); } catch (e) { } }, 100); }
+    if (a === 'bayar') return setMode('bayar'); }; });
+  w.querySelectorAll('[data-pltab]').forEach(function (b) { b.onclick = function () { CU.tab = b.dataset.pltab; custRender(); }; });
+  w.querySelectorAll('[data-pltvi]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var id = a.dataset.pltvi; if (lpTvOk(id)) lpAct('tv', id); else { setMode('buka'); lpAct('inv', id); } }; });
+  w.querySelectorAll('[data-pltvp]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); setMode('tbayar'); LP.pay.tv = a.dataset.pltvp; lpRender(); }; });
+  w.querySelectorAll('[data-pltvn]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); kpGoto(a.dataset.pltvn); }; });
+  if (tab === 'sr') call('apiSuratData', [nama], function (d) { var el = $('plTvSr'); if (!el || CU.tv !== nama) return; var L = (d && d.letters || []).slice().reverse();
+    el.innerHTML = (L.length ? '<table class="kp-tvt"><thead><tr><th>No. surat</th><th>Surat ke-</th><th>Tanggal</th><th>Batas waktu</th><th class="n">Nilai ditagih</th><th class="n">Sisa kini</th><th>Status</th><th></th></tr></thead><tbody>' +
+      L.map(function (l) { return '<tr><td>' + esc(l.nomor) + (l.rev ? ' Rev.' + esc(l.rev) : '') + '</td><td>' + esc(l.ke) + '</td><td>' + esc(tg(l.tgl)) + '</td><td>' + (l.tenggat ? esc(tg(l.tenggat)) : mut('tanpa batas')) + '</td><td class="n num">' + nfDot(l.sisa) + '</td><td class="n num">' + nfDot(l.sisaKini) + '</td><td><span class="pill ' + (/LUNAS/.test(l.status) ? 'pg' : /MENUNGGU/.test(l.status) ? 'py' : 'pz') + '">' + esc(l.status) + '</span>' + (l.janji ? '<small>janji bayar ' + esc(tg(l.janji)) + '</small>' : '') + '</td><td>' + (l.link ? '<a target="_blank" href="' + esc(l.link) + '">PDF</a>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="note" style="margin-top:10px">Belum ada surat penagihan ke pelanggan ini.</div>') +
+      (maker && A.od > 0.5 ? '<div style="margin-top:10px"><button type="button" class="btn" id="plTvSrNew">Siapkan surat penagihan</button></div>' : '');
+    if ($('plTvSrNew')) $('plTvSrNew').onclick = function () { setMode('surat'); setTimeout(function () { try { openSurat(nama); } catch (e) { } }, 100); };
+  }, function (e) { var el = $('plTvSr'); if (el) el.innerHTML = '<div class="note err" style="margin-top:10px">Gagal memuat surat: ' + esc(e.message || e) + '</div>'; });
+  return true;
 }
 /* ====================================================== v2.9.4: menu Kartu Piutang (daftar proyek + kartu interaktif; cetak A4 resmi tetap lewat paket KP) */
-var KP = { npp: '', asOf: '', q: '', f: 'saldo', cache: {}, bref: null, open: {}, tab: 'mut', lunas: false, mlist: false, seq: 0 };
+var KP = { npp: '', asOf: '', q: '', f: 'saldo', cache: {}, bref: null, open: {}, tab: 'mut', lunas: false, mlist: false, seq: 0, view: 'list', toCard: false };
 var KP_COL = ['#1F5FA8', '#C47A12', '#2F7D4F', '#7A4FB0', '#B0413E', '#147F89', '#5B6B82', '#8A6D1F'];
 function kpEom(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7); return ym.slice(0, 7) + '-' + ('0' + new Date(Date.UTC(y, m, 0)).getUTCDate()).slice(-2); }
 function kpPrevEom(d, k) { var y = +d.slice(0, 4), m = +d.slice(5, 7) - k; while (m < 1) { m += 12; y--; } return kpEom(y + '-' + ('0' + m).slice(-2)); }
@@ -6686,7 +6824,64 @@ function kpFilter(R) {
     return !q || (x.npp + ' ' + x.nm + ' ' + x.pel + ' ' + (x.p.pekerjaan || '')).toUpperCase().indexOf(q) >= 0;
   });
 }
+/** v2.24 Kartu Piutang gaya Oracle (layar ≥ 1000 px): halaman Daftar Kartu Piutang (tabel lebar penuh) → kartu proyek lebar penuh dengan kotak cari & sebelumnya/berikutnya; panel daftar kiri tidak dipakai */
+function kpOx() { return typeof orxOn === 'function' && orxOn() && window.innerWidth >= 1000 && !isPhone(); }
+function kpOxOrder(R) {
+  var L = kpFilter(R), G = {}; L.forEach(function (x) { (G[x.pel] || (G[x.pel] = { pel: x.pel, v: 0, L: [] })).L.push(x); G[x.pel].v += x.saldo; });
+  return Object.keys(G).map(function (k) { return G[k]; }).sort(function (a, b) { return b.v - a.v || (a.pel < b.pel ? -1 : 1); })
+    .map(function (g) { g.L.sort(function (a, b) { return b.saldo - a.saldo || (a.npp < b.npp ? -1 : 1); }); return g; });
+}
+function kpOxOpen(npp) { if (!npp) return; if (KP.npp !== npp) { KP.npp = npp; KP.asOf = ''; KP.open = {}; KP.lunas = false; KP.tab = 'mut'; KP.focus = ''; KP.tv = ''; } KP.view = 'card'; kpRender(); }
+function kpOxList(R) {
+  var GL = kpOxOrder(R), all = R.filter(function (x) { return x.saldo > 0.5; }), tot = all.reduce(function (t, x) { return t + x.saldo; }, 0), od = all.reduce(function (t, x) { return t + x.odV; }, 0);
+  var cnt = { saldo: all.length, od: R.filter(function (x) { return x.odV > 0.5; }).length, ttd: R.filter(function (x) { return x.saldo > 0.5 && !x.ttdBulan; }).length, all: R.filter(function (x) { return !(x.selesai && !(x.saldo > 0.5)); }).length };
+  var f = function (v) { return nfDot(Math.round(v)); }, n = 0, T = { s: 0, o: 0 };
+  var rows = GL.map(function (g) { return '<tr class="g"><td colspan="3"><span class="kp-av" style="background:' + kpCol(g.pel) + '">' + esc(kpIni(g.pel)) + '</span>' + esc(g.pel) + '</td><td class="n">' + (g.v > 0.5 ? f(g.v) : '0') + '</td><td colspan="4"></td></tr>' +
+    g.L.map(function (x) { n++; T.s += x.saldo; T.o += x.odV;
+      return '<tr class="r" data-kpo="' + esc(x.npp) + '"><td><a href="#">' + esc(x.npp) + '</a></td><td>' + esc(x.nm) + (x.selesai ? ' <small>selesai</small>' : '') + '</td><td class="n">' + (x.n || '—') + '</td><td class="n"><b>' + (x.saldo > 0.5 ? f(x.saldo) : '0') + '</b></td><td class="n ' + (x.odV > 0.5 ? 'red' : 'mut') + '">' + (x.odV > 0.5 ? f(x.odV) : '—') + '</td><td class="n ' + (x.od ? 'red' : 'mut') + '">' + (x.od ? x.od + ' hari' : '—') + '</td>' +
+        '<td><span class="kp-mini kpl-mb"><i style="width:' + x.mini[0].toFixed(1) + '%;background:#2F7D4F"></i><i style="width:' + x.mini[1].toFixed(1) + '%;background:#147F89"></i></span></td><td><span class="kp-st ' + x.st + '">' + esc(x.stTx) + '</span></td></tr>'; }).join(''); }).join('');
+  var tabs = [['saldo', 'Bersaldo'], ['od', 'Lewat JT'], ['ttd', 'Belum TTD'], ['all', 'Semua']].map(function (t) { return '<button type="button" data-kpf="' + t[0] + '" class="' + (KP.f === t[0] ? 'on' : '') + '">' + t[1] + '<i>' + cnt[t[0]] + '</i></button>'; }).join('');
+  var w = $('kpWrap');
+  w.innerHTML = '<div class="kpl"><div class="kpl-hd"><div><h2>Kartu Piutang</h2><p>Saldo kartu piutang per proyek (termasuk PPN &amp; PPh yang nanti dipotong) per ' + esc(kpTglL(B.today)) + ' · klik baris untuk membuka kartu proyek</p></div></div>' +
+    '<div class="kpl-k"><div><small>Saldo kartu piutang</small><b>Rp ' + f(tot) + '</b></div><div><small>Lewat jatuh tempo</small><b class="red">Rp ' + f(od) + '</b></div><div><small>Proyek bersaldo</small><b>' + all.length + '</b></div><div><small>Kartu belum TTD bulan ini</small><b class="yl">' + cnt.ttd + '</b></div></div>' +
+    '<div class="kpl-box"><div class="kpl-bar"><div class="kpl-tb">' + tabs + '</div><input id="kpQ" class="kpl-q" placeholder="Cari NPP, proyek, pelanggan…" value="' + esc(KP.q) + '"></div>' +
+    (n ? '<table class="kpl-t"><thead><tr><th>NPP</th><th>Proyek</th><th class="n">Invoice terbuka</th><th class="n">Saldo</th><th class="n">Lewat JT</th><th class="n">Umur terlama</th><th>Diterima / ditagih</th><th>Status TTD kartu</th></tr></thead><tbody>' + rows +
+      '<tr class="g tot"><td colspan="3">Total ' + plural(n, 'proyek') + '</td><td class="n">' + f(T.s) + '</td><td class="n red">' + (T.o > 0.5 ? f(T.o) : '—') + '</td><td colspan="3"></td></tr></tbody></table>' : '<div class="kp-empty">Tidak ada proyek pada filter ini.</div>') + '</div></div>';
+  $('kpQ').oninput = function () { KP.q = this.value; var p = this.selectionStart, sc = w.querySelector('.kpl').scrollTop; kpRender(); var q = $('kpQ'); q.focus(); q.setSelectionRange(p, p); w.querySelector('.kpl').scrollTop = sc; };
+  w.querySelectorAll('[data-kpf]').forEach(function (b) { b.onclick = function () { KP.f = b.dataset.kpf; kpRender(); }; });
+  w.querySelectorAll('tr[data-kpo]').forEach(function (r) { r.onclick = function (e) { e.preventDefault(); kpOxOpen(r.dataset.kpo); }; });
+}
+function kpOxCard(R) {
+  var O = []; kpOxOrder(R).forEach(function (g) { g.L.forEach(function (x) { O.push(x.npp); }); });
+  var ix = O.indexOf(KP.npp), w = $('kpWrap');
+  w.innerHTML = '<div class="kp kp-ox"><div class="kp-oxw"><div class="kp-oxnav"><a href="#" id="kpOxBack">‹ Daftar Kartu Piutang</a><div class="kp-oxs"><input id="kpOxQ" autocomplete="off" placeholder="Cari NPP, proyek, pelanggan… (buka kartu lain)"><div class="kp-oxdd" id="kpOxDd" hidden></div></div><span class="sp"></span>' +
+    '<span class="kp-oxpg"><button type="button" class="btn" id="kpOxPrev"' + (ix > 0 ? '' : ' disabled') + '>‹ Sebelumnya</button><span>' + (ix >= 0 ? (ix + 1) + ' dari ' + O.length : '—') + '</span><button type="button" class="btn" id="kpOxNext"' + (ix >= 0 && ix < O.length - 1 ? '' : ' disabled') + '>Berikutnya ›</button></span></div>' +
+    '<div class="kp-main" id="kpMain"></div></div></div>';
+  $('kpOxBack').onclick = function (e) { e.preventDefault(); KP.view = 'list'; KP.tv = ''; kpRender(); };
+  $('kpOxPrev').onclick = function () { if (ix > 0) kpOxOpen(O[ix - 1]); };
+  $('kpOxNext').onclick = function () { if (ix >= 0 && ix < O.length - 1) kpOxOpen(O[ix + 1]); };
+  var q = $('kpOxQ'), dd = $('kpOxDd'), hit = [], sel = 0, t = null;
+  var draw = function () {
+    var v = q.value.trim().toUpperCase(); if (!v) { dd.hidden = true; hit = []; return; }
+    hit = R.filter(function (x) { return (x.npp + ' ' + x.nm + ' ' + x.pel + ' ' + (x.p.pekerjaan || '')).toUpperCase().indexOf(v) >= 0; }).sort(function (a, b) { return b.saldo - a.saldo; }); if (sel >= hit.length) sel = 0;
+    dd.innerHTML = '<div class="hd">' + (hit.length ? hit.length + ' proyek cocok dengan “' + esc(q.value.trim()) + '”' : 'Tidak ada proyek yang cocok') + '</div>' + hit.slice(0, 8).map(function (x, i) {
+      return '<div class="it' + (i === sel ? ' on' : '') + '" data-kpoq="' + esc(x.npp) + '"><span><b>' + esc(x.npp) + '</b> · ' + esc(x.nm) + '</span><span class="n">' + (x.saldo > 0.5 ? nfDot(Math.round(x.saldo)) : '0') + '</span><small>' + esc(x.pel) + ' · ' + plural(x.n || 0, 'invoice terbuka') + '</small>' + (x.od ? '<span class="r">lewat ' + x.od + ' hr</span>' : '<span class="m">' + (x.saldo > 0.5 ? 'belum JT' : 'lunas') + '</span>') + '</div>'; }).join('') +
+      (hit.length > 8 ? '<div class="ft">… ' + (hit.length - 8) + ' lainnya, ketik lebih lengkap</div>' : '') + '<div class="ft"><kbd>↑</kbd> <kbd>↓</kbd> pilih · <kbd>Enter</kbd> buka · <kbd>Esc</kbd> tutup</div>';
+    dd.hidden = false;
+    dd.querySelectorAll('[data-kpoq]').forEach(function (it) { it.onmousedown = function (e) { e.preventDefault(); kpOxOpen(it.dataset.kpoq); }; });
+  };
+  q.oninput = function () { sel = 0; draw(); clearTimeout(t); var v = q.value.trim(); if (v.length >= 3) t = setTimeout(function () { if (hit.length === 1 && q.value.trim() === v) kpOxOpen(hit[0].npp); }, 700); };
+  q.onkeydown = function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!hit.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + Math.min(8, hit.length)) % Math.min(8, hit.length); draw(); }
+    else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); if (hit[sel]) kpOxOpen(hit[sel].npp); }
+    else if (e.key === 'Escape') { q.value = ''; dd.hidden = true; q.blur(); }
+  };
+  q.onblur = function () { setTimeout(function () { if (dd) dd.hidden = true; }, 150); };
+  q.onfocus = function () { if (q.value.trim()) draw(); };
+  kpLoad();
+}
 function kpRender() {
+  if (kpOx()) { if (KP.bref !== B) { KP.cache = {}; KP.bref = B; } var RX = kpRows(); if (KP.view === 'card' && KP.npp && RX.some(function (x) { return x.npp === KP.npp; })) return kpOxCard(RX); KP.view = 'list'; return kpOxList(RX); }
   if (KP.bref !== B) { KP.cache = {}; KP.bref = B; }
   var R = kpRows(), L = kpFilter(R), tot = R.reduce(function (t, x) { return t + x.saldo; }, 0), nS = R.filter(function (x) { return x.saldo > 0.5; }).length;
   if (!KP.npp || !R.some(function (x) { return x.npp === KP.npp; })) { var f0 = L.slice().sort(function (a, b) { return b.saldo - a.saldo; })[0]; KP.npp = f0 ? f0.npp : ''; }
@@ -8649,6 +8844,19 @@ function pwOx() {
   if (pwOx.done || !orxOn() || window.innerWidth < 1000) return;
   var hd = document.querySelector('#mode-bayar .pw-hd'), seg = hd && hd.querySelector('.pw-seg'), bar = document.querySelector('#act-bayar .fxbar'); if (!hd || !seg || !bar) return;
   pwOx.done = true; hd.parentNode.insertBefore(seg, hd.nextSibling); hd.appendChild(bar); document.body.classList.add('pwox');
+  // v2.24: ringkasan penerimaan pindah ke kolom kanan "Informasi Umum"; panel kanan tidak dipakai lagi
+  try {
+    var F = document.querySelectorAll('#pjTrf > fieldset.stp'), f1 = F[0], f2 = F[1];
+    var lgT = function (fs, t) { var lg = fs && fs.querySelector('legend'); if (!lg) return; Array.prototype.slice.call(lg.childNodes).forEach(function (n) { if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue = t + ' '; }); };
+    lgT(f1, 'Informasi Umum'); lgT(f2, 'Alokasi ke Invoice');
+    if (f1) {
+      var g = document.createElement('div'), L = document.createElement('div'), R = document.createElement('div'); g.className = 'pw-ig'; L.className = 'pw-igl'; R.className = 'pw-igr';
+      Array.prototype.slice.call(f1.children).forEach(function (c) { if (c.tagName !== 'LEGEND') L.appendChild(c); });
+      g.appendChild(L); g.appendChild(R); f1.appendChild(g); if ($('paySum')) R.appendChild($('paySum'));
+    }
+    var tail = document.querySelector('#mode-bayar > .note:last-child');
+    ['payChk', 'payStatus'].forEach(function (id) { var e = $(id); if (e && tail) tail.parentNode.insertBefore(e, tail); });
+  } catch (e) { }
 }
 function oxGo(g) { if (!g) return; if (/^act:/.test(g)) return navAct(g.substring(4)); setMode(g); }
 /** dipanggil ovRender setelah isi Ringkasan dipasang: bungkus isi (selain judul) ke tata letak 3 kolom */
