@@ -1203,6 +1203,9 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 .pw-sub{font-weight:500;color:#6A7A8E;font-size:12px}
 .pw-ok{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:#17733F;background:#EAF7EF;border-radius:10px;padding:2px 9px}
 .row4{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.oxc{position:fixed;z-index:9999;background:#fff;border:1px solid #C9D2D4;border-radius:6px;box-shadow:0 8px 24px rgba(16,40,48,.16);overflow:auto;max-height:340px;font-size:13px;padding:4px 0}
+.oxc-i{padding:7px 12px;cursor:pointer;border-left:3px solid transparent;line-height:1.35}.oxc-i b{display:block;font-weight:600;color:#1F2A2E}.oxc-i span{display:block;color:#5B6B70;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oxc-i.on,.oxc-i:hover{background:#EEF6F6;border-left-color:#0F6E78}.oxc-i mark{background:#FFF1B8;color:inherit;padding:0}.oxc-h{padding:6px 12px 4px;color:#5B6B70;font-size:11.5px;border-bottom:1px solid #EEF1F2;margin-bottom:2px}.oxc-n{padding:10px 12px;color:#5B6B70}
 .pw-sr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pw-sr input{flex:1 1 220px;min-width:0}.pw-sr .btn{flex:0 0 auto;width:auto}.pw-sr .linkbtn{flex:0 0 auto}.pw-auto{border-color:#0F6E78!important;color:#0F6E78!important}
 #pjTrf fieldset.stp{min-width:0}.pw-tw{overflow-x:auto}.pw-t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#6A7A8E;text-align:left;padding:7px 6px;border-bottom:1px solid #E5EAF0;font-weight:700;white-space:nowrap}.pw-t th.n,.pw-t td.n{text-align:right}
 .pw-t td{padding:8px 6px}.pw-t td.pw-in{min-width:170px}.pw-t td.pw-in input.num{border:1.5px solid #0F6E78;background:#F2FAFA;text-align:right}
@@ -8986,6 +8989,40 @@ function ovRender(d) {
   try { oxDash(); } catch (e) { }
 }
 /* ====================================================== v2.23 tema gaya Oracle: aktif kecuali Parameter TEMA_TAMPILAN = LAMA */
+/* tema Oracle: daftar pilihan (datalist) ditampilkan sebagai dropdown di bawah kolom, bukan popup bawaan Chrome */
+var OXC = { el: null, inp: null, items: [], ix: -1 };
+function oxcOpts(inp) { var dl = document.getElementById(inp.getAttribute('data-oxl')); return dl ? [].slice.call(dl.options).map(function (o) { return { v: o.value, t: o.textContent || o.label || '' }; }) : []; }
+function oxcClose() { if (OXC.el) OXC.el.remove(); OXC.el = null; OXC.inp = null; OXC.items = []; OXC.ix = -1; }
+function oxcHi(txt, ws) { var h = esc(txt); ws.forEach(function (w) { if (w.length > 1) h = h.replace(new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); }); return h; }
+function oxcShow(inp) {
+  var q = String(inp.value || '').trim().toLowerCase(), ws = q.split(/\s+/).filter(String), all = oxcOpts(inp);
+  var L = all.filter(function (o) { var s = (o.v + ' ' + o.t).toLowerCase(); return ws.every(function (w) { return s.indexOf(w) >= 0; }); });
+  if (L.length === 1 && L[0].v === inp.value) return oxcClose(); // nilai sudah tepat
+  if (!all.length) return oxcClose();
+  if (!OXC.el) { OXC.el = document.createElement('div'); OXC.el.className = 'oxc'; document.body.appendChild(OXC.el);
+    OXC.el.addEventListener('mousedown', function (e) { e.preventDefault(); var it = e.target.closest('.oxc-i'); if (it) oxcPick(+it.getAttribute('data-i'), true); }); }
+  OXC.inp = inp; OXC.items = L.slice(0, 60); OXC.ix = -1;
+  OXC.el.innerHTML = (L.length ? '<div class="oxc-h">' + (L.length > 60 ? '60 dari ' + nfDot(L.length) + ' hasil · ketik untuk mempersempit' : nfDot(L.length) + ' hasil') + '</div>' : '<div class="oxc-n">Tidak ada yang cocok</div>') +
+    OXC.items.map(function (o, i) { return '<div class="oxc-i" data-i="' + i + '"><b>' + oxcHi(o.v, ws) + '</b>' + (o.t && o.t !== o.v ? '<span>' + oxcHi(o.t, ws) + '</span>' : '') + '</div>'; }).join('');
+  oxcPos();
+}
+function oxcPos() { if (!OXC.el || !OXC.inp) return; var r = OXC.inp.getBoundingClientRect(), w = Math.max(r.width, 360), vh = window.innerHeight, below = vh - r.bottom - 8, above = r.top - 8, up = below < 200 && above > below;
+  OXC.el.style.width = Math.min(w, window.innerWidth - 16) + 'px'; OXC.el.style.left = Math.max(8, Math.min(r.left, window.innerWidth - Math.min(w, window.innerWidth - 16) - 8)) + 'px';
+  OXC.el.style.maxHeight = Math.max(140, Math.min(340, up ? above : below)) + 'px'; OXC.el.style.top = up ? '' : (r.bottom + 4) + 'px'; OXC.el.style.bottom = up ? (vh - r.top + 4) + 'px' : ''; }
+function oxcMove(d) { if (!OXC.items.length) return; OXC.ix = (OXC.ix + d + OXC.items.length) % OXC.items.length; [].forEach.call(OXC.el.querySelectorAll('.oxc-i'), function (x, i) { x.classList.toggle('on', i === OXC.ix); if (i === OXC.ix) x.scrollIntoView({ block: 'nearest' }); }); }
+function oxcPick(i, chg) { var o = OXC.items[i], inp = OXC.inp; if (!o || !inp) return; inp.value = o.v; oxcClose(); OXC.mute = true; try { inp.dispatchEvent(new Event('input', { bubbles: true })); if (chg) inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { OXC.mute = false; } }
+document.addEventListener('focusin', function (e) { var t = e.target; if (!orxOn() || !t || t.tagName !== 'INPUT') return;
+  if (t.hasAttribute('list')) { t.setAttribute('data-oxl', t.getAttribute('list')); t.removeAttribute('list'); t.setAttribute('autocomplete', 'off'); }
+  if (t.hasAttribute('data-oxl')) oxcShow(t); });
+document.addEventListener('input', function (e) { var t = e.target; if (!OXC.mute && orxOn() && t && t.hasAttribute && t.hasAttribute('data-oxl') && document.activeElement === t) oxcShow(t); });
+document.addEventListener('focusout', function (e) { if (OXC.inp && e.target === OXC.inp) setTimeout(function () { if (OXC.inp && document.activeElement !== OXC.inp) oxcClose(); }, 120); });
+document.addEventListener('keydown', function (e) { if (!OXC.el || e.target !== OXC.inp) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); oxcMove(e.key === 'ArrowDown' ? 1 : -1); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); oxcClose(); }
+  else if (e.key === 'Enter' && OXC.ix >= 0) { oxcPick(OXC.ix, false); } // Enter tetap diteruskan ke kolom (mis. Tambah invoice)
+  else if (e.key === 'Tab') oxcClose(); }, true);
+document.addEventListener('mousedown', function (e) { if (OXC.el && !OXC.el.contains(e.target) && e.target !== OXC.inp) oxcClose(); });
+window.addEventListener('resize', oxcPos); document.addEventListener('scroll', function (e) { if (OXC.el && !OXC.el.contains(e.target)) oxcPos(); }, true);
 function orxOn() { return document.body.classList.contains('orx'); }
 function orxApply() { document.body.classList.toggle('orx', String((B && B.params && B.params.TEMA_TAMPILAN) || '').trim().toUpperCase() !== 'LAMA'); }
 /** Ringkasan (AR): kolom kiri "Pekerjaan tertunda" — angka bisa diklik ke halaman terkait */
