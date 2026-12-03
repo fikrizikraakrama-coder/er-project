@@ -1060,7 +1060,7 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 .tt-h{text-align:right;margin-bottom:4mm}.tt-h b{display:block;font:bold 14pt Arial,"Liberation Sans",sans-serif;letter-spacing:.2px}.tt-h span{display:block}
 .tt-g{display:grid;grid-template-columns:1fr auto;gap:6mm}
 .tt-kv{display:grid;grid-template-columns:auto 4mm 1fr;align-content:start}.tt-kv>span:nth-child(3n+1){white-space:nowrap;padding-right:2mm}
-.tt-kv.tt-kr>span{white-space:nowrap}.tt-auto{color:#8A97A8;font-size:8.6pt}
+.tt-kv.tt-kr>span{white-space:nowrap}.tt-nw{white-space:nowrap}.tt-auto{color:#8A97A8;font-size:8.6pt}
 .tt-t{margin-top:4mm;border-top:1px solid #333;border-bottom:1px solid #333}
 .tt-r{display:grid;grid-template-columns:51mm 1fr 9mm 32mm;gap:0 2mm;padding:1mm 0;break-inside:avoid}.tt-r .n{text-align:right}.tt-r .c{text-align:center}
 .tt-th{border-bottom:1px solid #333}.tt-tot{border-top:1px dashed #555}
@@ -7726,13 +7726,19 @@ function ttBadge() { navBadges(); }
 function ttTot(r) { return (r.d.rows || []).reduce(function (t, x) { return t + (+x.total || 0); }, 0); }
 /* ---------- kertas (gaya printer dot-matrix, 2 lembar per A4) */
 function ttDmy(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; }
+/** v2.25 alamat tanda terima: baris hanya dipatah setelah koma (tidak di tengah "RW 000"); RT/RW kosong (000) tidak dicetak */
+function ttAdr(L) {
+  return (L || []).map(function (s) { s = String(s || '').trim(); var end = /,$/.test(s) ? ',' : '', P = s.split(/\s*,\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^R[TW]\.?\s*0+$/i.test(x) && !/^RT\.?\s*0+\s*\/\s*RW\.?\s*0+$/i.test(x); });
+    for (var k = 0; k < P.length - 1; k++) if (/^RT\b/i.test(P[k]) && /^RW\b/i.test(P[k + 1])) P.splice(k, 2, P[k] + ', ' + P[k + 1]); // RT & RW satu baris
+    return P.map(function (x, i) { var t = esc(x) + (i < P.length - 1 ? ',' : end); return x.length <= 34 ? '<span class="tt-nw">' + t + '</span>' : t; }).join(' '); }).filter(String).map(function (h) { return '<br>' + h; }).join('');
+}
 function ttCopy(r, lbr, draf) {
   var d = r.d || {}, K = d.kepada || { nama: r.pelanggan, alamat: [] }, R = d.rows || [], L = d.lamp || {}, x = function (b) { return '[' + (b ? 'X' : '&nbsp;') + ']'; };
   var sap = R.length === 1 ? (R[0].sap ? esc(R[0].sap) + ' / ' + ttDmy(R[0].tgl) : '-') : 'lihat per baris';
   var nomor = r.nomor ? esc(r.nomor) : '<i class="tt-auto">otomatis saat cetak</i>', tgl = draf ? '<i class="tt-auto">tanggal cetak</i>' : ttDmy(r.tgl);
   var me = (B.user || {}).nama || '', pl = (B.pelanggan || []).filter(function (p) { return p.nama === r.pelanggan; })[0] || {}, kode = String(K.kode || pl.kode_bp || '').trim(); // kode pelanggan (BP) di SAP
   var h = '<div class="tt-c"><div class="tt-h"><b>TANDA TERIMA DOKUMEN</b><span>Cetakan ke- ' + (draf ? (+r.cetak || 0) + 1 : (+r.cetak || 1)) + '</span></div>';
-  h += '<div class="tt-g"><div class="tt-kv"><span>Kepada</span><span>:</span><span><b>' + esc(String(K.nama || '').toUpperCase()) + '</b>' + (kode ? '<br>(' + esc(kode) + ')' : '') + (K.alamat || []).map(function (a) { return '<br>' + esc(a); }).join('') + '</span></div>' +
+  h += '<div class="tt-g"><div class="tt-kv"><span>Kepada</span><span>:</span><span><b>' + esc(String(K.nama || '').toUpperCase()) + '</b>' + (kode ? '<br>(' + esc(kode) + ')' : '') + ttAdr(K.alamat) + '</span></div>' +
     '<div class="tt-kv tt-kr"><span>Nomor</span><span>:</span><span>' + nomor + '</span><span>Tanggal</span><span>:</span><span>' + tgl + '</span><span>No/Tgl. SAP</span><span>:</span><span>' + sap + '</span></div></div>';
   h += '<div class="tt-t"><div class="tt-r tt-th"><span>NO.FAKTUR/KUITANSI</span><span class="c">KETERANGAN</span><span></span><span class="n">JUMLAH</span></div>' +
     R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor).replace(/\/(\d{4})$/, '/<wbr>$1') + '</span><span>' + esc(String(q.uraian || '').toUpperCase()) + (R.length > 1 && q.sap ? '<br>SAP ' + esc(q.sap) + ' / ' + ttDmy(q.tgl) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +
