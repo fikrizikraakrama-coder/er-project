@@ -756,6 +756,11 @@ table.cpt{width:100%;border-collapse:collapse}.cpt th{font-size:10.5px;text-tran
 .rp-ft{position:fixed;left:22px;right:22px;bottom:12px;max-width:1516px;margin:0 auto;background:#14284B;color:#fff;border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:20px;z-index:6;box-shadow:0 10px 30px rgba(15,30,60,.25)}
 .rp-ft small{display:block;font-size:10.5px;opacity:.7}.rp-ft b{font-size:15px}.rp-ft>i{width:1px;height:30px;background:#2C4A75}.rp-ft .sp{flex:1}.rp-ft .btn{background:#fff;color:#14284B;border:0}.rp-ft .btn.go{background:#2EC4C4;color:#0B2D3A}.rp-ft .btn.ok{background:#1E9E5A;color:#fff}.rp-ft .btn.red{background:#fff;color:#B42318}
 .rp-msg{font-size:12px;opacity:.8}.rp-msg.e{color:#FFB4AA;opacity:1;font-weight:700}
+/* v2.21 baris invoice lebih rapat: kolom pelanggan lebar (nama & proyek tidak dipotong, turun baris bila perlu), tombol keputusan satu baris */
+@media(min-width:1251px){.rp-r{grid-template-columns:5px 22px minmax(220px,1.9fr) minmax(140px,1fr) 118px 118px 292px minmax(80px,.6fr)}.rp-r .rp-dc{display:inline-flex;flex-wrap:nowrap}}
+/* v2.21 surat penagihan: sebelum memilih pelanggan, daftar tampil lebar penuh (kolom kiri disembunyikan) */
+body.sr-none[data-m=surat] #app{grid-template-columns:1fr}body.sr-none[data-m=surat] #app>aside{display:none}
+.sr-selbox{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:#F1F8F8;border:1px solid #BFE3E5;border-radius:10px}.sr-selbox>div{flex:1;min-width:0}.sr-selbox small{display:block;color:#5B6B80;font-size:11.5px}.sr-selbox .k{font-weight:700;font-size:10.5px;letter-spacing:.3px}
 @media(max-width:1250px){.rp-lay{grid-template-columns:1fr}.rp-r{grid-template-columns:5px 22px 1.3fr 1fr 170px 118px 220px 1fr}}
 @media(max-width:700px){.rp{padding:12px 10px 120px}.rp-flow{flex-wrap:wrap;gap:6px}.rp-flow>i{display:none}.rp-r{grid-template-columns:5px 1fr 1fr;row-gap:6px}.rp-r>input,.rp-r>span:nth-child(2){display:none}.rp-ft{flex-wrap:wrap;gap:8px;left:8px;right:8px}}
 /* lembar RA–RI (cetak, TTD basah) */
@@ -2837,6 +2842,14 @@ function srDays(a, b) { return Math.round((Date.parse(a + 'T00:00:00Z') - Date.p
 function srBadge() { navBadges(); }
 function renderSuratList() {
   var L = (B && B.suratAlerts) || [];
+  // v2.21 pelanggan terpilih: daftar diringkas jadi satu kotak + Ganti pelanggan; belum memilih: daftar lebar penuh (kolom kiri disembunyikan)
+  document.body.classList.toggle('sr-none', !SR);
+  var fs = $('srList').closest('fieldset'); if (fs) fs.hidden = !!SR;
+  var sb = $('srSel'); if (!sb) { sb = document.createElement('div'); sb.id = 'srSel'; sb.className = 'sr-selbox'; $('srForm').parentNode.insertBefore(sb, $('srForm')); }
+  var a0 = SR ? L.filter(function (a) { return a.pelanggan === SR.d.pelanggan; })[0] : null;
+  sb.hidden = !SR;
+  if (SR) { sb.innerHTML = '<div><span class="k" style="color:#5B6B80">PELANGGAN</span><b style="display:block">' + esc(titleCase(SR.d.pelanggan)) + '</b>' + (a0 ? '<small>' + a0.n + ' invoice · sisa Rp ' + nfDot(a0.sisa) + ' · terlama lewat JT ' + a0.maxLewat + ' hari' + (a0.perlu ? ' · kirim surat ' + a0.ke : '') + '</small>' : '') + '</div><button class="btn sm" type="button" id="srGanti">⇄ Ganti pelanggan</button>';
+    $('srGanti').onclick = function () { SR = null; $('srForm').hidden = true; renderSuratList(); srPreview(); }; }
   $('srList').innerHTML = L.length ? L.map(function (a) {
     var tag = a.perlu ? '<span class="pill o">kirim surat ' + a.ke + (a.janjiLewat ? ' · janji bayar terlewat' : '') + '</span>' : a.eskalasi ? '<span class="pill o">eskalasi ke manajemen</span>' : '<span class="pill c">menunggu s.d. ' + esc(tg(a.tunggu)) + '</span>';
     return '<div class="sr-card' + (SR && SR.d.pelanggan === a.pelanggan ? ' on' : '') + '" data-srpel="' + esc(a.pelanggan) + '"><h4>' + nlA({ go: 'surat', pel: a.pelanggan }, esc(titleCase(a.pelanggan))) + ' ' + tag + '</h4>' +
