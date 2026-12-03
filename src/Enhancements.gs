@@ -1588,3 +1588,109 @@ function arTemplateDropdown_(ss, force) {
 }
 /** menu: perbarui pilihan template di Master Proyek sekarang */
 function arTemplateDropdownMenu() { arRequireAccess_(); arTemplateDropdown_(arSpreadsheet_(), true); SpreadsheetApp.getUi().alert('Pilihan TEMPLATE INVOICE di Master Proyek sudah diperbarui: ' + ENGINE.OPT.template.join(', ') + '.'); }
+
+/* =====================================================================  v2.21 FAKTUR PAJAK MASUKAN (menu Pajak ▸ Faktur Pajak Masukan)
+ * Pembatalan FP dari vendor (WIKA Beton sebagai pembeli) — tugas cadangan, BUKAN data AR:
+ * disimpan di FILE SPREADSHEET TERPISAH (Parameter FILE_FP_MASUKAN_ID), tidak menyentuh spreadsheet AR / piutang / laporan.
+ * Alur: draf → permohonan ke HO (Pajak pusat) → HO konfirmasi belum dikreditkan → surat pernyataan WIKA Beton ke vendor → vendor membatalkan → selesai. */
+var AR_FPM_ = { sheet: 'FP Masukan', headerRow: 5, firstRow: 6,
+  cols: [['id', 'ID KASUS', 'auto', 12], ['tgl', 'TGL DICATAT', 'auto', 12, 'date'], ['vendor', 'VENDOR (PENJUAL)', 'auto', 30], ['npwp', 'NPWP VENDOR', 'auto', 20],
+    ['faktur', 'NOMOR FAKTUR PAJAK', 'auto', 40], ['invoice', 'INVOICE / PO VENDOR', 'auto', 30], ['dpp', 'DPP (Rp)', 'auto', 16, 'money'], ['ppn', 'PPN (Rp)', 'auto', 14, 'money'],
+    ['alasan', 'ALASAN PEMBATALAN', 'auto', 50], ['status', 'STATUS', 'auto', 24],
+    ['no_ho', 'NO. SURAT KE HO', 'auto', 26], ['tgl_ho', 'TGL SURAT KE HO', 'auto', 12, 'date'], ['tgl_kirim_ho', 'TGL DIKIRIM KE HO', 'auto', 12, 'date'],
+    ['tgl_konf', 'TGL KONFIRMASI HO', 'auto', 12, 'date'], ['konf', 'KONFIRMASI / ARAHAN HO', 'auto', 40],
+    ['no_pv', 'NO. SURAT PERNYATAAN', 'auto', 26], ['tgl_pv', 'TGL SURAT PERNYATAAN', 'auto', 12, 'date'], ['tgl_vendor', 'TGL DIKIRIM KE VENDOR', 'auto', 12, 'date'],
+    ['tgl_selesai', 'TGL SELESAI', 'auto', 12, 'date'], ['ket_selesai', 'KETERANGAN SELESAI', 'auto', 40],
+    ['oleh', 'DIBUAT OLEH', 'auto', 22], ['ubah', 'DIUBAH', 'auto', 15], ['data', 'DATA SURAT (JANGAN DIUBAH)', 'auto', 12]] };
+var AR_FPM_ST_ = ['DRAF', 'DIKIRIM KE HO', 'HO KONFIRMASI', 'DIKIRIM KE VENDOR', 'SELESAI', 'BATAL'];
+var AR_FPM_DOK_ = { HO: 'Surat ke HO', KONF: 'Konfirmasi / balasan HO', PV: 'Surat pernyataan ke vendor', BUKTI: 'Bukti pembatalan (vendor / Coretax)', LAIN: 'Lainnya' };
+/** file terpisah: dibuka bila sudah ada, dibuat hanya bila create = true */
+function arFpmSS_(create) {
+  var x = paramKV_('FILE_FP_MASUKAN_ID');
+  if (!(x && x.val) && !create) return null;
+  var ss = derivedFile_('FILE_FP_MASUKAN_ID', 'Faktur Pajak Masukan — CSU');
+  if (!ss.getSheetByName(AR_FPM_.sheet)) {
+    setupDataSheet_(ss, AR_FPM_, 'FAKTUR PAJAK MASUKAN — PEMBATALAN FP DARI VENDOR', 'Dibuat aplikasi AR CSU (menu Pajak ▸ Faktur Pajak Masukan), terpisah dari data AR. Satu baris per kasus: permohonan ke HO → konfirmasi HO → surat pernyataan ke vendor → FP dibatalkan vendor. Ubah lewat aplikasi agar DATA SURAT tetap sesuai.', '', '#7C3AED');
+    dropDefaultSheet_(ss);
+  }
+  return ss;
+}
+function arFpmSheet_(create) { var ss = arFpmSS_(create); if (!ss) return null; var sh = ss.getSheetByName(AR_FPM_.sheet); if (sh) ensureSchema_(sh, AR_FPM_, null, null); return sh; }
+function arFpmRows_(sh) {
+  sh = sh || arFpmSheet_(false); if (!sh) return [];
+  var m = colMap_(sh, AR_FPM_), last = lastDataRow_(sh, AR_FPM_.firstRow, [m.id || 1]); if (last < AR_FPM_.firstRow) return [];
+  var v = sh.getRange(AR_FPM_.firstRow, 1, last - AR_FPM_.firstRow + 1, sh.getLastColumn()).getValues(), tz = ssTz_(), out = [];
+  v.forEach(function (r, i) { var o = { _row: AR_FPM_.firstRow + i }; AR_FPM_.cols.forEach(function (c) { var j = m[c[0]], x = j ? r[j - 1] : ''; o[c[0]] = isDate_(x) ? dstr_(x, tz) : x; });
+    if (!String(o.id).trim()) return; try { o.d = JSON.parse(String(o.data || '{}')); } catch (e) { o.d = {}; } delete o.data; out.push(o); });
+  return out;
+}
+function arFpmWrite_(sh, row, o) {
+  var m = colMap_(sh, AR_FPM_); o.ubah = arNow_().slice(0, 16);
+  AR_FPM_.cols.forEach(function (c) { var j = m[c[0]]; if (!j || !(c[0] in o)) return; var v = o[c[0]], f = colFmt_(c), cell = sh.getRange(row, j);
+    if (f === 'date') { if (/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) cell.setNumberFormat(NUMF.date).setValue(toCell_(v, 'date')); else cell.setValue(''); }
+    else if (f === 'money') cell.setNumberFormat(NUMF.money).setValue(v === '' || v === null || v === undefined ? '' : Number(v) || 0);
+    else cell.setNumberFormat('@').setValue(c[0] === 'data' ? JSON.stringify(v || {}) : arSafeCell_(String(v === undefined || v === null ? '' : v))); });
+}
+function apiFpmList() { arRequireAccess_(true); var ss = arFpmSS_(false), sh = ss ? ss.getSheetByName(AR_FPM_.sheet) : null;
+  return plain_({ rows: sh ? arFpmRows_(sh) : [], def: arFpxDef_(), sheetUrl: ss ? ss.getUrl() : '' }); }
+/** simpan kasus (baru / ubah). d = { id?, vendor:{nama,npwp,alamat}, fp:[{no,tgl,inv,dpp,ppn}], alasan, ket, si:{no,tgl}, sv:{no,tgl} } */
+function apiFpmSave(d) {
+  var acc = arRequireMaker_(); d = d || {};
+  var V = d.vendor || {}; if (String(V.nama || '').trim().length < 3) throw new Error('Isi nama vendor (penjual).');
+  if (String(V.npwp || '').replace(/\D/g, '').length < 15) throw new Error('Isi NPWP vendor (15/16 digit).');
+  var F = (d.fp || []).filter(function (x) { return String(x.no || '').replace(/\D/g, ''); }).map(function (x) { return { no: String(x.no).replace(/\D/g, ''), tgl: arFpxIsD_(x.tgl) ? x.tgl : '', inv: String(x.inv || '').trim().slice(0, 60), dpp: Math.round(Number(x.dpp) || 0), ppn: Math.round(Number(x.ppn) || 0) }; });
+  if (!F.length) throw new Error('Isi minimal satu faktur pajak.');
+  if (F.some(function (f) { return f.no.length < 13; })) throw new Error('Nomor faktur pajak minimal 13 digit.');
+  if (String(d.alasan || '').trim().length < 5) throw new Error('Isi alasan pembatalan.');
+  var lock = bgLock_(), out;
+  try {
+    var sh = arFpmSheet_(true), rows = arFpmRows_(sh), x = d.id ? rows.filter(function (r) { return r.id === d.id; })[0] : null, now = arNow_();
+    if (d.id && !x) throw new Error('Kasus ' + d.id + ' tidak ditemukan — muat ulang.');
+    if (x && (x.status === 'SELESAI' || x.status === 'BATAL')) throw new Error('Kasus ' + x.id + ' sudah ' + x.status.toLowerCase() + ' dan tidak bisa diubah.');
+    var dup = []; rows.forEach(function (r) { if (r.id === d.id || r.status === 'SELESAI' || r.status === 'BATAL') return; (r.d.fp || []).forEach(function (f) { F.forEach(function (g) { if (String(f.no) === g.no) dup.push(g.no + ' (' + r.id + ')'); }); }); });
+    if (dup.length) throw new Error('Faktur pajak sudah ada di kasus lain yang masih berjalan: ' + dup.join(', '));
+    var id = x ? x.id : (function () { var y = String(now).slice(0, 4), mx = 0; rows.forEach(function (r) { var k = String(r.id).match(/^FPM-(\d{4})-(\d+)$/); if (k && k[1] === y) mx = Math.max(mx, +k[2]); }); return 'FPM-' + y + '-' + ('00' + (mx + 1)).slice(-3); })();
+    var dd = JSON.parse(JSON.stringify(d)); dd.id = id; dd.fp = F; dd.h = x && x.d ? x.d.h || [] : []; arFpxHist_(dd, x ? 'UBAH' : 'BUAT', x ? 'Isian surat diubah' : 'Kasus dicatat');
+    var o = { id: id, vendor: String(V.nama).trim(), npwp: String(V.npwp).replace(/\D/g, ''), faktur: F.map(function (f) { return f.no; }).join('; '), invoice: F.map(function (f) { return f.inv; }).filter(String).join('; '),
+      dpp: F.reduce(function (t, f) { return t + f.dpp; }, 0), ppn: F.reduce(function (t, f) { return t + f.ppn; }, 0), alasan: String(d.alasan || '').slice(0, 480),
+      no_ho: String((d.si || {}).no || ''), tgl_ho: arFpxIsD_((d.si || {}).tgl) ? d.si.tgl : '', no_pv: String((d.sv || {}).no || ''), tgl_pv: arFpxIsD_((d.sv || {}).tgl) ? d.sv.tgl : '', data: dd };
+    if (!x) { o.tgl = now.slice(0, 10); o.status = 'DRAF'; o.oleh = acc.email; }
+    var row = x ? x._row : (function () { var m = colMap_(sh, AR_FPM_), r = lastDataRow_(sh, AR_FPM_.firstRow, [m.id]) + 1; roomFor_(sh, r); return r; })();
+    arFpmWrite_(sh, row, o); out = { ok: true, id: id };
+  } finally { lock.releaseLock(); }
+  return out;
+}
+/** tindakan status: HO (permohonan dikirim ke HO) · KONF (HO konfirmasi belum dikreditkan / arahan) · VENDOR (pernyataan dikirim ke vendor) · SELESAI · BATAL */
+function apiFpmStatus(id, act, p) {
+  arRequireMaker_(); p = p || {}; act = String(act || '').toUpperCase();
+  var lock = bgLock_(), out = { ok: true };
+  try {
+    var sh = arFpmSheet_(true), x = arFpmRows_(sh).filter(function (r) { return r.id === id; })[0]; if (!x) throw new Error('Kasus ' + id + ' tidak ditemukan.');
+    if (x.status === 'SELESAI' || x.status === 'BATAL') throw new Error('Kasus ' + id + ' sudah ' + x.status.toLowerCase() + '.');
+    var o = {}, d = x.d || {}, tgl = arFpxIsD_(p.tgl) ? p.tgl : arNow_().slice(0, 10), n = '', ket = String(p.ket || '').trim().slice(0, 300);
+    if (act === 'HO') { o.status = 'DIKIRIM KE HO'; o.tgl_kirim_ho = tgl; n = 'Permohonan dikirim ke HO ' + tgl; }
+    else if (act === 'KONF') { if (x.status !== 'DIKIRIM KE HO') throw new Error('Kirim permohonan ke HO dulu.'); o.status = 'HO KONFIRMASI'; o.tgl_konf = tgl; o.konf = ket || 'FP belum dikreditkan — pembatalan dapat dilanjutkan'; n = 'Konfirmasi HO ' + tgl + ': ' + o.konf; }
+    else if (act === 'VENDOR') { if (x.status !== 'HO KONFIRMASI') throw new Error('Tunggu konfirmasi HO bahwa FP belum dikreditkan.'); o.status = 'DIKIRIM KE VENDOR'; o.tgl_vendor = tgl; n = 'Surat pernyataan dikirim ke vendor ' + tgl; }
+    else if (act === 'SELESAI') { if (x.status !== 'DIKIRIM KE VENDOR') throw new Error('Kirim surat pernyataan ke vendor dulu.'); o.status = 'SELESAI'; o.tgl_selesai = tgl; o.ket_selesai = ket || 'FP dibatalkan vendor'; n = 'FP dibatalkan vendor ' + tgl + (ket ? ': ' + ket : ''); }
+    else if (act === 'BATAL') { if (ket.length < 5) throw new Error('Isi alasan (min. 5 karakter).'); o.status = 'BATAL'; o.ket_selesai = ket; n = 'Kasus dibatalkan: ' + ket; }
+    else throw new Error('Tindakan tidak dikenal.');
+    o.data = arFpxHist_(d, act, n); arFpmWrite_(sh, x._row, o); out.status = o.status;
+  } finally { lock.releaseLock(); }
+  return out;
+}
+/** upload dokumen kasus FP masukan → <arsip>/Surat Faktur Pajak/<tahun>/<bulan>, tautan di DATA SURAT */
+function apiFpmUpload(id, jenis, file, nama) {
+  var acc = arRequireMaker_(); jenis = String(jenis || '').toUpperCase(); if (!AR_FPM_DOK_[jenis]) throw new Error('Pilih jenis dokumen.');
+  if (!file || !file.b64) throw new Error('Pilih file.'); var mime = String(file.mime || ''); if (!/^(application\/pdf|image\/)/.test(mime)) throw new Error('Dokumen harus PDF atau gambar.');
+  var bytes = Utilities.base64Decode(file.b64); if (bytes.length > 15 * 1024 * 1024) throw new Error('File lebih dari 15 MB.');
+  var x = arFpmRows_().filter(function (r) { return r.id === id; })[0]; if (!x) throw new Error('Kasus ' + id + ' tidak ditemukan.');
+  var ext = (/\.(\w{2,5})$/.exec(file.name || '') || [0, mime === 'application/pdf' ? 'pdf' : 'jpg'])[1].toLowerCase();
+  var base = (id + '_FP Masukan_' + AR_FPM_DOK_[jenis] + (nama ? '_' + nama : '') + '_' + String(x.vendor || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
+  var folder = archiveFolder_(arParameters_(), 'FPX', String(x.tgl || arNow_()).slice(0, 7)), f = folder.createFile(Utilities.newBlob(bytes, mime, base + '.' + ext)), link = f.getUrl();
+  var lock = bgLock_(); try {
+    var sh = arFpmSheet_(true), y = arFpmRows_(sh).filter(function (r) { return r.id === id; })[0], d = y.d || {};
+    d.docs = (d.docs || []).concat([{ k: jenis, nama: String(nama || '').slice(0, 80), link: link, file: f.getName(), tgl: arNow_().slice(0, 16), by: acc.email }]);
+    arFpmWrite_(sh, y._row, { data: arFpxHist_(d, 'UPLOAD', 'Upload ' + AR_FPM_DOK_[jenis].toLowerCase() + ': ' + f.getName()) });
+  } finally { lock.releaseLock(); }
+  return { ok: true, link: link };
+}

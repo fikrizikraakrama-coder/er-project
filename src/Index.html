@@ -476,7 +476,7 @@ button .bgspin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(25
 body.full #app{grid-template-columns:1fr}body.full aside,body.full #tabsBar,body.full #stage{display:none!important}
 #ovWrap{flex:1;overflow:auto;background:#EEF2F6}
 #lstWrap{flex:1;overflow:auto;background:#EEF2F6}
-body.full.stack #stage{display:flex!important}body.full.stack #ovWrap,body.full.stack #planWrap,body.full.stack #execWrap,body.full.stack #closeWrap,body.full.stack #mdWrap,body.full.stack #custWrap,body.full.stack #kpWrap,body.full.stack #bgWrap,body.full.stack #fpWrap,body.full.stack #lstWrap,body.full.stack #dokWrap{display:none!important}
+body.full.stack #stage{display:flex!important}body.full.stack #ovWrap,body.full.stack #planWrap,body.full.stack #execWrap,body.full.stack #closeWrap,body.full.stack #mdWrap,body.full.stack #custWrap,body.full.stack #kpWrap,body.full.stack #bgWrap,body.full.stack #fpWrap,body.full.stack #fpmWrap,body.full.stack #lstWrap,body.full.stack #dokWrap{display:none!important}
 .mdk-p{display:inline-block;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap}.mdk-p.pg{background:#E3F5EA;color:#17733F}.mdk-p.pr{background:#FDE2E2;color:#B42318}.mdk-p.pb{background:#E4EEFA;color:#1F5BA8}.mdk-p.pz{background:#EEF1F5;color:#5B6B80}
 .mdk td small{display:block;color:#6A7A8E;font-size:11px}.mdk tr.mdk-x td{color:#94A3B8;text-decoration:line-through}.mdk-n{color:#B42318;font-weight:700;font-size:12px}.mdk-del{color:#B42318;text-decoration:none;font-weight:800;margin-left:4px}
 .mdk-seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.mdk-seg button{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#4A5A6E;cursor:pointer}.mdk-seg button.on{background:#0F6E78;border-color:#0F6E78;color:#fff}
@@ -1045,7 +1045,8 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
  .kp-foot .g3{gap:14px}.kp-foot .g3 div:not(:last-child){display:none}.kp-ta{display:block;overflow-x:auto}}
 @media(max-width:1500px){#tbNav .tb-it>svg{display:none}#tbNav .tb-it{padding:7px 10px}}
 /* ====================== v2.9.6: Bank Garansi */
-#bgWrap,#fpWrap{flex:1;overflow:auto;background:#EEF2F6}
+#bgWrap,#fpWrap,#fpmWrap{flex:1;overflow:auto;background:#EEF2F6}
+.fpm-man{grid-template-columns:1.5fr 1fr 1.2fr 1fr 1fr auto}
 #tbNav{min-width:0;overflow-x:auto;scrollbar-width:none}#tbNav::-webkit-scrollbar{display:none}
 @media(max-width:1800px){#tbNav .tb-it{padding:6px 8px;font-size:12.5px}.tb-name small{display:none}}
 .tb-name .nm-s{display:none}@media(max-width:1250px){.tb-name .nm-l{display:none}.tb-name .nm-s{display:inline}}
@@ -1486,6 +1487,7 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
     <div id="kpWrap" hidden></div>
     <div id="bgWrap" hidden></div>
     <div id="fpWrap" hidden></div>
+    <div id="fpmWrap" hidden></div>
     <div id="lstWrap" hidden></div>
     <div id="pkgBar" hidden></div>
   </main>
@@ -3096,13 +3098,13 @@ function setMode(m) {
   if (B && B.access && B.access.viewer && ['dashboard', 'plan', 'dok', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'dashboard';
   if (B && B.access && !B.access.maker && !B.access.viewer && ['setuju', 'plan', 'dashboard', 'dok', 'exec', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'setuju';
   MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar');
-  document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
+  document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('fpmWrap').hidden = m !== 'fpm'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
   $('kpiBar').hidden = m !== 'setuju';
   $('mode-buat').hidden = m !== 'buat'; $('mode-buka').hidden = m !== 'buka'; $('mode-bayar').hidden = m !== 'bayar'; $('mode-setuju').hidden = m !== 'setuju'; $('mode-dok').hidden = m !== 'dok'; $('mode-tbayar').hidden = m !== 'tbayar'; $('mode-surat').hidden = m !== 'surat'; $('act-surat').hidden = m !== 'surat';
   if (STACK && m !== 'setuju') closePackage();
   $('act-buat').hidden = m !== 'buat' || STACK; $('act-bayar').hidden = m !== 'bayar' || STACK;
   if (m === 'buka' || m === 'tbayar' || m === 'ho') { LP.menu = ''; lpRender(); }
-  $('tabsBar').hidden = STACK || m === 'bayar' || m === 'tbayar' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'setuju' || m === 'dashboard' || m === 'surat' || m === 'dok' || m === 'buka' || m === 'tbayar' || m === 'ho';
+  $('tabsBar').hidden = STACK || m === 'bayar' || m === 'tbayar' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'setuju' || m === 'dashboard' || m === 'surat' || m === 'dok' || m === 'buka' || m === 'tbayar' || m === 'ho';
   navShow(m);
   if (m === 'surat') { renderSuratList(); srPreview(); }
   if (m === 'dashboard') renderDashboard();
@@ -3114,6 +3116,7 @@ function setMode(m) {
   if (m === 'kp') kpRender();
   if (m === 'bg') { if (BG.rows) bgRender(); bgLoad(); }
   if (m === 'fp') { if (FPX.rows) fpRender(); fpLoad(); }
+  if (m === 'fpm') { if (FPM.rows) fpmRender(); fpmLoad(); }
   if (m === 'bayar' && !STACK) renderPayView();
   if (m === 'buat' && !STACK) renderDocs();
   if (m === 'setuju') { renderSetuju(); if (!STACK) apEmpty(); }
@@ -5018,7 +5021,7 @@ var NAV_MAKER = [
   { g: 'pen', ic: 'doc', t: 'Invoice', items: [['buat', 'doc', 'Buat Invoice', 'invoice, kwitansi, BAP, draf faktur pajak', '', 'FB70'], ['buka', 'book', 'Daftar Invoice', 'cari, revisi, berkas tagihan, tutup manual', '', 'FBL5N'], ['act:xinv', 'xd', 'Batalkan Invoice', 'pembatalan dengan persetujuan Section Head', '', 'FB08']] },
   { g: 'pay', ic: 'bank', t: 'Penerimaan', items: [['bayar', 'bank', 'Catat Penerimaan', 'transfer bank, pindah buku, kompensasi', '', 'F-28'], ['tbayar', 'book', 'Daftar Penerimaan', 'penerimaan per bulan, lembar pengesahan, cetak'], ['act:rev', 'rev', 'Reverse Penerimaan', 'pembalikan penerimaan yang sudah dicatat (dengan pengesahan)', '', 'FBRA']] },
   { g: 'col', ic: 'cal', t: 'Penagihan', badge: 'colBadge', y: 1, items: [['plan', 'cal', 'Rencana Termin (RA)', 'AR menyusun · Section Head menyetujui · AR merevisi', 'planBadge'], ['surat', 'mail', 'Surat Penagihan', 'surat untuk invoice lewat jatuh tempo, eskalasi', 'srBadge', 'F150'], ['lim', 'lim', 'Batas Kredit', 'batas kredit vs eksposur per pelanggan', '', 'UKM_BP']] },
-  { g: 'tax', ic: 'doc', t: 'Pajak', badge: 'fpBadge', y: 1, items: [['fp', 'doc', 'Faktur Pajak bermasalah', 'penggantian & pembatalan FP · surat ke Pajak pusat & pelanggan']] },
+  { g: 'tax', ic: 'doc', t: 'Pajak', badge: 'fpBadge', y: 1, items: [['fp', 'doc', 'Faktur Pajak Keluaran', 'penggantian & pembatalan FP ke pelanggan · surat ke Pajak pusat & pelanggan'], ['fpm', 'doc', 'Faktur Pajak Masukan', 'pembatalan FP dari vendor · surat ke HO & pernyataan ke vendor']] },
   { id: 'bg', ic: 'shield', t: 'Bank Garansi', badge: 'bgBadge' },
   { g: 'close', ic: 'fold', t: 'Tutup Buku', badge: 'dokBadge', y: 1, items: [['close', 'chk', 'Checklist Tutup Buku AR', 'cek akhir bulan 10 langkah, pengesahan, tutup periode'], ['dok', 'fold', 'Dokumen Bulanan', 'rekap bulanan, analisis AR, kartu piutang'], ['ho', 'bank', 'Serah Terima Akuntansi', 'invoice & penerimaan yang disahkan → Akuntansi', 'hoBadge'], ['setuju', 'shield', 'Riwayat Pengesahan', 'status & arsip lembar yang disahkan', 'apBadge']] }];
 var NAV_APPR = [{ id: 'setuju', ic: 'shield', t: 'Persetujuan', badge: 'apBadge' }, { id: 'plan', ic: 'cal', t: 'Rencana Termin', badge: 'planBadge', y: 1 }, { id: 'dashboard', ic: 'grid', t: 'Ringkasan' }, { id: 'kp', ic: 'book', t: 'Kartu Piutang' },
@@ -5132,7 +5135,7 @@ function navBadges() {
   if (!B || !$('tbNav')) return;
   var maker = !!(B.access && B.access.maker), A = apModel(), sr = ((B.suratAlerts) || []).filter(function (a) { return a.perlu; }).length;
   var ap = maker ? A.k.belum + A.k.ulang : A.k.tunggu, dk = maker ? (B.hoOld || 0) + (+B.today.slice(8, 10) <= 10 ? dokPending() : 0) + ap : 0, pl = planPending().length; // v2.10: angka Tutup Buku hanya yang mendesak (serah terima > 3 hari, dokumen bulanan di awal bulan, pengajuan tertunda)
-  [['apBadge', ap], ['dokBadge', dk], ['planBadge', pl], ['colBadge', pl + sr], ['srBadge', sr], ['apBadgeM', ap], ['dokBadgeM', dk], ['hoBadge', maker ? B.hoPending || 0 : 0], ['bgBadge', B.bg && B.bg.exp ? B.bg.exp.length : 0], ['fpBadge', FPX.rows ? FPX.rows.filter(fpPerlu).length : 0]].forEach(function (x) { var el = $(x[0]); if (el) { el.hidden = !x[1]; el.textContent = x[1]; } });
+  [['apBadge', ap], ['dokBadge', dk], ['planBadge', pl], ['colBadge', pl + sr], ['srBadge', sr], ['apBadgeM', ap], ['dokBadgeM', dk], ['hoBadge', maker ? B.hoPending || 0 : 0], ['bgBadge', B.bg && B.bg.exp ? B.bg.exp.length : 0], ['fpBadge', (FPX.rows ? FPX.rows.filter(fpPerlu).length : 0) + (FPM.rows ? FPM.rows.filter(fpmPerlu).length : 0)]].forEach(function (x) { var el = $(x[0]); if (el) { el.hidden = !x[1]; el.textContent = x[1]; } });
   $('tbBellDot').hidden = !ap && !pl;
   $('tbBell').title = pl ? planPending()[0].t : ap ? (maker ? ap + ' perlu diajukan' : ap + ' menunggu keputusan Anda') : 'Tidak ada yang perlu ditindaklanjuti';
 }
@@ -6757,7 +6760,7 @@ function fpRender() {
   var R = FPX.rows, maker = !!(B.access && B.access.maker), open = R.filter(function (r) { return r.status !== 'SELESAI' && r.status !== 'BATAL'; });
   var near = open.filter(function (r) { return r.jenis === 'PENGGANTI' && r.batas && r.status !== 'DIKIRIM KE PAJAK PUSAT'; }).sort(function (a, b) { return a.batas < b.batas ? -1 : 1; })[0];
   var nd = near ? lpDays(near.batas, B.today) : null, wp = open.filter(function (r) { return r.status === 'MENUNGGU PELANGGAN'; }), ym = B.today.slice(0, 7), done = R.filter(function (r) { return r.status === 'SELESAI' && String(r.tgl_selesai || '').slice(0, 7) === ym; });
-  var h = '<div class="bgx bgx2 fpx"><div class="bgx-hd"><div><h2>Faktur Pajak bermasalah</h2><p>Penggantian &amp; pembatalan FP · surat ke Pajak pusat dan ke pelanggan · dipantau sampai FP baru tercatat</p></div><span class="sp"></span>' +
+  var h = '<div class="bgx bgx2 fpx"><div class="bgx-hd"><div><h2>Faktur Pajak Keluaran</h2><p>Penggantian &amp; pembatalan FP · surat ke Pajak pusat dan ke pelanggan · dipantau sampai FP baru tercatat</p></div><span class="sp"></span>' +
     (FPX.sheetUrl ? '<a class="btn" target="_blank" href="' + esc(FPX.sheetUrl) + '">' + ico('grid') + 'Sheet</a>' : '') + (maker ? '<button class="btn" type="button" data-fpa="old">⤒ Upload surat lama</button><button class="btn primary" type="button" data-fpa="new">+ Kasus FP baru</button>' : '') + '</div>';
   h += '<div class="bgx-k3 fpx-k4"><div class="' + (open.length ? 'kw' : '') + '" data-fpf="proses"><small>Proses berjalan</small><b>' + open.length + '</b><span>menunggu pelanggan / Pajak pusat</span></div>' +
     '<div class="' + (nd !== null && nd <= 7 ? 'kr' : '') + '"><small>Batas penggantian terdekat</small><b>' + (near ? esc(tg(near.batas)) : '—') + '</b><span>' + (near ? (nd < 0 ? 'lewat ' + (-nd) + ' hari' : 'sisa ' + nd + ' hari') + ' · ' + esc(near.id) : 'tidak ada penggantian yang menunggu') + '</span></div>' +
@@ -6956,6 +6959,191 @@ function fpBind() {
     if (k === 'sp.rujuk') { el.oninput = function () { F.sp.rujuk = el.value; F.sp.rujukAuto = false; }; return; }
     if (k === 'sp.butir') { el.oninput = function () { F.sp.butir = el.value; F.sp.butirAuto = false; }; return; }
     if (el.type === 'date') { el.onchange = function () { set(el.value); if (k === 'si.tgl' || k === 'sp.tgl') { var p = k.split('.')[0], y = el.value.slice(0, 4), no = F[p].no; if (y && /\/\d{4}$/.test(no)) F[p].no = no.replace(/\/\d{4}$/, '/' + y); if (k === 'sp.tgl') F.sp.batas = fpWorkdays(el.value, 4); keep(function () { }); } }; return; }
+    el.oninput = function () { set(el.value); };
+  });
+}
+/* ====================================================== v2.21 PAJAK · Faktur Pajak MASUKAN (pembatalan FP dari vendor)
+ * Tugas cadangan di luar AR: data di file spreadsheet terpisah (bukan spreadsheet AR), tidak menyentuh piutang / laporan.
+ * Surat ke HO (permohonan, lampiran draf pernyataan) → konfirmasi HO → surat pernyataan WIKA Beton ke vendor → FP dibatalkan vendor. */
+var FPM = { rows: null, def: null, sel: '', form: null, f: 'proses', busy: false, sheetUrl: '' };
+var FPM_ST = { 'DRAF': ['draf', 'pz'], 'DIKIRIM KE HO': ['menunggu konfirmasi HO', 'py'], 'HO KONFIRMASI': ['HO konfirmasi', 'pb'], 'DIKIRIM KE VENDOR': ['menunggu vendor', 'py'], 'SELESAI': ['selesai', 'pg'], 'BATAL': ['dibatalkan', 'pz'] };
+var FPM_DOK = { HO: 'Surat ke HO', KONF: 'Konfirmasi / balasan HO', PV: 'Surat pernyataan ke vendor', BUKTI: 'Bukti pembatalan (vendor / Coretax)', LAIN: 'Lainnya' };
+/** contoh kalimat alasan (lanjutan "Permohonan ini kami ajukan karena …"); "……" = bagian yang harus dilengkapi */
+var FPM_ALASAN = [['ganda', 'FP terbit ganda', 'Faktur Pajak tersebut terbit ganda untuk transaksi yang sama (Faktur Pajak yang berlaku: …… tanggal ……)'],
+  ['npwp', 'NPWP / nama pembeli salah', 'identitas pembeli (NPWP / nama) pada Faktur Pajak tersebut tidak sesuai dengan data PT Wijaya Karya Beton Tbk, seharusnya ……'],
+  ['nilai', 'Nilai DPP / PPN salah', 'nilai DPP / PPN pada Faktur Pajak tersebut tidak sesuai dengan nilai transaksi, seharusnya DPP Rp …… dan PPN Rp ……'],
+  ['tgl', 'Tanggal FP salah', 'tanggal Faktur Pajak tersebut tidak sesuai dengan tanggal transaksi, seharusnya ……'],
+  ['batal', 'Transaksi dibatalkan', 'transaksi terkait (PO / kontrak ……) dibatalkan sehingga Faktur Pajak tersebut tidak lagi digunakan'],
+  ['lain', 'Lainnya…', '']];
+function fpmNewForm(o) {
+  var y = B.today.slice(0, 4), kd = fpDef('FP_KODE_PUSAT'), F = { id: '', vendor: { nama: '', npwp: '' }, fp: [], alasanK: '', alasan: '', ket: '', si: { no: kd + '/WB-4C./' + y, tgl: B.today }, sv: { no: kd + '/WB-4C./' + y, tgl: B.today } };
+  if (o) Object.keys(o).forEach(function (k) { if (k !== 'h' && k !== 'docs') F[k] = JSON.parse(JSON.stringify(o[k])); });
+  return F;
+}
+function fpmLoad(cb) {
+  var w = $('fpmWrap'); if (!FPM.rows) w.innerHTML = '<div class="bgx"><div class="skel" style="margin:30px auto"><div class="pg"><span class="spin"></span>Memuat faktur pajak masukan…</div></div></div>';
+  call('apiFpmList', [], function (r) { FPM.rows = r.rows || []; FPM.def = r.def || {}; FPM.sheetUrl = r.sheetUrl || ''; if (cb) cb(); fpmRender(); navBadges(); }, function (e) { w.innerHTML = '<div class="bgx"><div class="note err" style="margin-top:20px">Data FP masukan gagal dimuat: ' + esc(e.message || e) + '</div></div>'; });
+}
+/** perlu tindakan: draf / menunggu HO / menunggu vendor lebih dari 7 hari tanpa kemajuan */
+function fpmPerlu(r) { if (r.status === 'SELESAI' || r.status === 'BATAL') return false; if (r.status === 'HO KONFIRMASI') return true;
+  var t = r.status === 'DIKIRIM KE HO' ? r.tgl_kirim_ho : r.status === 'DIKIRIM KE VENDOR' ? r.tgl_vendor : r.tgl, d = t ? lpDays(t, B.today) : null; return d !== null && d <= -7; }
+function fpmTot(F) { return F.fp.reduce(function (t, f) { t[0] += +f.dpp || 0; t[1] += +f.ppn || 0; return t; }, [0, 0]); }
+/* ---------- surat */
+function fpmTabel(F) {
+  var T = fpmTot(F);
+  return '<table class="tb"><tr><th style="width:8mm">No</th><th>Nomor Faktur Pajak</th><th style="width:21mm">Tanggal</th><th style="width:34mm">Invoice / PO vendor</th><th style="width:26mm">DPP (Rp)</th><th style="width:23mm">PPN (Rp)</th></tr>' +
+    F.fp.map(function (f, i) { return '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(f.no) + '</td><td class="c">' + esc(tg(f.tgl)) + '</td><td>' + esc(f.inv || '-') + '</td><td class="n">' + fpRp(f.dpp) + '</td><td class="n">' + fpRp(f.ppn) + '</td></tr>'; }).join('') +
+    (F.fp.length > 1 ? '<tr class="tot"><td colspan="4" class="c">Jumlah</td><td class="n">' + fpRp(T[0]) + '</td><td class="n">' + fpRp(T[1]) + '</td></tr>' : '') + '</table>';
+}
+function fpmSg() { return (B.roles || {}).PENYETUJU || { nama: 'Anas Afifudin', jabatan: 'Section Head Finance & HR' }; }
+/** surat 1: permohonan pembatalan FP masukan ke HO (Section Head) + lampiran draf surat pernyataan */
+function fpmSuratHO(F) {
+  var b = fpBlocks(F), P = b.P, V = F.vendor || {};
+  P(fpHd(F.si.no, F.si.tgl, '1 (satu) berkas', 'Permohonan Pembatalan Faktur Pajak Masukan'));
+  P('<div class="kpd"><p>Kepada Yth.</p><p><b>' + esc(fpDef('FP_PUSAT_KEPADA')) + '</b></p><p><b>' + esc(fpDef('FP_PUSAT_PT')) + '</b></p>' + (fpDef('FP_PUSAT_UP') ? '<p>U.p. ' + esc(fpDef('FP_PUSAT_UP')) + '</p>' : '') + '<p>di Tempat</p></div>');
+  P('<p>Dengan hormat,</p>', 1);
+  P('<p>Sehubungan dengan Faktur Pajak yang diterbitkan oleh <b>' + esc(V.nama) + '</b> kepada kami, bersama ini kami mengajukan permohonan <b>pembatalan Faktur Pajak Masukan</b> atas ' + fpAngka(F.fp.length) + ' Faktur Pajak dengan rincian sebagai berikut:</p>', 1);
+  P('<p class="meta">Penjual: <b>' + esc(V.nama) + '</b> &nbsp;·&nbsp; NPWP: <b>' + esc(V.npwp) + '</b></p>' + fpmTabel(F));
+  P('<p>Permohonan ini kami ajukan karena ' + esc(fpRpl(F.alasan)) + '.</p>');
+  if (String(F.ket || '').trim()) P('<p>' + esc(F.ket.trim()) + '</p>');
+  P('<p>Mohon konfirmasi apakah Faktur Pajak tersebut telah dikreditkan dalam SPT Masa PPN. Apabila belum, kami akan menyampaikan surat pernyataan persetujuan pembatalan kepada penjual (draf terlampir) agar Faktur Pajak tersebut dapat dibatalkan oleh penjual. Apabila telah dikreditkan, mohon arahan penyelesaiannya sesuai ketentuan yang berlaku.</p>');
+  P('<p>Demikian permohonan ini kami sampaikan. Atas perhatian dan bantuan Bapak, kami ucapkan terima kasih.</p>');
+  P(fpTtd(fpmSg()));
+  return srPaginate([{ blocks: b.L, cont: 'Lanjutan Surat Nomor ' + esc(F.si.no) }]).html + fpmPernyataan(F, true);
+}
+/** surat 2: surat pernyataan pembatalan FP — WIKA Beton (pembeli) ke vendor, tanpa meterai, ditandatangani Section Head */
+function fpmPernyataan(F, draf) {
+  var b = fpBlocks(F), P = b.P, V = F.vendor || {}, sg = fpmSg(), f0 = F.fp[0] || {};
+  P((draf ? '<p class="lmp">Lampiran Surat Nomor ' + esc(F.si.no) + ' — draf surat pernyataan kepada penjual</p>' : '') + '<p style="text-align:center;font-size:12pt;margin:2mm 0 1mm"><b><u>SURAT PERNYATAAN PEMBATALAN FAKTUR PAJAK</u></b></p><p style="text-align:center;margin:0 0 7mm">Nomor: ' + esc(F.sv.no) + '</p>');
+  P('<p>Yang bertanda tangan di bawah ini:</p><table class="hdr idn">' + [['Nama', sg.nama], ['Jabatan', sg.jabatan], ['Nama Perusahaan', 'PT Wijaya Karya Beton Tbk – Concrete Services Unit'], ['NPWP', fpDef('NPWP_PENJUAL')], ['Alamat', B.params.KOP_BARIS_2 || 'Jl. MT Haryono No. 12, Cipinang Cempedak, Jatinegara, Jakarta Timur 13340']].map(function (r) { return '<tr><td style="width:40mm">' + r[0] + '</td><td style="width:4mm">:</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>');
+  P('<p>dengan ini menyatakan bahwa atas Faktur Pajak yang diterbitkan oleh <b>' + esc(V.nama) + '</b> (NPWP ' + esc(V.npwp) + ') berikut:</p>' + (F.fp.length === 1 ? '<table class="kv">' + [['Nomor Faktur Pajak', f0.no], ['Tanggal Faktur Pajak', tglIndo(f0.tgl)], ['Nomor Invoice / PO', f0.inv || '-'], ['DPP', 'Rp ' + fpRp(f0.dpp)], ['PPN', 'Rp ' + fpRp(f0.ppn)]].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' : fpmTabel(F)));
+  P('<ol><li>Faktur Pajak tersebut belum dan tidak akan dikreditkan sebagai Pajak Masukan dalam SPT Masa PPN kami; dan</li><li>kami menyetujui pembatalan Faktur Pajak tersebut.</li></ol><p>Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>');
+  P('<div class="ttd"><p>' + esc((B.params.KOTA || 'Jakarta') + ', ' + tglIndo(F.sv.tgl)) + '</p><p><b>PT Wijaya Karya Beton Tbk</b></p><p><b>Concrete Services Unit</b></p><p style="height:20mm"></p><p><b><u>' + esc(sg.nama) + '</u></b></p><p>' + esc(sg.jabatan) + '</p></div>');
+  return srPaginate([{ blocks: b.L, cont: 'Lanjutan Surat Pernyataan Nomor ' + esc(F.sv.no) }]).html;
+}
+/* ---------- layar */
+function fpmRender() {
+  var w = $('fpmWrap'); if (!w || !FPM.rows) return;
+  var R = FPM.rows, maker = !!(B.access && B.access.maker), open = R.filter(function (r) { return r.status !== 'SELESAI' && r.status !== 'BATAL'; }), ym = B.today.slice(0, 7);
+  var nHo = open.filter(function (r) { return r.status === 'DIKIRIM KE HO'; }).length, nV = open.filter(function (r) { return r.status === 'DIKIRIM KE VENDOR'; }).length, nP = R.filter(fpmPerlu).length, done = R.filter(function (r) { return r.status === 'SELESAI' && String(r.tgl_selesai || '').slice(0, 7) === ym; });
+  var h = '<div class="bgx bgx2 fpx"><div class="bgx-hd"><div><h2>Faktur Pajak Masukan</h2><p>Pembatalan FP dari vendor · permohonan ke HO &amp; surat pernyataan ke vendor · data di file terpisah (bukan data AR)</p></div><span class="sp"></span>' +
+    (FPM.sheetUrl ? '<a class="btn" target="_blank" href="' + esc(FPM.sheetUrl) + '">' + ico('grid') + 'File FP Masukan</a>' : '') + (maker ? '<button class="btn primary" type="button" data-fma="new">+ Kasus baru</button>' : '') + '</div>';
+  h += '<div class="bgx-k3 fpx-k4"><div class="' + (open.length ? 'kw' : '') + '" data-fmf="proses"><small>Proses berjalan</small><b>' + open.length + '</b><span>draf / HO / vendor</span></div>' +
+    '<div class="' + (nP ? 'kr' : '') + '"><small>Perlu tindakan</small><b>' + nP + '</b><span>HO sudah konfirmasi, atau &gt; 7 hari tanpa kemajuan</span></div>' +
+    '<div><small>Menunggu HO · vendor</small><b>' + nHo + ' · ' + nV + '</b><span>konfirmasi HO · pembatalan oleh vendor</span></div>' +
+    '<div data-fmf="selesai"><small>Selesai bulan ini</small><b>' + done.length + '</b><span>FP dibatalkan vendor</span></div></div>';
+  var L = R.filter(function (r) { return FPM.f === 'proses' ? r.status !== 'SELESAI' && r.status !== 'BATAL' : FPM.f === 'selesai' ? r.status === 'SELESAI' || r.status === 'BATAL' : true; }).sort(function (a, b) { return String(b.id) > String(a.id) ? 1 : -1; });
+  h += '<div class="bgx-lay fpx-lay"><div class="bgx-main"><div class="bgx-tabs">' + [['proses', 'Proses', open.length], ['selesai', 'Selesai', R.length - open.length], ['semua', 'Semua', R.length]].map(function (x) { return '<button type="button" class="' + (FPM.f === x[0] ? 'on' : '') + '" data-fmf="' + x[0] + '">' + x[1] + ' <em>' + x[2] + '</em></button>'; }).join('') + '</div>' +
+    (L.length ? '<div class="bgl">' + L.map(function (r) { var st = FPM_ST[r.status] || [r.status, 'pz'], nf = ((r.d || {}).fp || []).length;
+      return '<div class="bgl-it' + (FPM.sel === r.id && !FPM.form ? ' on' : '') + '" data-fms="' + esc(r.id) + '"><div><b>' + esc(r.vendor) + '</b>' + (fpmPerlu(r) ? ' <span class="pill py">perlu tindakan</span>' : '') + '<div class="m">' + esc(r.id) + ' · ' + plural(nf, 'FP') + ' · ' + esc(String(r.faktur || '').split('; ').map(function (x) { return x.slice(-6); }).join(', ')) + '</div></div>' +
+        '<div class="rt"><div class="v"><small style="font-weight:500;color:#6A7A8E">PPN</small> Rp ' + nfDot(+r.ppn || 0) + '</div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div></div>'; }).join('') + '</div>' :
+      '<div class="bgx-empty">' + (R.length ? 'Tidak ada kasus di tab ini.' : 'Belum ada kasus. Klik <b>+ Kasus baru</b> bila ada faktur pajak masukan dari vendor yang perlu dibatalkan.') + '</div>') + '</div>';
+  h += '<div class="bgx-side">' + (FPM.form ? fpmFormHtml(FPM.form) : FPM.sel && R.some(function (r) { return r.id === FPM.sel; }) ? fpmDetailHtml(R.filter(function (r) { return r.id === FPM.sel; })[0]) : '<div class="bgx-card bgx-hint"><h3>Pilih kasus di daftar</h3><p>untuk melihat rincian, mencetak surat dan memperbarui status.</p></div>') + '</div></div></div>';
+  w.innerHTML = h; fpmBind();
+}
+function fpmFormHtml(F) {
+  var ta = function (k, v, r, ph) { return '<textarea data-fmk="' + k + '" rows="' + (r || 2) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>' + esc(v || '') + '</textarea>'; };
+  var nomor = function (k, v) { var m = String(v || '').match(/^(.*WB-4C\.)(.*?)(\/\d{4})$/) || [0, String(v || ''), '', '']; return '<div class="fpx-no"><span>' + esc(m[1]) + '</span><input data-fmk="' + k + '" data-pre="' + esc(m[1]) + '" data-suf="' + esc(m[3]) + '" value="' + esc(m[2]) + '" placeholder="0000" inputmode="numeric"><span>' + esc(m[3]) + '</span></div>'; };
+  var T = fpmTot(F), ph = /……/.test(F.alasan);
+  var h = '<div class="bgx-card bgx-form fpx-form"><h3>' + (F.id ? 'Ubah kasus ' + esc(F.id) : 'Kasus FP masukan baru') + '</h3><p class="s">FP dari vendor yang akan dibatalkan · surat langsung dicetak (tanpa persetujuan aplikasi) · data disimpan di file FP Masukan</p>';
+  h += '<p class="fpx-hint">Alur: permohonan ke <b>HO</b> (Section Head, dengan lampiran draf pernyataan) → HO konfirmasi FP belum dikreditkan → surat pernyataan ke <b>vendor</b> (Section Head, tanpa meterai) → vendor membatalkan FP.</p>';
+  h += '<div class="g2"><div><label>Nama vendor (penjual)</label><input data-fmk="vendor.nama" value="' + esc(F.vendor.nama) + '" placeholder="PT …"></div><div><label>NPWP vendor</label><input data-fmk="vendor.npwp" value="' + esc(F.vendor.npwp) + '" inputmode="numeric" placeholder="16 digit"></div></div>';
+  h += '<label>Faktur pajak yang dibatalkan</label><div class="fpx-tw"><table class="fpx-t"><tr><th>No. FP</th><th>Tgl FP</th><th>Invoice / PO vendor</th><th class="n">DPP</th><th class="n">PPN</th><th></th></tr>' +
+    (F.fp.length ? F.fp.map(function (f) { return '<tr><td>' + esc(f.no) + '</td><td>' + esc(tg(f.tgl) || '—') + '</td><td>' + esc(f.inv || '—') + '</td><td class="n">' + nfDot(+f.dpp || 0) + '</td><td class="n">' + nfDot(+f.ppn || 0) + '</td><td><a href="#" data-fmdel="' + esc(f.no) + '">hapus</a></td></tr>'; }).join('') + (F.fp.length > 1 ? '<tr><td colspan="3"><b>Jumlah</b></td><td class="n"><b>' + nfDot(T[0]) + '</b></td><td class="n"><b>' + nfDot(T[1]) + '</b></td><td></td></tr>' : '') : '<tr><td colspan="6" class="e">Belum ada faktur — isi baris di bawah lalu klik Tambah.</td></tr>') + '</table></div>' +
+    '<div class="fpx-man fpm-man"><input id="fmNo" placeholder="No. FP (17 digit)" inputmode="numeric"><input type="date" id="fmTg"><input id="fmInv" placeholder="Invoice / PO vendor"><input id="fmDpp" placeholder="DPP" inputmode="numeric"><input id="fmPpn" placeholder="PPN" inputmode="numeric"><button class="btn sm" type="button" data-fma="add">+ Tambah</button></div>';
+  h += '<label>Alasan <small>pilih contoh kalimat lalu sesuaikan, atau ketik sendiri · lanjutan dari "Permohonan ini kami ajukan karena …"</small></label><div class="fpx-ch">' + FPM_ALASAN.map(function (a) { return '<button type="button" data-fmal="' + a[0] + '" class="' + (F.alasanK === a[0] ? 'on' : '') + '">' + esc(a[1]) + '</button>'; }).join('') + '</div>' + ta('alasan', F.alasan, 3, 'mis. Faktur Pajak tersebut terbit ganda …');
+  h += '<label>Keterangan tambahan <small>opsional · paragraf sendiri di surat ke HO</small></label>' + ta('ket', F.ket, 2);
+  h += '<div class="bgx-sec"><b>Surat ke HO</b> <small>' + esc(fpDef('FP_PUSAT_KEPADA')) + ' · u.p. ' + esc(fpDef('FP_PUSAT_UP')) + ' · ditandatangani ' + esc(fpmSg().nama) + '</small>' +
+    '<div class="g2"><div><label>Nomor surat</label>' + nomor('si.no', F.si.no) + '</div><div><label>Tanggal surat</label><input type="date" data-fmk="si.tgl" value="' + esc(F.si.tgl) + '"></div></div></div>';
+  h += '<div class="bgx-sec"><b>Surat pernyataan ke vendor</b> <small>ditandatangani ' + esc(fpmSg().nama) + ' · tanpa meterai · draf ikut terlampir di surat ke HO</small>' +
+    '<div class="g2"><div><label>Nomor surat</label>' + nomor('sv.no', F.sv.no) + '</div><div><label>Tanggal surat</label><input type="date" data-fmk="sv.tgl" value="' + esc(F.sv.tgl) + '"></div></div></div>';
+  if (ph) h += '<div class="fpx-warn">✎ Masih ada bagian <b>"……"</b> yang perlu dilengkapi sebelum surat dicetak.</div>';
+  h += '<div class="bgx-act fpx-act"><button class="btn" type="button" data-fma="cancel">Batal</button><span class="sp"></span><button class="btn" type="button" data-fma="save"' + (FPM.busy ? ' disabled' : '') + '>Simpan</button>' +
+    '<button class="btn primary" type="button" data-fma="prevHO"' + (FPM.busy ? ' disabled' : '') + '>Simpan &amp; surat ke HO</button></div><div class="bgx-msg" id="fmMsg"></div></div>';
+  return h;
+}
+function fpmDetailHtml(r) {
+  var d = r.d || {}, maker = !!(B.access && B.access.maker), st = FPM_ST[r.status] || [r.status, 'pz'], open = r.status !== 'SELESAI' && r.status !== 'BATAL';
+  var row = function (a, b) { return b ? '<div><span>' + a + '</span><b>' + b + '</b></div>' : ''; };
+  var h = '<div class="bgx-card bgd2 fpx-d"><h3>Pembatalan FP masukan · ' + esc(r.vendor) + ' <span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></h3><div class="sub">' + esc(r.id) + ' · NPWP ' + esc(r.npwp) + ' · dicatat ' + esc(tg(r.tgl)) + (r.oleh ? ' · ' + esc(String(r.oleh).split('@')[0]) : '') + '</div>';
+  var steps = [['DRAF', 'Dicatat'], ['DIKIRIM KE HO', 'Permohonan ke HO'], ['HO KONFIRMASI', 'HO konfirmasi'], ['DIKIRIM KE VENDOR', 'Pernyataan ke vendor'], ['SELESAI', 'FP dibatalkan']], ix = steps.map(function (s) { return s[0]; }).indexOf(r.status);
+  if (r.status !== 'BATAL') h += '<div class="fpx-st">' + steps.map(function (s, i) { return '<span class="' + (i < ix || r.status === 'SELESAI' ? 'd' : i === ix ? 'c' : '') + '">' + (i + 1) + ' · ' + s[1] + '</span>'; }).join('') + '</div>';
+  h += '<div class="fpx-tw"><table class="fpx-t"><tr><th>No. FP</th><th>Tgl FP</th><th>Invoice / PO vendor</th><th class="n">DPP</th><th class="n">PPN</th></tr>' + (d.fp || []).map(function (f) { return '<tr><td>' + esc(f.no) + '</td><td>' + esc(tg(f.tgl)) + '</td><td>' + esc(f.inv || '—') + '</td><td class="n">' + nfDot(+f.dpp || 0) + '</td><td class="n">' + nfDot(+f.ppn || 0) + '</td></tr>'; }).join('') + '</table></div>';
+  h += '<p class="fpx-al"><span>Alasan</span>' + esc(r.alasan) + '</p><div class="bgx-dl">' + row('Surat ke HO', esc(fpNo(r.no_ho) || '—') + (r.tgl_ho ? ' · ' + esc(tg(r.tgl_ho)) : '')) + row('Dikirim ke HO', r.tgl_kirim_ho ? esc(tg(r.tgl_kirim_ho)) : '') +
+    row('Konfirmasi HO', r.tgl_konf ? esc(tg(r.tgl_konf)) + (r.konf ? ' · ' + esc(r.konf) : '') : '') + row('Surat pernyataan', esc(fpNo(r.no_pv) || '—') + (r.tgl_pv ? ' · ' + esc(tg(r.tgl_pv)) : '')) + row('Dikirim ke vendor', r.tgl_vendor ? esc(tg(r.tgl_vendor)) : '') +
+    row('Selesai', r.tgl_selesai ? esc(tg(r.tgl_selesai)) + (r.ket_selesai ? ' · ' + esc(r.ket_selesai) : '') : '') + row('Keterangan', r.status === 'BATAL' ? esc(r.ket_selesai) : '') + '</div>';
+  var DK = d.docs || [];
+  h += '<div class="fpx-docs"><b>📎 Dokumen</b>' + (DK.length ? DK.map(function (x) { return '<a target="_blank" href="' + esc(x.link) + '">📄 ' + esc(FPM_DOK[x.k] || x.k) + (x.nama ? ' · ' + esc(x.nama) : '') + '<small>' + esc(tg(String(x.tgl).slice(0, 10))) + '</small></a>'; }).join('') : '<span class="e">belum ada scan surat</span>') + (maker ? '<button class="btn sm" type="button" data-fma="upDok">⤒ Upload dokumen</button>' : '') + '</div>';
+  h += '<div class="bgx-links"><a href="#" data-fma="lihatHO">📄 Surat ke HO (+ lampiran draf pernyataan)</a><a href="#" data-fma="lihatPV">📄 Surat pernyataan ke vendor</a></div>';
+  if (maker && open) {
+    var b = function (k, t, c) { return '<button class="btn' + (c ? ' ' + c : '') + '" type="button" data-fma="' + k + '">' + t + '</button>'; }, A = [];
+    if (r.status === 'DRAF') A.push(b('cetakHO', '🖨 Cetak surat ke HO'), b('stHO', 'Tandai dikirim ke HO →', 'primary'));
+    if (r.status === 'DIKIRIM KE HO') A.push(b('stKonf', '✓ HO sudah konfirmasi', 'primary'));
+    if (r.status === 'HO KONFIRMASI') A.push(b('cetakPV', '🖨 Cetak surat pernyataan'), b('stVendor', 'Tandai dikirim ke vendor →', 'primary'));
+    if (r.status === 'DIKIRIM KE VENDOR') A.push(b('stSelesai', '✓ FP sudah dibatalkan vendor', 'primary'));
+    h += '<div class="bgd-acts fpx-acts">' + A.join('') + '<span class="sp"></span>' + (r.status !== 'DIKIRIM KE VENDOR' ? b('edit', 'Ubah isian') : '') + b('stBatal', 'Batalkan kasus', 'red') + '</div>';
+  }
+  var H = (d.h || []).slice().reverse();
+  h += '<details class="bgd-h"><summary>Riwayat (' + H.length + ')</summary>' + H.map(function (x) { return '<div><i>' + esc(tg(String(x.t).slice(0, 10)) + ' ' + String(x.t).slice(11, 16)) + '</i> ' + esc(x.n) + ' <em>' + esc(String(x.by || '').split('@')[0]) + '</em></div>'; }).join('') + '</details>';
+  return h + '<div class="bgx-msg" id="fmMsg"></div></div>';
+}
+function fpmMsg(t, err) { var m = $('fmMsg'); if (m) { m.className = 'bgx-msg' + (err ? ' e' : ''); m.innerHTML = t; } else toast(String(t).replace(/<[^>]+>/g, '')); }
+function fpmCheck(F, cetak) {
+  if (String(F.vendor.nama || '').trim().length < 3) return 'Isi nama vendor.'; if (String(F.vendor.npwp || '').replace(/\D/g, '').length < 15) return 'Isi NPWP vendor (15/16 digit).';
+  if (!F.fp.length) return 'Tambahkan minimal satu faktur pajak.'; if (String(F.alasan || '').trim().length < 5) return 'Isi alasan pembatalan.';
+  if (cetak && !/WB-4C\.\d{3,5}[A-Z]?\//.test(F.si.no)) return 'Isi nomor urut surat ke HO (setelah WB-4C.).';
+  if (cetak && /……/.test(F.alasan)) return 'Masih ada bagian "……" yang belum dilengkapi.';
+  return '';
+}
+function fpmSave(F, after) {
+  var e = fpmCheck(F, false); if (e) return fpmMsg(e, true);
+  FPM.busy = true; fpmRender();
+  var d = JSON.parse(JSON.stringify(F)); d.vendor.npwp = String(d.vendor.npwp).replace(/\D/g, '');
+  call('apiFpmSave', [d], function (r) { FPM.busy = false; F.id = r.id; fpmLoad(function () { FPM.sel = r.id; if (!after) { FPM.form = null; toast('Kasus ' + r.id + ' tersimpan di file FP Masukan.'); } else after(r.id); }); }, function (er) { FPM.busy = false; fpmRender(); fpmMsg(esc(er.message || er), true); });
+}
+function fpmStatus(id, act, p, ok) { call('apiFpmStatus', [id, act, p || {}], function () { toast(ok); fpmLoad(); }, function (e) { fpmMsg(esc(e.message || e), true); }); }
+function fpmUpload(id, k, f0, nama) {
+  fpmMsg('<span class="spin"></span> mengupload ' + esc(f0.name) + '…');
+  fpReadFile(f0).then(function (sc) { return fpCallP('apiFpmUpload', [id, k, sc, nama || '']); }).then(function () { toast('Dokumen terupload.'); fpmLoad(); }, function (e) { fpmMsg(esc(e.message || e), true); });
+}
+function fpmAct(k) {
+  var r = (FPM.rows || []).filter(function (x) { return x.id === FPM.sel; })[0], F = FPM.form;
+  if (k === 'new') { FPM.form = fpmNewForm(); FPM.sel = ''; return fpmRender(); }
+  if (k === 'cancel') { FPM.form = null; return fpmRender(); }
+  if (k === 'add') { var no = bgV('fmNo').replace(/\D/g, ''); if (no.length < 13) return fpmMsg('Isi nomor FP (minimal 13 digit).', true); if (F.fp.some(function (f) { return f.no === no; })) return fpmMsg('FP sudah ada di daftar.', true);
+    if (!bgV('fmTg')) return fpmMsg('Isi tanggal FP.', true);
+    F.fp.push({ no: no, tgl: bgV('fmTg'), inv: bgV('fmInv'), dpp: Math.round(num(bgV('fmDpp'))), ppn: Math.round(num(bgV('fmPpn'))) }); F.fp.sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a.no < b.no ? -1 : 1; }); return fpmRender(); }
+  if (k === 'save') return fpmSave(F, null);
+  if (k === 'prevHO') { var e = fpmCheck(F, true); if (e) return fpmMsg(e, true);
+    return fpmSave(F, function (id) { FPM.form = null; FPM.sel = id; fpmRender(); fpPrev(fpmSuratHO(fpmNewForm(F)), 'Surat ke HO · ' + id); }); }
+  if (!r) return;
+  var C = fpmNewForm(r.d || {});
+  if (k === 'edit') { FPM.form = C; C.id = r.id; return fpmRender(); }
+  if (k === 'lihatHO' || k === 'cetakHO') { var hh = fpmSuratHO(C); return k === 'cetakHO' ? printHtml(hh) : fpPrev(hh, 'Surat ke HO · ' + r.id); }
+  if (k === 'lihatPV' || k === 'cetakPV') { var hv = fpmPernyataan(C, false); return k === 'cetakPV' ? printHtml(hv) : fpPrev(hv, 'Surat pernyataan ke vendor · ' + r.id); }
+  if (k === 'upDok') return confirmDlg('Upload dokumen · ' + r.id, '<p class="s">Scan surat bertanda tangan, balasan HO, atau bukti pembatalan dari vendor / Coretax. Tersimpan di Drive › Arsip › Surat Faktur Pajak.</p><label>Jenis dokumen</label><select id="dlgK">' + Object.keys(FPM_DOK).map(function (x) { return '<option value="' + x + '">' + esc(FPM_DOK[x]) + '</option>'; }).join('') + '</select><label style="margin-top:8px">File (PDF / gambar)</label><input type="file" id="dlgF" accept="application/pdf,image/*"><label style="margin-top:8px">Keterangan (opsional)</label><input id="dlgC">', 'Upload', function () {
+    fpmUpload(r.id, bgV('dlgK'), $('dlgF').files[0], bgV('dlgC')); }, function () { var f0 = $('dlgF').files[0]; if (!f0) { toast('Pilih file.'); return false; } if (f0.size > 15 * 1024 * 1024) { toast('File lebih dari 15 MB.'); return false; } });
+  var dt = function (l) { return '<label>' + (l || 'Tanggal') + '</label><input type="date" id="dlgT1" value="' + B.today + '">'; };
+  if (k === 'stHO') return confirmDlg('Permohonan sudah dikirim ke HO?', '<p class="s">' + esc(r.no_ho) + ' · status menjadi <b>menunggu konfirmasi HO</b>.</p>' + dt('Tanggal kirim'), 'Tandai dikirim', function () { fpmStatus(r.id, 'HO', { tgl: bgV('dlgT1') }, 'Permohonan ' + r.id + ' ditandai dikirim ke HO.'); });
+  if (k === 'stKonf') return confirmDlg('Konfirmasi HO', '<p class="s">Catat jawaban HO. Lanjutkan ke surat pernyataan hanya bila FP <b>belum dikreditkan</b>, atau sesuai arahan HO.</p>' + dt('Tanggal konfirmasi') + '<label style="margin-top:8px">Jawaban / arahan HO</label><input id="dlgC" value="FP belum dikreditkan — pembatalan dapat dilanjutkan">', 'Simpan', function () { fpmStatus(r.id, 'KONF', { tgl: bgV('dlgT1'), ket: bgV('dlgC') }, 'Konfirmasi HO dicatat — cetak surat pernyataan ke vendor.'); });
+  if (k === 'stVendor') return confirmDlg('Surat pernyataan sudah dikirim ke vendor?', '<p class="s">' + esc(r.no_pv) + ' · status menjadi <b>menunggu vendor</b> membatalkan FP.</p>' + dt('Tanggal kirim'), 'Tandai dikirim', function () { fpmStatus(r.id, 'VENDOR', { tgl: bgV('dlgT1') }, 'Surat pernyataan ' + r.id + ' ditandai dikirim ke vendor.'); });
+  if (k === 'stSelesai') return confirmDlg('FP sudah dibatalkan vendor?', dt('Tanggal dibatalkan') + '<label style="margin-top:8px">Keterangan (opsional)</label><input id="dlgC" placeholder="mis. dibatalkan vendor di Coretax, bukti diterima via email">', 'Tandai selesai', function () { fpmStatus(r.id, 'SELESAI', { tgl: bgV('dlgT1'), ket: bgV('dlgC') }, 'Kasus ' + r.id + ' selesai.'); });
+  if (k === 'stBatal') return confirmDlg('Batalkan kasus ' + r.id + '?', '<p class="s">Baris tidak dihapus dari file FP Masukan, hanya berstatus <b>BATAL</b>.</p><label>Alasan (wajib)</label><textarea id="dlgWhy" rows="2"></textarea>', 'Batalkan kasus', function () { fpmStatus(r.id, 'BATAL', { ket: bgV('dlgWhy') }, 'Kasus ' + r.id + ' dibatalkan.'); }, bgNeedWhy);
+}
+function fpmBind() {
+  var w = $('fpmWrap');
+  w.querySelectorAll('[data-fma]').forEach(function (b) { b.onclick = function (e) { if (b.tagName === 'A') e.preventDefault(); fpmAct(b.dataset.fma); }; });
+  w.querySelectorAll('[data-fmf]').forEach(function (b) { b.onclick = function () { FPM.f = b.dataset.fmf; fpmRender(); }; });
+  w.querySelectorAll('[data-fms]').forEach(function (b) { b.onclick = function () { if (FPM.form && !confirm('Tutup form yang sedang diisi?')) return; FPM.form = null; FPM.sel = b.dataset.fms; fpmRender(); }; });
+  var F = FPM.form; if (!F) return;
+  var keep = function (fn) { var s = w.querySelector('.bgx-side'), y = s ? s.scrollTop : 0, wy = w.scrollTop; fn(); fpmRender(); var s2 = w.querySelector('.bgx-side'); if (s2) s2.scrollTop = y; w.scrollTop = wy; };
+  w.querySelectorAll('[data-fmdel]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); keep(function () { F.fp = F.fp.filter(function (f) { return f.no !== a.dataset.fmdel; }); }); }; });
+  w.querySelectorAll('[data-fmal]').forEach(function (b) { b.onclick = function () { keep(function () { var a = FPM_ALASAN.filter(function (x) { return x[0] === b.dataset.fmal; })[0];
+    if (String(F.alasan || '').trim() && F.alasan !== F._alasanAuto && !confirm('Ganti alasan yang sudah diketik dengan contoh kalimat?')) return; F.alasanK = a[0]; F.alasan = a[2]; F._alasanAuto = F.alasan; }); }; });
+  w.querySelectorAll('[data-fmk]').forEach(function (el) {
+    var k = el.dataset.fmk, set = function (v) { var p = k.split('.'); if (p.length > 1) F[p[0]][p[1]] = v; else F[k] = v; };
+    if (el.dataset.pre !== undefined) { el.oninput = function () { set(el.dataset.pre + el.value.trim() + el.dataset.suf); }; return; }
+    if (el.type === 'date') { el.onchange = function () { set(el.value); var p = k.split('.')[0], y = el.value.slice(0, 4), no = F[p] && F[p].no; if (y && /\/\d{4}$/.test(no || '')) { F[p].no = no.replace(/\/\d{4}$/, '/' + y); keep(function () { }); } }; return; }
     el.oninput = function () { set(el.value); };
   });
 }
