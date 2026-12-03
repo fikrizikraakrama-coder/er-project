@@ -1306,6 +1306,29 @@ body.orx .lp-t tbody tr:hover>td,body.orx .lku-t tbody tr:hover>td,body.orx .md-
 body.orx .lp-tabs button.on,body.orx .lku-tabs button.on{color:#0B7B77;box-shadow:inset 0 -2px 0 #0B7B77}
 body.orx .md-side,body.orx .md-list{border-radius:4px}
 }
+/* v2.23 Kartu Piutang: saat Tinjau Invoice dibuka, daftar proyek kiri disembunyikan (lebar penuh) */
+#kpWrap .kp.kp-tvon{grid-template-columns:minmax(0,1fr)}#kpWrap .kp.kp-tvon>.kp-side{display:none!important}
+/* v2.23 Catat Penerimaan gaya Oracle */
+@media screen and (min-width:1000px){
+body.orx.pwox.payw:not(.stack) #mode-bayar{padding:16px 26px 30px}
+body.orx.pwox .pw-hd{align-items:center;margin-bottom:6px}
+body.orx.pwox .pw-hd .fx-hd p{display:none}
+body.orx.pwox .pw-hd .fxbar{flex-direction:row!important;gap:8px;flex:0 0 auto}
+body.orx.pwox .pw-hd .fxbar>span{display:none}
+body.orx.pwox .pw-hd .fxbar .btn{padding:8px 16px;font-size:13.5px;width:auto}
+body.orx.pwox .pw-hd .fxbar .sub{order:2}
+body.orx.pwox .pw-seg{display:flex;gap:0;margin:0 0 16px;border:0;border-bottom:1px solid #D6DCDC;border-radius:0;background:none;padding:0}
+body.orx.pwox .pw-seg button{flex:0 0 auto;min-width:170px;background:none!important;border:0!important;border-radius:0;color:#555;padding:8px 18px 9px;box-shadow:none;text-align:left}
+body.orx.pwox .pw-seg button[aria-pressed=true]{color:#0B7B77;font-weight:700;box-shadow:inset 0 -3px 0 #2E9A8B}
+body.orx.pwox .pw-seg button small{display:block;font-weight:400;color:#7A8585}
+body.orx.pwox #mode-bayar fieldset.stp>legend>i{display:none}
+body.orx.pwox #mode-bayar .row4{grid-template-columns:1fr 1fr;row-gap:8px;column-gap:24px}
+body.orx.pwox #mode-bayar .row4>div,body.orx.pwox #mode-bayar .pw-ket,body.orx.pwox #mode-bayar #pjPb .row>div,body.orx.pwox #mode-bayar #pjKom .row>div{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;column-gap:10px}
+body.orx.pwox #mode-bayar .row4>div>label,body.orx.pwox #mode-bayar .pw-ket>label,body.orx.pwox #mode-bayar #pjPb .row>div>label,body.orx.pwox #mode-bayar #pjKom .row>div>label{text-align:right;margin:0;font-weight:400;color:#444;font-size:12.5px}
+body.orx.pwox #mode-bayar .row4>div>.hint,body.orx.pwox #mode-bayar #pjKom .row>div>.hint{grid-column:2}
+body.orx.pwox #mode-bayar .pw-ket{margin-top:8px}body.orx.pwox #mode-bayar .note{margin-left:140px}body.orx.pwox #mode-bayar #pjTrf .note,body.orx.pwox #mode-bayar>.note{margin-left:0}
+body.orx.pwox #act-bayar #paySum>*{border-radius:4px;box-shadow:none}
+}
 /* v2.23 Tinjau Invoice (Kartu Piutang) */
 .kp-tvl{padding:0 0 6px 34px}.kp-tvl .linkbtn{color:#0B7B77;font-weight:600;font-size:12.5px}
 .kp-tv{background:#fff;border:1px solid #D6DCDC;border-radius:4px;padding:18px 24px 26px}
@@ -1520,7 +1543,7 @@ body.orx.buatw.ivone main{border-left:1px solid #D6DCDC}
           <legend><i>1</i>Uang masuk <span class="pw-sub">sesuai rekening koran</span><em class="pw-ok" id="pOk1" hidden>lengkap</em></legend>
           <div class="row4"><div><label for="pTgl">Tanggal valuta</label><input id="pTgl" type="date"></div><div><label for="pRek">Rekening penerima</label><select id="pRek"></select></div>
           <div><label for="pTrf">Nilai diterima (Rp)</label><input id="pTrf" inputmode="decimal" class="num" placeholder="sesuai rekening koran"></div><div><label for="pRef">Referensi bank</label><input id="pRef" placeholder="no. jurnal di rekening koran"><div class="hint">wajib bila membayar &gt; 1 invoice</div></div></div>
-          <label for="pKet">Keterangan / berita transfer</label><input id="pKet" placeholder="mis. T1 T2 T3 sesuai berita transfer">
+          <div class="pw-ket"><label for="pKet">Keterangan / berita transfer</label><input id="pKet" placeholder="mis. T1 T2 T3 sesuai berita transfer"></div>
         </fieldset>
         <fieldset class="stp">
           <legend><i>2</i>Alokasi ke invoice terbuka<em class="pw-ok" id="pOk2" hidden>seimbang</em></legend>
@@ -1536,12 +1559,12 @@ body.orx.buatw.ivone main{border-left:1px solid #D6DCDC}
         <fieldset class="stp">
           <legend><i>1</i>Pindah buku — kelebihan bayar satu invoice dialihkan ke invoice lain (tanpa kas masuk)</legend>
           <div class="row"><div><label for="bTgl">Tanggal</label><input id="bTgl" type="date"></div><div><label for="bRef">Referensi</label><input id="bRef" readonly></div></div>
-          <label for="bFrom">Dari invoice (lebih bayar / PPh tidak dipotong)</label><input id="bFrom" list="dlAll" placeholder="no. invoice asal">
+          <div class="pw-ket"><label for="bFrom">Dari invoice (lebih bayar / PPh tidak dipotong)</label><input id="bFrom" list="dlAll" placeholder="no. invoice asal"></div>
           <div class="note" id="bFromInfo"></div>
-          <label for="bTo">Ke invoice (kurang bayar)</label><input id="bTo" list="dlOpen" placeholder="no. invoice tujuan">
+          <div class="pw-ket"><label for="bTo">Ke invoice (kurang bayar)</label><input id="bTo" list="dlOpen" placeholder="no. invoice tujuan"></div>
           <div class="note" id="bToInfo"></div>
-          <label for="bNom">Nilai dipindahkan (Rp)</label><input id="bNom" inputmode="decimal" class="num">
-          <label for="bKet">Keterangan</label><input id="bKet" placeholder="mis. pindah buku PPh tidak dipotong Termin II">
+          <div class="pw-ket"><label for="bNom">Nilai dipindahkan (Rp)</label><input id="bNom" inputmode="decimal" class="num"></div>
+          <div class="pw-ket"><label for="bKet">Keterangan</label><input id="bKet" placeholder="mis. pindah buku PPh tidak dipotong Termin II"></div>
           <datalist id="dlAll"></datalist>
         </fieldset>
       </div>
@@ -1549,7 +1572,7 @@ body.orx.buatw.ivone main{border-left:1px solid #D6DCDC}
         <fieldset class="stp">
           <legend><i>1</i>Kompensasi — piutang diselesaikan dengan utang kita kepada pelanggan (tanpa kas masuk, tidak dihitung sebagai penagihan)</legend>
           <div class="row"><div><label for="cTgl">Tanggal</label><input id="cTgl" type="date"></div><div><label for="cRef">No. BA / memo</label><input id="cRef" placeholder="nomor berita acara kompensasi"><div class="hint">dipakai sebagai referensi; lampirkan BA / memo yang sudah ditandatangani</div></div></div>
-          <label for="cInv">Invoice</label><input id="cInv" list="dlOpen" placeholder="no. invoice yang dikompensasi">
+          <div class="pw-ket"><label for="cInv">Invoice</label><input id="cInv" list="dlOpen" placeholder="no. invoice yang dikompensasi"></div>
           <div class="note" id="cInfo"></div>
           <div class="row"><div><label for="cNom">Nilai dikompensasi (Rp)</label><input id="cNom" inputmode="decimal" class="num" placeholder="sesuai BA / memo"></div><div><label for="cKet">Uraian</label><input id="cKet" placeholder="mis. Klaim pemakaian solar s.d. 20-07-2026"></div></div>
         </fieldset>
@@ -1987,7 +2010,7 @@ function nextDigit(year) { var mx = 0; B.invoices.forEach(function (i) { var m =
 /* ====================================================== boot */
 function boot() {
   call('apiBootstrap', [], function (b) {
-    B = coordFix(b); orxApply(); checkEngineVersion(); srBadge(); fillPelanggan(); resetForm(); renderList(); fillOpenList(); renderSetuju(); renderPayRows();
+    B = coordFix(b); orxApply(); try { pwOx(); } catch (e) { } checkEngineVersion(); srBadge(); fillPelanggan(); resetForm(); renderList(); fillOpenList(); renderSetuju(); renderPayRows();
     applyAccess(); setMode(B.access && B.access.viewer ? 'dashboard' : B.access && B.access.maker ? 'dashboard' : 'setuju'); showRecovery();
     if (RUN && google.script.url && (B.access.viewer || B.access.approver)) try { google.script.url.getLocation(function (l) { if (l && l.parameter && /^manaj|^exec/i.test(l.parameter.v || '')) setMode('exec'); }); } catch (e) { }
     if (RUN && google.script.url) try { google.script.url.getLocation(function (l) { var q = (l && l.parameter) || {}; if (q.go) navRoute(q); }); } catch (e) { }
@@ -6718,6 +6741,7 @@ function kpDetail(k) {
     var bd = sal <= 0 ? (sal < 0 ? ['a', 'Lebih bayar'] : ['g', /CLOSE/.test(g.status) ? 'Ditutup' : 'Lunas']) : jt === '' ? ['n', 'Tanpa JT'] : dd > 0 ? ['rr', 'Lewat ' + dd + ' hari'] : dd >= -7 ? ['a', dd === 0 ? 'JT hari ini' : 'JT ' + (-dd) + ' hari lagi'] : ['n', 'JT ' + kpTglS(jt)];
     return { g: g, a: a, nomor: g.nomor, label: a.invke || iv.invke || '', tgl: a.tgl || iv.tgl, jt: jt, dd: dd, deb: deb, terima: kas + pot, sal: sal, bd: bd, ev: ev, ket: sis.ket || '', rb: g.rows.some(function (r) { return r.baru; }) };
   });
+  var kq0 = document.querySelector('#kpWrap .kp'); if (kq0) kq0.classList.remove('kp-tvon');
   if (KP.tv && KP.tvN === npp) { var tvx = inv.filter(function (x) { return x.nomor === KP.tv; })[0]; if (tvx) return kpTv(k, tvx); KP.tv = ''; }
   var open = inv.filter(function (x) { return x.sal !== 0; }), done = inv.filter(function (x) { return x.sal === 0; });
   if (!Object.keys(KP.open).length && open.length) { var nw = open.filter(function (x) { return x.rb; })[0] || open.slice().sort(function (a, b) { return (b.dd || -1e9) - (a.dd || -1e9); })[0]; if (nw) KP.open[nw.nomor] = 1; }
@@ -6803,7 +6827,7 @@ function kpTvSplit(x, iv) {
   return R;
 }
 function kpTv(k, x) {
-  KP.focus = '';
+  KP.focus = ''; var kq = document.querySelector('#kpWrap .kp'); if (kq) kq.classList.add('kp-tvon');
   var m = $('kpMain'), iv = invBy(x.nomor) || {}, A = kpAsOf(), isToday = A === B.today, acc = B.access || {}, maker = !!acc.maker, pr = B.proyek.filter(function (q) { return q.npp === KP.npp; })[0] || {};
   var R = kpTvSplit(x, iv), kasT = -(R.terima.n + R.terima.p), potT = -(R.pph.n + R.pph.p + R.adj.n + R.adj.p), no = short(x.nomor);
   var st = iv.nomor ? lpInvStat(iv) : '', lamp = [iv.link_inv ? 'invoice' : '', iv.link_fp ? 'faktur pajak' : ''].filter(String);
@@ -8614,6 +8638,12 @@ function oxTasks() {
   var b = $('btnPrevTg'); if (b) b.onclick = function () { var on = document.body.classList.toggle('ivnoprev'); b.textContent = on ? 'Tampilkan pratinjau' : 'Sembunyikan pratinjau'; if (!on) try { fitZoom(); } catch (e) { } };
   window.addEventListener('resize', function () { if (document.body.classList.contains('buatw') && ivOne() !== document.body.classList.contains('ivone')) try { update(); } catch (e) { } });
 })();
+/** v2.23 Catat Penerimaan gaya Oracle (layar ≥ 1000 px): tombol Simpan pindah ke kanan atas judul, jenis penerimaan jadi tab */
+function pwOx() {
+  if (pwOx.done || !orxOn() || window.innerWidth < 1000) return;
+  var hd = document.querySelector('#mode-bayar .pw-hd'), seg = hd && hd.querySelector('.pw-seg'), bar = document.querySelector('#act-bayar .fxbar'); if (!hd || !seg || !bar) return;
+  pwOx.done = true; hd.parentNode.insertBefore(seg, hd.nextSibling); hd.appendChild(bar); document.body.classList.add('pwox');
+}
 function oxGo(g) { if (!g) return; if (/^act:/.test(g)) return navAct(g.substring(4)); setMode(g); }
 /** dipanggil ovRender setelah isi Ringkasan dipasang: bungkus isi (selain judul) ke tata letak 3 kolom */
 function oxDash() {
