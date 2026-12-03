@@ -1329,6 +1329,9 @@ body.orx.pwox #mode-bayar .row4>div>.hint,body.orx.pwox #mode-bayar #pjKom .row>
 body.orx.pwox #mode-bayar .pw-ket{margin-top:8px}body.orx.pwox #mode-bayar .note{margin-left:140px}body.orx.pwox #mode-bayar #pjTrf .note,body.orx.pwox #mode-bayar>.note{margin-left:0}
 body.orx.pwox #act-bayar #paySum>*{border-radius:4px;box-shadow:none}
 }
+.rp-no{white-space:nowrap;display:block;font-size:12.5px}
+@media(min-width:1251px) and (max-width:1499px){.rp-lay{grid-template-columns:1fr}}
+@media(min-width:1251px){.rp-r{grid-template-columns:5px 22px minmax(180px,1.9fr) minmax(178px,1fr) 118px 118px 292px minmax(80px,.6fr)}}
 /* v2.23 Tinjau Invoice (Kartu Piutang) */
 .kp-tvl{padding:0 0 6px 34px}.kp-tvl .linkbtn{color:#0B7B77;font-weight:600;font-size:12.5px}
 .kp-tv{background:#fff;border:1px solid #D6DCDC;border-radius:4px;padding:18px 24px 26px}
@@ -2755,7 +2758,7 @@ function renderList() {
     var chips = need ? '<span class="dfc"><span class="' + (s.pack ? 'y' : 'n') + '">berkas ' + (s.pack ? '✓' : '✗') + '</span>' + (s.needFp ? '<span class="' + (i.link_fp ? 'y' : 'n') + '">FP ' + (i.link_fp ? '✓' : '✗') + '</span>' : '') + '</span>' : '';
     var acts = (need && maker ? '<button class="lb" type="button" data-df="' + esc(i.nomor) + '">' + ico('fold') + 'Berkas tagihan</button>' : '') +
       (!act ? '' : i.batalPend ? '<span class="pbat">⏳ pembatalan diproses</span>' : '<button class="lb c bat" type="button" data-batal="' + esc(i.nomor) + '">' + ico('x') + 'Batalkan…</button>');
-    return '<tr class="r1" data-no="' + esc(i.nomor) + '"><td><b>' + esc(i.nomor.replace(/^KU\.02\.02\/WB[\.\-]4C\./, '')) + '</b><br><span style="color:var(--steel)">' + esc(i.tgl) + (i.rev ? ' · rev ' + i.rev : '') + '</span></td><td>' + esc(i.pelanggan) + '<br><span style="color:var(--steel)">' + esc(i.proyek) + ' · ' + esc(i.invke) + '</span></td><td>' + statusPill(i.status) + '<br><span class="num">Rp ' + nfDot(i.total) + '</span></td></tr>' +
+    return '<tr class="r1" data-no="' + esc(i.nomor) + '"><td><b>' + esc(i.nomor) + '</b><br><span style="color:var(--steel)">' + esc(i.tgl) + (i.rev ? ' · rev ' + i.rev : '') + '</span></td><td>' + esc(i.pelanggan) + '<br><span style="color:var(--steel)">' + esc(i.proyek) + ' · ' + esc(i.invke) + '</span></td><td>' + statusPill(i.status) + '<br><span class="num">Rp ' + nfDot(i.total) + '</span></td></tr>' +
       (chips || acts ? '<tr class="r2" data-no="' + esc(i.nomor) + '"><td colspan="3"><div class="ra">' + chips + '<span class="sp"></span>' + acts + '</div></td></tr>' : '');
   }).join('') : '<tr><td colspan="3" class="empty">Tidak ada invoice yang cocok.</td></tr>';
 }
@@ -2778,7 +2781,10 @@ function openInvoice(no) {
 var PAY = { mode: 'trf', rows: [], seq: 0, prev: null, t: null };
 var MODE = 'buat';
 function invBy(no) { var k = E.normInv(no); return B ? B.invoices.filter(function (x) { return E.normInv(x.nomor) === k; })[0] || null : null; }
-function short(no) { return String(no || '').replace(/^KU\.02\.02\/WB[\.\-]4C\./, ''); }
+/** v2.23 tampilan layar: nomor invoice selalu lengkap (KU.02.02/WB-4C.0150/2026), tidak disingkat */
+function short(no) { return String(no || '').trim(); }
+/** nomor singkat (0150/2026) — hanya untuk hasil cetak & data yang sudah ada formatnya (tidak diubah) */
+function shortP(no) { return String(no || '').replace(/^KU\.02\.02\/WB[\.\-]4C\./, ''); }
 function fillOpenList() {
   $('dlOpen').innerHTML = B.invoices.filter(function (i) { return i.status_inv !== 'BATAL' && !i.closed; })
     .map(function (i) { return '<option value="' + esc(i.nomor) + '">' + esc(i.pelanggan) + ' · ' + esc(i.npp || '') + ' · ' + esc(i.invke) + ' · sisa Rp ' + nfDot(i.sisa) + '</option>'; }).join('');
@@ -2904,7 +2910,7 @@ function payRowsPayload() {
   if (PAY.mode === 'pb') {
     var a = invBy($('bFrom').value), b = invBy($('bTo').value), x = Math.round(num($('bNom').value)), t = $('bTgl').value, ref = $('bRef').value, k = $('bKet').value.trim();
     if (!a || !b || !x || !t || E.normInv(a.nomor) === E.normInv(b.nomor)) return [];
-    return [{ tgl: t, ref: ref, inv: a.nomor, nominal: -x, jenis_trx: 'PINDAH BUKU', ket: k || 'Pindah buku ke ' + short(b.nomor) }, { tgl: t, ref: ref, inv: b.nomor, nominal: x, jenis_trx: 'PINDAH BUKU', ket: k || 'Pindah buku dari ' + short(a.nomor) }];
+    return [{ tgl: t, ref: ref, inv: a.nomor, nominal: -x, jenis_trx: 'PINDAH BUKU', ket: k || 'Pindah buku ke ' + shortP(b.nomor) }, { tgl: t, ref: ref, inv: b.nomor, nominal: x, jenis_trx: 'PINDAH BUKU', ket: k || 'Pindah buku dari ' + shortP(a.nomor) }];
   }
   if (PAY.mode === 'kom') {
     var ci = invBy($('cInv').value), cx = Math.round(num($('cNom').value)), cp = Math.round(num($('cPph').value)), ct = $('cTgl').value, cr = $('cRef').value.trim();
@@ -4087,7 +4093,7 @@ function pgValidasiDecide(pkg) {
     h += '<tr class="vg"><td colspan="8">' + g + ' · ' + VGRPL[g] + ' · ' + L.length + ' invoice</td></tr>';
     L.forEach(function (x) {
       no++; var d = vDec(x), chg = d !== x.def;
-      h += '<tr class="' + (chg ? 'chg' : '') + '"><td>' + no + '</td><td>' + esc(x.pelanggan) + '<div class="vs">' + esc(x.npp) + ' · ' + esc(x.proyek) + '</div></td><td>' + esc(short(x.nomor)) + (+x.paid > 0 ? '<br><span class="vpaid">sudah cair ' + tg(x.paidTgl) + ' · Rp ' + nd(x.paid) + '</span>' : '') +
+      h += '<tr class="' + (chg ? 'chg' : '') + '"><td>' + no + '</td><td>' + esc(x.pelanggan) + '<div class="vs">' + esc(x.npp) + ' · ' + esc(x.proyek) + '</div></td><td>' + esc(shortP(x.nomor)) + (+x.paid > 0 ? '<br><span class="vpaid">sudah cair ' + tg(x.paidTgl) + ' · Rp ' + nd(x.paid) + '</span>' : '') +
         (x.carry ? '<div class="vs">digeser dari ' + esc(x.carry) + '</div>' : '') + (x.prev && !x.carry ? '<div class="vs">' + esc(x.prev) + '</div>' : '') + '</td><td>' + esc(x.invke) + '<div class="vs">JT ' + (x.jt ? tg(x.jt) : 'belum ada') + ' · ' + esc(x.status) + '</div>' + (x.rtgl ? '<div class="vs"><b>Rencana cair ' + tg(x.rtgl) + '</b></div>' : '') + (x.catatan ? '<div class="vs">Catatan AR: ' + esc(x.catatan) + '</div>' : '') + pTag(x.p) + '</td><td class="n">' + nd(x.nilai) + '</td><td class="n">' + nd(x.sisa) + '</td><td class="vu">' + (x.usul ? DECL[x.usul] : '<span class="vs">tanpa usulan</span>') + '</td><td><div class="vseg">' +
         DECO.map(function (k) { return '<button type="button" data-vn="' + esc(x.nomor) + '" data-vd="' + k + '" class="' + k + (d === k ? ' on' : '') + '">' + DECL[k] + '</button>'; }).join('') + '</div>' +
         (chg ? '<div class="vchg">diubah dari pilihan awal ' + DECL[x.def] + '</div>' : '') + (d === 'H' ? '<input class="vreason" data-vr="' + esc(x.nomor) + '" placeholder="alasan HOLD (wajib)" value="' + esc(vAls(x)) + '">' : '') + '</td></tr>';
@@ -4131,7 +4137,7 @@ function pgValidasiUsulan(pkg) {
     L.forEach(function (x) {
       no++; var v = VUS.items[x.nomor], bad = VUS.tried && vusBad(x), need = v.u === 'C' || v.u === 'S', nm = esc(x.nomor);
       var minus = rev && pus && x.cur === 'C' && v.u !== 'C';
-      h += '<tr class="' + (bad ? 'verr' : '') + '"><td>' + no + '</td><td>' + esc(x.pelanggan) + '<div class="vs">' + esc(x.npp) + ' · ' + esc(x.proyek) + '</div></td><td>' + esc(short(x.nomor)) + (+x.paid > 0 ? '<br><span class="vpaid">realisasi tercatat ' + tg(x.paidTgl) + ' · Rp ' + nd(x.paid) + '</span>' : '') + (x.carry ? '<div class="vs">digeser dari ' + esc(x.carry) + '</div>' : '') + '</td>' +
+      h += '<tr class="' + (bad ? 'verr' : '') + '"><td>' + no + '</td><td>' + esc(x.pelanggan) + '<div class="vs">' + esc(x.npp) + ' · ' + esc(x.proyek) + '</div></td><td>' + esc(shortP(x.nomor)) + (+x.paid > 0 ? '<br><span class="vpaid">realisasi tercatat ' + tg(x.paidTgl) + ' · Rp ' + nd(x.paid) + '</span>' : '') + (x.carry ? '<div class="vs">digeser dari ' + esc(x.carry) + '</div>' : '') + '</td>' +
         '<td>' + esc(x.invke) + '<div class="vs">JT ' + (x.jt ? tg(x.jt) : 'belum ada') + ' · ' + esc(x.status) + '</div></td><td class="n">' + nd(x.nilai) + '</td><td class="n">' + nd(x.sisa) + '</td>' +
         (rev ? '<td class="vu">' + (x.cur ? DECL[x.cur] : '<span class="vs">—</span>') + '</td>' : '') +
         '<td><div class="vseg">' + DECO.map(function (k) { return '<button type="button" data-un="' + nm + '" data-uk="' + k + '" class="' + k + (v.u === k ? ' on' : '') + '">' + DECL[k] + '</button>'; }).join('') + '</div>' + (v.u ? '' : '<div class="vs">belum diisi → terkirim sebagai Geser</div>') + (minus ? '<div class="vchg">➖ digeser rapat pusat (otomatis)</div>' : '') + '</td>' +
@@ -4376,7 +4382,7 @@ function planRender() {
         : ePj && v.u ? '<input class="rp-in" data-rpj="' + nm + '" value="' + esc(v.pj) + '" placeholder="' + esc(pjT) + '">' : '<span class="rp-nt">' + esc(v.u ? pjT : '') + '</span>';
       h += '<div class="rp-r' + (PLAN.sel[x.nomor] ? ' sel' : '') + (badD ? ' bad' : '') + '"><span class="s" style="background:' + col + '"></span>' + (eD ? '<input type="checkbox" data-rps="' + nm + '"' + (PLAN.sel[x.nomor] ? ' checked' : '') + '>' : '<span></span>') +
         '<div><b>' + esc(titleCaseS(x.pelanggan)) + '</b><small>' + esc(x.npp) + ' · ' + esc(x.proyek) + '</small></div>' +
-        '<div><b>' + esc(short(x.nomor)) + '</b> ' + pTagR(pmk(x)) + (st === 3 && x.usul && v.u && v.u !== x.usul ? '<span class="rp-shc">diubah SH · usulan AR: ' + esc(raShort(x.usul)) + '</span>' : '') + (st === 3 && (+v.pct || 0) !== (+x.pct || 0) ? '<span class="rp-shc">cicilan diubah SH · usulan AR: ' + (+x.pct ? x.pct + '%' : 'penuh') + '</span>' : '') + '<small>' + esc(x.invke) + ' · ' + planAge(x) + '</small>' + (+x.paid > 0 ? '<small class="rp-paid">sudah cair ' + esc(tg(x.paidTgl)) + ' · Rp ' + nfDot(x.paid) + '</small>' : '') + '</div>' +
+        '<div><b class="rp-no">' + esc(short(x.nomor)) + '</b> ' + pTagR(pmk(x)) + (st === 3 && x.usul && v.u && v.u !== x.usul ? '<span class="rp-shc">diubah SH · usulan AR: ' + esc(raShort(x.usul)) + '</span>' : '') + (st === 3 && (+v.pct || 0) !== (+x.pct || 0) ? '<span class="rp-shc">cicilan diubah SH · usulan AR: ' + (+x.pct ? x.pct + '%' : 'penuh') + '</span>' : '') + '<small>' + esc(x.invke) + ' · ' + planAge(x) + '</small>' + (+x.paid > 0 ? '<small class="rp-paid">sudah cair ' + esc(tg(x.paidTgl)) + ' · Rp ' + nfDot(x.paid) + '</small>' : '') + '</div>' +
         '<div class="rp-sc">' + sch + '</div>' +
         '<div class="rp-val"><b style="color:' + (v.u && v.u !== 'C' ? col : '#14284B') + '">' + nfDot(val) + '</b>' + (ppnOnly ? '<small style="color:#B45309">PPN Rp ' + nfDot(x.sisa0) + ' (di luar RA)</small>' : v.pct ? '<span class="full">' + nfDot(x.net0) + '</span>' : '<small>' + (v.u === 'S' ? 'di luar angka RA' : v.u === 'H' ? 'ditahan' : v.u === 'N' ? planBln(planNextRef(ref)) : 'DPP − PPh') + '</small>') + '</div>' +
         '<div class="rp-d">' + dec + dt + '</div><div class="rp-n">' + nt + '</div></div>';
@@ -4945,7 +4951,7 @@ function raImgPages(D) {
   return out;
 }
 /** nomor invoice ringkas dengan kode unit: KU.02.02/WB-4C.0091/2026 → 4C.0091/2026 */
-function invNo4C(no) { var m = String(no || '').match(/(4C\.[^\s]+)$/); return m ? m[1] : short(no); }
+function invNo4C(no) { var m = String(no || '').match(/(4C\.[^\s]+)$/); return m ? m[1] : shortP(no); }
 function raImgHtml(D, R, pg, pgs, R0, lvl) {
   R = R || D.rows.slice(); pg = pg || 1; pgs = pgs || 1; var today = B.today, ref = D.ref, y = +ref.substring(0, 4), m = +ref.substring(5, 7), last = new Date(y, m, 0).getDate();
   var M = function (v) { v = +v || 0; return v >= 1e9 ? 'Rp ' + (v / 1e9).toFixed(2).replace('.', ',') + ' M' : v >= 1e6 ? 'Rp ' + Math.round(v / 1e6) + ' jt' : 'Rp ' + nfDot(Math.round(v)); };
@@ -5214,11 +5220,11 @@ function renderPayReg() {
   renderPayReg.last = { L: L, pm: pm, q: q, cash: cash, off: off };
   $('pSum').innerHTML = '<b>' + (q ? 'Cari “' + esc($('pQ').value.trim()) + '” · semua bulan' : monEn(pm)) + '</b> · ' + plural(L.length, 'penerimaan') + ' · ' + rpShort(cash) + ' kas diterima' + (off ? ' · ' + rpShort(off) + ' pindah buku & kompensasi' : '') + (q ? '' : ' · mengetik mencari di semua bulan');
   $('payList').innerHTML = L.length ? L.map(function (g) {
-    if (g.rv) return '<tr class="rvd' + (AP_SEL === 'REVP|' + g.key ? ' sel' : '') + '" data-open="REVP|' + esc(g.key) + '"><td><b>' + esc(g.ids[0]) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : '') + '</b><br><span style="color:var(--steel)">' + esc(tg(g.tgl)) + '</span><br><span class="pill rvp">↺ dibalik</span></td><td>' + esc(titleCaseS(g.pel)) + '<br><span class="pnpp">NPP ' + esc(g.npp.join(', ')) + '</span><br><span style="color:var(--steel)">4C.' + esc(g.inv.join(', 4C.')) + '</span></td>' +
+    if (g.rv) return '<tr class="rvd' + (AP_SEL === 'REVP|' + g.key ? ' sel' : '') + '" data-open="REVP|' + esc(g.key) + '"><td><b>' + esc(g.ids[0]) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : '') + '</b><br><span style="color:var(--steel)">' + esc(tg(g.tgl)) + '</span><br><span class="pill rvp">↺ dibalik</span></td><td>' + esc(titleCaseS(g.pel)) + '<br><span class="pnpp">NPP ' + esc(g.npp.join(', ')) + '</span><br><span style="color:var(--steel)">' + esc(g.inv.join(', ')) + '</span></td>' +
       '<td><span class="num"><s>Rp ' + nfDot(g.n) + '</s></span><br><span style="color:var(--steel);font-size:11.5px">dibalik ' + esc(tg(g.rv.tglRev)) + ' · ' + esc(g.rv.apv) + '</span></td></tr>';
     var ho = /^✓/.test(g.ho) ? '<span class="pho y">✓ diserahkan</span>' : /BELUM|LAGI/.test(g.ho) ? '<span class="pho n">belum diserahkan</span>' : '';
     return '<tr data-open="PAY|' + esc(g.key) + '"' + (AP_SEL === 'PAY|' + g.key ? ' class="sel"' : '') + '><td><b>' + esc(g.ids[0] || String(g.key).replace(/^REF\s+/, '')) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : '') + '</b><br><span style="color:var(--steel)">' + esc(tg(g.tgl)) + '</span>' + (g.pb ? '<br><span class="pill">pindah buku</span>' : g.kom ? '<br><span class="pill">kompensasi</span>' : '') + '</td>' +
-      '<td>' + esc(titleCaseS(g.pel)) + '<br><span class="pnpp">NPP ' + esc(g.npp.join(', ')) + '</span><br><span style="color:var(--steel)">4C.' + esc(g.inv.join(', 4C.')) + '</span></td>' +
+      '<td>' + esc(titleCaseS(g.pel)) + '<br><span class="pnpp">NPP ' + esc(g.npp.join(', ')) + '</span><br><span style="color:var(--steel)">' + esc(g.inv.join(', ')) + '</span></td>' +
       '<td><span class="num"><b>Rp ' + nfDot(g.n) + '</b></span><br><span style="color:var(--steel);font-size:11.5px">' + esc(apprEn(g.appr) || 'belum diajukan') + '</span>' + (ho ? '<br>' + ho : '') +
       (g.revPend ? '<br><span class="pill rvp">↺ pembalikan diproses</span>' : maker ? '<br><button type="button" class="rvb" data-open="REVP|' + esc(g.key) + '" data-sub="1" title="Reverse penerimaan ini (FBRA)">↺ Reverse</button>' : '') + '</td></tr>';
   }).join('') : '<tr><td colspan="3" class="empty">' + (q ? 'Tidak ada penerimaan yang cocok.' : 'Belum ada penerimaan tercatat di ' + monEn(pm) + '.') + '</td></tr>';
@@ -5228,7 +5234,7 @@ function pgPayReg() {
   var d = renderPayReg.last || { L: [], pm: B.today.substring(0, 7), cash: 0, off: 0 };
   var h = '<div class="page pg-flow">' + docHead('REGISTER PENERIMAAN PIUTANG', d.q ? 'Hasil pencarian “' + esc(d.q) + '”' : 'Penerimaan bulan ' + esc(tglIndo(d.pm + '-01').replace(/^\d+\s+/, '')) + ' (menurut tanggal uang diterima)', esc(tglIndo(B.today)));
   h += '<table class="t km"><thead><tr><th style="width:7mm">No</th><th style="width:24mm">No. Penerimaan</th><th style="width:18mm">Tanggal</th><th>Pelanggan</th><th style="width:24mm">NPP</th><th>Invoice</th><th style="width:20mm">Jenis</th><th style="width:26mm">Nilai (Rp)</th><th style="width:30mm">Pengesahan</th></tr></thead><tbody>' +
-    d.L.map(function (g, i) { return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(g.ids.join(', ') || String(g.key).replace(/^REF\s+/, '')) + '</td><td>' + esc(tg(g.tgl)) + '</td><td>' + esc(g.pel) + '</td><td>' + esc(g.npp.join(', ')) + '</td><td>4C.' + esc(g.inv.join(', 4C.')) + '</td><td>' + (g.kom ? 'Kompensasi' : g.pb ? 'Pindah buku' : 'Transfer') + '</td><td class="n">' + nd(g.n) + '</td><td>' + esc(String(g.appr || '').replace(/^✓\s*/, '')) + '</td></tr>'; }).join('') +
+    d.L.map(function (g, i) { return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(g.ids.join(', ') || String(g.key).replace(/^REF\s+/, '')) + '</td><td>' + esc(tg(g.tgl)) + '</td><td>' + esc(g.pel) + '</td><td>' + esc(g.npp.join(', ')) + '</td><td>4C.' + esc(g.inv.map(shortP).join(', 4C.')) + '</td><td>' + (g.kom ? 'Kompensasi' : g.pb ? 'Pindah buku' : 'Transfer') + '</td><td class="n">' + nd(g.n) + '</td><td>' + esc(String(g.appr || '').replace(/^✓\s*/, '')) + '</td></tr>'; }).join('') +
     '</tbody><tbody><tr class="tot"><td></td><td colspan="6">TOTAL UANG MASUK ' + d.L.filter(function (g) { return !g.pb && !g.kom; }).length + ' PENERIMAAN' + (d.off ? ' · pindah buku / kompensasi Rp ' + nd(d.off) + ' tidak termasuk' : '') + '</td><td class="n">' + nd(d.cash) + '</td><td></td></tr></tbody></table>';
   return h + docFoot(null) + '</div>';
 }
@@ -5322,12 +5328,12 @@ function mSumRender() {
     R.forEach(function (r) { S0.N += r.keN || 0; S0.P += r.keP || 0; S0.h += r.pph || 0; S0.a += r.adm || 0; });
     h += '<div class="ms-card"><h4>' + esc(titleCaseS(r0.pelanggan)) + '</h4><div class="s">' + esc(r0.npp) + ' · ' + (r0.pb ? 'pindah buku' : r0.kom ? 'kompensasi (tanpa kas)' : esc(r0.rekening || '')) + (r0.ref ? ' · ref ' + esc(r0.ref) : '') + '</div>' +
       '<div class="ms-big">Rp ' + nfDot(tot) + '</div><table class="ms-t">' + tr('Tanggal valuta', tg(r0.tgl));
-    R.forEach(function (r) { h += '<tr class="h"><td colspan="2">' + esc((r.idp ? r.idp + ' · ' : '') + '4C.' + short(r.nomor) + ' · ' + (r.invke || '')) + '</td></tr>' + tr('Nilai', nfDot(r.nominal)) + tr('Status setelah penerimaan', esc(r.status) + ' · sisa ' + nfDot(r.sisa)); });
+    R.forEach(function (r) { h += '<tr class="h"><td colspan="2">' + esc((r.idp ? r.idp + ' · ' : '') + short(r.nomor) + ' · ' + (r.invke || '')) + '</td></tr>' + tr('Nilai', nfDot(r.nominal)) + tr('Status setelah penerimaan', esc(r.status) + ' · sisa ' + nfDot(r.sisa)); });
     h += '<tr class="h"><td colspan="2">Dialokasikan ke</td></tr>' + tr('→ Neto', nfDot(S0.N)) + tr('→ PPN', nfDot(S0.P)) + (S0.h ? tr('PPh diakui', nfDot(S0.h)) : '') + (S0.a ? tr('Biaya adm bank', nfDot(S0.a)) : '') + '</table></div>';
   } else {
     var i = P.inv;
     h += '<div class="ms-card"><h4>' + esc(titleCaseS(i.pelanggan)) + '</h4><div class="s">' + esc(i.npp) + (i.proyek ? ' · ' + esc(i.proyek) : '') + ' · ' + esc(i.invke || '') + '</div>' +
-      '<div class="ms-big">Rp ' + nfDot(i.total) + '</div><table class="ms-t">' + tr('No. invoice', '4C.' + esc(short(i.nomor)) + (i.rev ? ' · rev ' + i.rev : '')) + tr('Tanggal invoice', tg(i.tgl)) +
+      '<div class="ms-big">Rp ' + nfDot(i.total) + '</div><table class="ms-t">' + tr('No. invoice', esc(short(i.nomor)) + (i.rev ? ' · rev ' + i.rev : '')) + tr('Tanggal invoice', tg(i.tgl)) +
       tr('DPP', nfDot(i.dpp)) + tr('PPN', nfDot(i.ppn)) + (i.ret ? tr('Retensi (' + (i.retpos === 'AKHIR' ? 'di akhir' : 'di awal') + ')', nfDot(i.ret)) : '') + tr('PPh', nfDot(i.pph)) +
       tr('Kas diharapkan', nfDot(i.kas)) + tr('Jatuh tempo', i.jt ? tg(i.jt) : 'belum ada (belum diserahkan)') + tr('No. faktur pajak', i.no_fp ? esc(i.no_fp) : '<span style="color:#A86C00">belum dicatat</span>') + tr('Status', esc(i.status) + ' · sisa ' + nfDot(i.sisa)) + '</table></div>';
   }
@@ -5500,7 +5506,7 @@ function pgHandover(b) {
     var h = head('TANDA TERIMA INVOICE KELUAR', 'Invoice yang sudah disahkan, diserahkan ke Akuntansi untuk pencatatan piutang &amp; posting SAP. Nilai = DPP (tanpa PPN).', 'hi') +
       '<div class="ho-band"><span>Jumlah invoice<b>' + rows.length + '</b></span><span>Total DPP<b>Rp ' + nd(tD) + '</b></span><span>Pelanggan<b>' + Object.keys(pel).length + '</b></span></div>' +
       '<table class="t km"><thead><tr><th style="width:7mm">No</th><th style="width:24mm">No. Invoice</th><th style="width:17mm">Tgl</th><th>Pelanggan · NPP</th><th style="width:18mm">Uraian</th><th style="width:24mm">DPP (Rp)</th><th style="width:28mm">No. Faktur Pajak</th><th style="width:20mm">Pengesahan</th><th style="width:13mm">Diterima</th></tr></thead><tbody>' +
-      rows.map(function (x, i) { var f = x.info || {}; return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(f.nomor ? '4C.' + short(f.nomor) : x.label) + '</td><td>' + esc(tg(f.tgl)) + '</td><td>' + esc(x.pelanggan) + (f.npp ? '<br>' + esc(f.npp) : '') + '</td><td>' + esc(f.uraian || '') + '</td><td class="n">' + nd(x.nilai) + '</td><td>' + esc(f.fp || '—') + '</td><td>' + apv(x) + '</td>' + chk + '</tr>'; }).join('') +
+      rows.map(function (x, i) { var f = x.info || {}; return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(f.nomor ? '4C.' + shortP(f.nomor) : x.label) + '</td><td>' + esc(tg(f.tgl)) + '</td><td>' + esc(x.pelanggan) + (f.npp ? '<br>' + esc(f.npp) : '') + '</td><td>' + esc(f.uraian || '') + '</td><td class="n">' + nd(x.nilai) + '</td><td>' + esc(f.fp || '—') + '</td><td>' + apv(x) + '</td>' + chk + '</tr>'; }).join('') +
       '</tbody><tbody><tr class="tot"><td></td><td colspan="4">TOTAL ' + rows.length + ' INVOICE</td><td class="n">' + nd(tD) + '</td><td colspan="3"></td></tr></tbody></table>';
     return h + foot;
   }
@@ -6371,20 +6377,20 @@ function clFixRow(f, maker) {
     if (f.t === 'cq') acts += B2('rev', '✏️ Perbaiki DPP (revisi invoice)', 'p');
     if (f.t === 'disp' || f.t === 'od') acts += B2('surat', '✉️ Surat penagihan');
   }
-  return '<div class="cl-fi ' + f.t + '"><div><b>4C.' + esc(short(f.nomor)) + '</b> ' + esc(titleCaseS(f.pel)) + '<small>' + sub + '</small></div><div class="a">' + acts + '</div></div>';
+  return '<div class="cl-fi ' + f.t + '"><div><b>' + esc(short(f.nomor)) + '</b> ' + esc(titleCaseS(f.pel)) + '<small>' + sub + '</small></div><div class="a">' + acts + '</div></div>';
 }
 function clFix(a, f) {
   if (a === 'kp') { setMode('dok'); openPackage('KP', f.npp + '|' + B.today); return; }
   if (a === 'rev') { toast('Revisi invoice: ubah DPP menjadi Rp ' + nfDot(f.cq) + ' (PPN ÷ 11%), lalu simpan & ajukan ulang pengesahan.'); openInvoice(f.nomor); return; }
   if (a === 'revp') {
     var sn = short(f.nomor), G = payGroups('', '', true).filter(function (g) { return g.inv.indexOf(sn) >= 0; });
-    if (!G.length) { toast('Belum ada penerimaan tercatat untuk 4C.' + sn + '.'); return; }
-    pickDlg('Reverse penerimaan · 4C.' + sn, 'Penerimaan yang tercatat pada invoice ini. Pilih yang salah — penerimaan dibalik (tidak dihapus) setelah disetujui, lalu catat ulang ke invoice yang benar.', G.map(function (g) {
-      return { k: g.key, q: g.ids.join(' ') + ' ' + g.ref, t: (g.ids[0] || String(g.key).replace(/^REF\s+/, '')) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : ''), s: tg(g.tgl) + ' · ' + (g.rek || '') + (g.ref ? ' · ref ' + g.ref : '') + ' · 4C.' + g.inv.join(', 4C.'), v: 'Rp ' + nfDot(g.n), x: g.revPend ? 'pembalikan diproses' : g.pb ? 'pindah buku' : '' };
+    if (!G.length) { toast('Belum ada penerimaan tercatat untuk ' + sn + '.'); return; }
+    pickDlg('Reverse penerimaan · ' + sn, 'Penerimaan yang tercatat pada invoice ini. Pilih yang salah — penerimaan dibalik (tidak dihapus) setelah disetujui, lalu catat ulang ke invoice yang benar.', G.map(function (g) {
+      return { k: g.key, q: g.ids.join(' ') + ' ' + g.ref, t: (g.ids[0] || String(g.key).replace(/^REF\s+/, '')) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : ''), s: tg(g.tgl) + ' · ' + (g.rek || '') + (g.ref ? ' · ref ' + g.ref : '') + ' · ' + g.inv.join(', '), v: 'Rp ' + nfDot(g.n), x: g.revPend ? 'pembalikan diproses' : g.pb ? 'pindah buku' : '' };
     }), function (k) { setMode('tbayar'); openPackage('REVP', k); });
     return;
   }
-  if (a === 'pb') { setMode('bayar'); setPj('pb'); $('bFrom').value = f.nomor; $('bNom').value = nfDot(f.v); try { pbInfo(); payChanged(); } catch (e) { } toast('Pindah buku Rp ' + nfDot(f.v) + ' dari 4C.' + short(f.nomor) + ': pilih invoice tujuan, lalu simpan.'); var t = $('bTo'); if (t) t.focus(); return; }
+  if (a === 'pb') { setMode('bayar'); setPj('pb'); $('bFrom').value = f.nomor; $('bNom').value = nfDot(f.v); try { pbInfo(); payChanged(); } catch (e) { } toast('Pindah buku Rp ' + nfDot(f.v) + ' dari ' + short(f.nomor) + ': pilih invoice tujuan, lalu simpan.'); var t = $('bTo'); if (t) t.focus(); return; }
   if (a === 'surat') { setMode('surat'); setTimeout(function () { var c = document.querySelector('[data-srpel="' + String(f.pel).replace(/"/g, '\\"') + '"]'); if (c) c.click(); else toast('Belum ada surat yang jatuh waktu untuk ' + titleCaseS(f.pel) + ' — buka Surat Penagihan untuk menerbitkannya.'); }, 60); }
 }
 /** checklist tutup buku yang dicetak & ditandatangani (bahasa Indonesia) */
@@ -6526,11 +6532,11 @@ function navAct(a) {
   if (a === 'xinv') {
     var L = B.invoices.filter(function (i) { return i.status_inv !== 'BATAL'; }).slice().sort(function (x, y) { return x.tgl < y.tgl ? 1 : x.tgl > y.tgl ? -1 : 0; });
     pickDlg('Batalkan Invoice', 'Pilih invoice yang akan dibatalkan. Invoice tetap aktif sampai Section Head menyetujui. Invoice yang sudah ada penerimaannya harus di-reverse atau dipindahbukukan dulu.', L.map(function (i) {
-      return { k: E.normInv(i.nomor), q: i.nomor + ' ' + i.pelanggan + ' ' + i.npp, t: '4C.' + short(i.nomor), s: titleCaseS(i.pelanggan) + ' · NPP ' + i.npp + ' · ' + (i.invke || '') + ' · ' + tg(i.tgl), v: 'Rp ' + nfDot(i.total), x: i.batalPend ? 'pembatalan diproses' : i.diterima > 0 ? 'ada penerimaan' : '' };
+      return { k: E.normInv(i.nomor), q: i.nomor + ' ' + i.pelanggan + ' ' + i.npp, t: short(i.nomor), s: titleCaseS(i.pelanggan) + ' · NPP ' + i.npp + ' · ' + (i.invke || '') + ' · ' + tg(i.tgl), v: 'Rp ' + nfDot(i.total), x: i.batalPend ? 'pembatalan diproses' : i.diterima > 0 ? 'ada penerimaan' : '' };
     }), function (k) { setMode('buka'); openPackage('BATAL', k); });
   } else if (a === 'rev') {
     pickDlg('Reverse Penerimaan', 'Pilih penerimaan yang akan dibalik. Penerimaan <b>tidak dihapus</b>: setelah disetujui ditandai DIBALIK, tidak dihitung lagi, dan invoice kembali terbuka.', payGroups('', '', true).map(function (g) {
-      return { k: g.key, q: g.ids.join(' ') + ' ' + g.ref + ' ' + g.pel + ' ' + g.npp.join(' ') + ' ' + g.inv.join(' '), t: (g.ids[0] || String(g.key).replace(/^REF\s+/, '')) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : ''), s: titleCaseS(g.pel) + ' · NPP ' + g.npp.join(', ') + ' · 4C.' + g.inv.join(', 4C.') + ' · ' + tg(g.tgl), v: 'Rp ' + nfDot(g.n), x: g.revPend ? 'pembalikan diproses' : g.pb ? 'pindah buku' : g.kom ? 'kompensasi' : '' };
+      return { k: g.key, q: g.ids.join(' ') + ' ' + g.ref + ' ' + g.pel + ' ' + g.npp.join(' ') + ' ' + g.inv.join(' '), t: (g.ids[0] || String(g.key).replace(/^REF\s+/, '')) + (g.ids.length > 1 ? ' +' + (g.ids.length - 1) : ''), s: titleCaseS(g.pel) + ' · NPP ' + g.npp.join(', ') + ' · ' + g.inv.join(', ') + ' · ' + tg(g.tgl), v: 'Rp ' + nfDot(g.n), x: g.revPend ? 'pembalikan diproses' : g.pb ? 'pindah buku' : g.kom ? 'kompensasi' : '' };
     }), function (k) { setMode('tbayar'); openPackage('REVP', k); });
   }
 }
@@ -6552,7 +6558,7 @@ function pgRevp(pkg) {
   var a = pkg.appr, ok = a && a.status === 'DISETUJUI', pend = a && a.status === 'MENUNGGU';
   var h = '<div class="page pg-flow">' + docHead('LEMBAR PEMBALIKAN PENERIMAAN', 'Bukti persetujuan pembalikan penerimaan piutang. Baris Log Penerimaan tidak dihapus — ditandai DIBALIK dan tidak dihitung lagi; invoice kembali terbuka. Untuk Akuntansi: balik posting SAP (FB08).', 'No. ' + esc(pkg.ids.join(', ')) + (a ? '<br>' + esc(a.id) : ''));
   h += '<table class="t"><thead><tr><th style="width:22mm">No. Penerimaan</th><th style="width:17mm">Tgl Bayar</th><th>Invoice · Pelanggan</th><th style="width:24mm">NPP</th><th style="width:30mm">Rekening / Ref</th><th style="width:25mm">Nominal (Rp)</th><th style="width:40mm">Status invoice</th></tr></thead><tbody>' +
-    pkg.rows.map(function (r) { return '<tr><td>' + esc(r.idp) + '</td><td>' + esc(tg(r.tgl)) + '</td><td>4C.' + esc(short(r.nomor)) + (r.invke ? ' · ' + esc(r.invke) : '') + '<br><span style="color:#4A5A72">' + esc(r.pelanggan) + '</span></td><td>' + esc(r.npp) + '</td><td>' + esc(r.rekening) + (r.ref ? '<br>' + esc(r.ref) : '') + (r.sap ? '<br>SAP ' + esc(r.sap) : '') + '</td><td class="n">' + nd(r.nominal) + '</td><td>' +
+    pkg.rows.map(function (r) { return '<tr><td>' + esc(r.idp) + '</td><td>' + esc(tg(r.tgl)) + '</td><td>4C.' + esc(shortP(r.nomor)) + (r.invke ? ' · ' + esc(r.invke) : '') + '<br><span style="color:#4A5A72">' + esc(r.pelanggan) + '</span></td><td>' + esc(r.npp) + '</td><td>' + esc(r.rekening) + (r.ref ? '<br>' + esc(r.ref) : '') + (r.sap ? '<br>SAP ' + esc(r.sap) : '') + '</td><td class="n">' + nd(r.nominal) + '</td><td>' +
       (pkg.done ? 'Terbuka · sisa ' + nd(r.sisa) : esc(r.status || '-') + ' → <b>terbuka</b><br>sisa ' + nd(r.sisaAfter)) + '</td></tr>'; }).join('') +
     '</tbody><tbody><tr class="tot"><td colspan="5">TOTAL DIBALIK</td><td class="n">' + nd(pkg.nilai) + '</td><td></td></tr></tbody></table>';
   if (a) h += '<h3>Alasan pembalikan</h3><div class="bbox">' + (pkg.sebab ? '<b>' + esc(REV_SEBAB_ID[pkg.sebab] || pkg.sebab) + '</b> — ' : '') + esc(pkg.alasan || '-') + '</div>';
@@ -6566,7 +6572,7 @@ var REV_SEBAB = [['SALAH INVOICE', 'Salah invoice'], ['SALAH NOMINAL', 'Salah no
 function revSubmit() {
   var r0 = PKG.rows[0] || {}, ho = PKG.ho ? '<div class="note y" style="margin-top:10px;font-size:12px">⚠ Sudah diserahkan ke Akuntansi (' + esc(PKG.ho) + ') — pembalikan dimasukkan ke lembar serah terima berikutnya agar Akuntansi membalik posting SAP (FB08).</div>' : '';
   confirmDlg('Reverse penerimaan ' + PKG.ids.join(', '), '<div class="rv-imp"><div><small>Penerimaan</small><b>Rp ' + nfDot(PKG.nilai) + ' · ' + esc(tg(r0.tgl)) + '</b><span>' + esc(r0.rekening || '') + (r0.ref ? ' · ref ' + esc(r0.ref) : '') + '</span></div>' +
-    PKG.rows.map(function (r) { return '<div><small>Invoice 4C.' + esc(short(r.nomor)) + ' · ' + esc(titleCaseS(r.pelanggan)) + '</small><b>' + esc(r.status || '-') + ' <span class="rv-ar">→</span> <span style="color:#B45309">terbuka · Rp ' + nfDot(r.sisaAfter) + '</span></b>' + (r.pph ? '<span>pengakuan PPh ' + nfDot(r.pph) + ' juga dibalik</span>' : '') + '</div>'; }).join('') + '</div>' +
+    PKG.rows.map(function (r) { return '<div><small>Invoice ' + esc(short(r.nomor)) + ' · ' + esc(titleCaseS(r.pelanggan)) + '</small><b>' + esc(r.status || '-') + ' <span class="rv-ar">→</span> <span style="color:#B45309">terbuka · Rp ' + nfDot(r.sisaAfter) + '</span></b>' + (r.pph ? '<span>pengakuan PPh ' + nfDot(r.pph) + ' juga dibalik</span>' : '') + '</div>'; }).join('') + '</div>' +
     '<label style="margin-top:10px">Alasan?</label><div class="rv-opt" id="rvOpt">' + REV_SEBAB.map(function (x, i) { return '<button type="button" data-sb="' + x[0] + '" class="' + (i ? '' : 'on') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
     '<textarea id="dlgNote" placeholder="mis. seharusnya dialokasikan ke 0217/2026 (pelanggan sama) — catat ulang setelah dibalik"></textarea>' + ho +
     '<div style="font-size:11.5px;color:var(--steel);margin-top:8px">' + (PKG.autoBasah ? 'Langsung dicatat disetujui — Section Head mengesahkan dengan <b>TTD basah</b> pada lembar pembalikan cetak, seperti penerimaan lainnya.' : 'Penerimaan tetap dihitung sampai Section Head menyetujui.') + '</div>',
@@ -6786,7 +6792,7 @@ function kpDetail(k) {
   else {
     var card = function (x) {
       var on = !!KP.open[x.nomor], pc = x.deb ? Math.max(0, Math.min(100, x.terima / x.deb * 100)) : 0;
-      return '<div class="kp-inv"><button type="button" class="kp-ih" data-kpo="' + esc(x.nomor) + '"><span class="car">' + (on ? '▾' : '▸') + '</span><span class="t"><b>INV ' + esc(String(x.nomor).replace(/^.*4C\./, '')) + '</b><small>' + esc([x.label, kpTglS(x.tgl), x.jt ? 'JT ' + kpTglS(x.jt) : ''].filter(String).join(' · ')) + '</small></span>' +
+      return '<div class="kp-inv"><button type="button" class="kp-ih" data-kpo="' + esc(x.nomor) + '"><span class="car">' + (on ? '▾' : '▸') + '</span><span class="t"><b>' + esc(String(x.nomor)) + '</b><small>' + esc([x.label, kpTglS(x.tgl), x.jt ? 'JT ' + kpTglS(x.jt) : ''].filter(String).join(' · ')) + '</small></span>' +
         '<span class="kp-c"><small>Ditagih</small><span class="num">' + kpRp(x.deb) + '</span></span><span class="kp-c rc"><small>Diterima</small><span class="num">' + kpRp(x.terima) + '</span></span><span class="kp-c sal"><small>Saldo</small><span class="num">' + kpRp(x.sal) + '</span></span><span class="kp-bd ' + x.bd[0] + '">' + esc(x.bd[1]) + '</span></button>' +
         '<div class="kp-pb"><i style="width:' + pc.toFixed(1) + '%"></i></div>' +
         (on ? '<div class="kp-tl"><div class="kp-tvl"><button type="button" class="linkbtn" data-kptv="' + esc(x.nomor) + '">Tinjau invoice &amp; tindakan ▸</button></div>' + x.ev.map(function (e) { var r = e.r, cr = r.kind !== 'inv' && r.kredit, cls = r.kind === 'inv' ? 'db' : r.kind === 'pot' || r.kind === 'adj' ? 'pt' : 'cr';
@@ -6918,7 +6924,7 @@ function kpTabA(k) {
   var L = k.A || [], t = { progres: 0, umk: 0, ret: 0, dpp: 0, ppn: 0, total: 0 };
   L.forEach(function (a) { Object.keys(t).forEach(function (x) { t[x] += +a[x] || 0; }); });
   return '<table class="kp-ta"><tr><th>Invoice</th><th>Tanggal</th><th>Uraian</th><th class="n">Nilai progres</th><th class="n">Pot. UM</th><th class="n">Retensi</th><th class="n">DPP</th><th class="n">PPN</th><th class="n">Total</th></tr>' +
-    (L.length ? L.map(function (a) { return '<tr><td><b>' + esc(String(a.nomor).replace(/^.*4C\./, '')) + '</b></td><td>' + esc(kpTglS(a.tgl)) + '</td><td>' + esc(a.invke || a.jenis || '') + (a.fp ? '<br><small style="color:#8A97A8">FP ' + esc(a.fp) + '</small>' : '') + '</td><td class="n">' + (a.progres ? kpRp(a.progres) : '–') + '</td><td class="n">' + (a.umk ? kpRp(a.umk) : '–') + '</td><td class="n">' + (a.ret ? kpRp(a.ret) + (a.retpos ? ' <small style="color:#8A97A8">' + esc(String(a.retpos).toLowerCase()) + '</small>' : '') : '–') + '</td><td class="n">' + kpRp(a.dpp) + '</td><td class="n">' + kpRp(a.ppn) + '</td><td class="n"><b>' + kpRp(a.total) + '</b></td></tr>'; }).join('') : '<tr><td colspan="9" class="kp-empty">Belum ada invoice.</td></tr>') +
+    (L.length ? L.map(function (a) { return '<tr><td><b>' + esc(String(a.nomor)) + '</b></td><td>' + esc(kpTglS(a.tgl)) + '</td><td>' + esc(a.invke || a.jenis || '') + (a.fp ? '<br><small style="color:#8A97A8">FP ' + esc(a.fp) + '</small>' : '') + '</td><td class="n">' + (a.progres ? kpRp(a.progres) : '–') + '</td><td class="n">' + (a.umk ? kpRp(a.umk) : '–') + '</td><td class="n">' + (a.ret ? kpRp(a.ret) + (a.retpos ? ' <small style="color:#8A97A8">' + esc(String(a.retpos).toLowerCase()) + '</small>' : '') : '–') + '</td><td class="n">' + kpRp(a.dpp) + '</td><td class="n">' + kpRp(a.ppn) + '</td><td class="n"><b>' + kpRp(a.total) + '</b></td></tr>'; }).join('') : '<tr><td colspan="9" class="kp-empty">Belum ada invoice.</td></tr>') +
     '<tr class="t"><td colspan="3">Total</td><td class="n">' + kpRp(t.progres) + '</td><td class="n">' + kpRp(t.umk) + '</td><td class="n">' + kpRp(t.ret) + '</td><td class="n">' + kpRp(t.dpp) + '</td><td class="n">' + kpRp(t.ppn) + '</td><td class="n">' + kpRp(t.total) + '</td></tr></table>';
 }
 function kpTabTtd(npp) {
@@ -7478,11 +7484,11 @@ function ttRender() {
   h += '<div class="bgx-lay fpx-lay"><div class="bgx-main"><div class="bgx-tabs">' + [['proses', 'Proses', nD + nC.length], ['draf', 'Draf', nD], ['cetak', 'Menunggu TTD', nC.length], ['terima', 'Diterima', R.filter(function (r) { return r.status === 'DITERIMA'; }).length], ['semua', 'Semua', R.length]]
     .map(function (x) { return '<button type="button" class="' + (F === x[0] ? 'on' : '') + '" data-ttf="' + x[0] + '">' + x[1] + ' <span>' + x[2] + '</span></button>'; }).join('') + '</div>';
   h += L.length ? '<div class="bgl">' + L.map(function (r) { var st = TT_ST[r.status] || [r.status, 'pz'], n = (r.d.rows || []).length;
-    return '<div class="bgl-it' + (TT.sel === r.id && !TT.form ? ' on' : '') + '" data-tts="' + esc(r.id) + '"><div><b>' + esc(titleCaseS(r.pelanggan)) + '</b><div class="m">' + esc(r.nomor || r.id) + ' · ' + esc(r.npp) + ' · ' + plural(n, 'invoice') + ' · ' + esc((r.d.rows || []).map(function (x) { return '4C.' + short(x.nomor); }).join(', ')) + '</div></div>' +
+    return '<div class="bgl-it' + (TT.sel === r.id && !TT.form ? ' on' : '') + '" data-tts="' + esc(r.id) + '"><div><b>' + esc(titleCaseS(r.pelanggan)) + '</b><div class="m">' + esc(r.nomor || r.id) + ' · ' + esc(r.npp) + ' · ' + plural(n, 'invoice') + ' · ' + esc((r.d.rows || []).map(function (x) { return short(x.nomor); }).join(', ')) + '</div></div>' +
       '<div class="rt"><div class="v">Rp ' + nfDot(ttTot(r)) + '</div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div></div>'; }).join('') + '</div>' :
     '<div class="bgx-empty">' + (R.length ? 'Tidak ada tanda terima di tab ini.' : 'Belum ada tanda terima. Draf dibuat otomatis saat berkas tagihan ber-TTD dan faktur pajak sebuah invoice sudah diunggah (Daftar Invoice ▸ 📎).') + '</div>';
   if (siap.length && maker) h += '<div class="tt-siap"><b>Berkas lengkap, belum ada tanda terima</b><small>Klik untuk membuat draf (pilih beberapa invoice satu NPP lewat “+ Tanda terima baru”).</small>' + siap.slice(0, 12).map(function (i) {
-    return '<div><span><b>4C.' + esc(short(i.nomor)) + '</b> · ' + esc(titleCaseS(i.pelanggan)) + ' · ' + esc(i.npp) + '</span><span class="n">Rp ' + nfDot(i.total) + '</span><button class="btn sm" type="button" data-ttnew="' + esc(i.nomor) + '">Buat draf</button></div>'; }).join('') + (siap.length > 12 ? '<small>+ ' + (siap.length - 12) + ' invoice lainnya</small>' : '') + '</div>';
+    return '<div><span><b>' + esc(short(i.nomor)) + '</b> · ' + esc(titleCaseS(i.pelanggan)) + ' · ' + esc(i.npp) + '</span><span class="n">Rp ' + nfDot(i.total) + '</span><button class="btn sm" type="button" data-ttnew="' + esc(i.nomor) + '">Buat draf</button></div>'; }).join('') + (siap.length > 12 ? '<small>+ ' + (siap.length - 12) + ' invoice lainnya</small>' : '') + '</div>';
   h += '</div><div class="bgx-side">' + (TT.form ? ttFormHtml(TT.form) : TT.sel && R.some(function (r) { return r.id === TT.sel; }) ? ttDetailHtml(R.filter(function (r) { return r.id === TT.sel; })[0]) :
     '<div class="bgx-card bgx-hint"><h3>Pilih tanda terima di daftar</h3><p>untuk melihat lembarnya, mencetak, menggabung invoice, dan mengunggah scan yang sudah ditandatangani pelanggan.</p></div>') + '</div></div></div>';
   w.innerHTML = h; ttBind();
@@ -7517,7 +7523,7 @@ function ttFormHtml(F) {
   if (F.npp) {
     var L = ttInvFor(F.npp, F);
     h += '<label style="margin-top:10px">Invoice yang diserahkan</label><div class="tt-pick">' + (L.length ? L.map(function (i) { var o = ttOf(i.nomor, F.id), lock = o && o.status !== 'DRAF', on = F.nomors.indexOf(i.nomor) >= 0, ok = i.link_inv && (i.link_fp || !(i.ppn > 0));
-      return '<label class="' + (lock ? 'off' : '') + '"><input type="checkbox" data-ttinv="' + esc(i.nomor) + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>4C.' + esc(short(i.nomor)) + '</b> · ' + esc(i.invke || '') + ' · ' + esc(tg(i.tgl)) +
+      return '<label class="' + (lock ? 'off' : '') + '"><input type="checkbox" data-ttinv="' + esc(i.nomor) + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>' + esc(short(i.nomor)) + '</b> · ' + esc(i.invke || '') + ' · ' + esc(tg(i.tgl)) +
         '<small>' + (ok ? '<i class="y">berkas TTD &amp; FP ✓</i>' : '<i class="n">berkas belum lengkap</i>') + (o ? ' · ada di ' + esc(o.nomor || o.id) + ' (' + esc((TT_ST[o.status] || [o.status])[0].toLowerCase()) + ')' : '') + '</small></span><span class="n">Rp ' + nfDot(i.total) + '</span></label>'; }).join('') : '<div class="bgx-empty">Tidak ada invoice terbuka di NPP ini.</div>') + '</div>';
   }
   h += '<label style="margin-top:10px">Lampiran</label><div class="tt-lp">' + TT_LAMP.map(function (x) { return '<label><input type="checkbox" data-ttl="' + x[0] + '"' + (F.lamp[x[0]] ? ' checked' : '') + '> ' + x[1].replace('(', ' (') + '</label>'; }).join('') +
@@ -8473,7 +8479,7 @@ function ovRender(d) {
   var it = [], ai = function (sev, ic, bg, t, sub, n, go, lk) { it.push({ sev: sev, h: '<div class="ov2-ac" data-ovgo="' + go + '"><i class="ai" style="background:' + bg + '">' + ic + '</i><span class="tx"><b>' + t + '</b><small>' + sub + '</small></span><em class="' + (sev === 0 ? 'ov' : sev === 1 ? 'wn' : 'bl') + '">' + n + '</em><span class="go">' + lk + ' →</span></div>' }); };
   if (maker) {
     var vs = dokStatus(B.DOC.VAL, cur), sr = ((B.suratAlerts) || []).filter(function (a) { return a.perlu; }).length, nd = B.payments.filter(function (p) { return !p.tgl; }), dp = dokPending() + (B.hoPending || 0), df = dfMissingCount();
-    if (d.nOd) ai(0, '⏰', '#FDE4E2', plural(d.nOd, 'invoice') + ' lewat jatuh tempo', rpShort(d.overdue) + (d.oldest ? ' · terlama ' + d.oldest.d + ' hari (4C.' + esc(short(d.oldest.nomor)) + ' ' + esc(titleCaseS(d.oldest.pelanggan).replace(/^PT\s+/, '')) + ')' : ''), d.nOd, 'surat', 'Surat Penagihan');
+    if (d.nOd) ai(0, '⏰', '#FDE4E2', plural(d.nOd, 'invoice') + ' lewat jatuh tempo', rpShort(d.overdue) + (d.oldest ? ' · terlama ' + d.oldest.d + ' hari (' + esc(short(d.oldest.nomor)) + ' ' + esc(titleCaseS(d.oldest.pelanggan).replace(/^PT\s+/, '')) + ')' : ''), d.nOd, 'surat', 'Surat Penagihan');
     if (sr) ai(0, '✉️', '#FDE4E2', plural(sr, 'surat penagihan') + ' perlu dikirim', 'surat berikutnya atau eskalasi sudah waktunya', sr, 'surat', 'Surat Penagihan');
     var rpc = (B.raPlans || []).filter(function (p) { return p.ref === cur; })[0] || {}, rman = B.raManual && B.raManual[cur];
     planPending().forEach(function (p) { ai(0, '📅', '#FDE4E2', esc(p.t), esc(p.s || ''), '!', 'plan:' + p.ref, 'Rencana Termin'); });
@@ -8504,7 +8510,7 @@ function ovRender(d) {
   I.forEach(function (x) { x.st = stOf(x); });
   var G4 = { lt: [], no: [], pa: [], ok: [] }; I.forEach(function (x) { G4[x.st].push(x); });
   G4.lt.sort(function (a, b) { return a.rencana < b.rencana ? -1 : 1; }); G4.no.sort(function (a, b) { return a.rencana < b.rencana ? -1 : a.rencana > b.rencana ? 1 : b.nilai - a.nilai; }); G4.pa.sort(function (a, b) { return b.nilai - a.nilai; }); G4.ok.sort(function (a, b) { return (a.tglMasuk || '') < (b.tglMasuk || '') ? 1 : -1; });
-  var pel = function (s) { return esc(titleCaseS(s || '').replace(/^Pt\b/, 'PT')); }, inv4 = function (n) { return '4C.' + esc(short(n)); };
+  var pel = function (s) { return esc(titleCaseS(s || '').replace(/^Pt\b/, 'PT')); }, inv4 = function (n) { return esc(short(n)); };
   var dt = function (s) { if (!s) return ['–', '']; var p = String(s).split('-'); return [+p[2], (BLN_ID[+p[1] - 1] || '').substring(0, 3).toUpperCase()]; };
   var ring = function (p, sz, sw, c1, c2, t1, t2, dark) { return '<div class="d3-ring" style="width:' + sz + 'px;height:' + sz + 'px">' + ovRing(Math.min(1, p), c1, c2, sz, sw).replace('ov2-rg', 'd3-rs') + '<div><b style="font-size:' + Math.round(sz / 5.4) + 'px' + (dark ? ';color:#fff' : '') + '">' + t1 + '</b><small' + (dark ? ' style="color:#B9C7DA"' : '') + '>' + t2 + '</small></div></div>'; };
   var nlun = G4.ok.length, nAll = I.length;
@@ -8572,7 +8578,7 @@ function ovRender(d) {
     h += '<div class="ov-row ov2-r3"><div class="ov-p"><h3>🏢 Pelanggan dengan saldo terbesar<span class="r"><a data-ovgo="bal">Saldo Pelanggan →</a></span></h3><div class="s">Piutang terbuka · bagian merah = lewat jatuh tempo</div><table class="ov2-t">' +
       ((d.top || []).slice(0, 5).map(function (x) { return '<tr><td><b>' + esc(titleCaseS(x.pelanggan)) + '</b><span class="ov2-pb s"><i style="width:' + ((x.open - x.od) / tm * 100) + '%;background:#14284B"></i><i style="width:' + (x.od / tm * 100) + '%;background:#D9473F"></i></span></td><td class="n"><b>' + rpShort(x.open).replace('Rp ', '') + '</b><small>' + (x.od > 0.5 ? rpShort(x.od).replace('Rp ', '') + ' lewat JT' : '—') + '</small></td></tr>'; }).join('') || '<tr><td>—</td></tr>') + '</table></div>' + agBox +
       '<div class="ov-p"><h3>🧾 Invoice terbit · ' + mon3 + '<span class="r"><a data-ovgo="buka">Daftar Invoice →</a></span></h3><div class="s">DPP ' + rpShort(iss.dpp) + ' · PPN ' + rpShort(iss.ppn) + ' · bulan lalu ' + rpShort(iss.prevTotal) + '</div>' +
-      (L.length ? '<table class="ov2-t"><tr><th>Tanggal</th><th>Invoice · pelanggan</th><th class="n">Total</th><th>Status</th></tr>' + L.slice(0, 5).map(function (i) { var s2 = ovSt(i); return '<tr class="rk" data-ovinv="' + esc(i.nomor) + '"><td>' + tg(i.tgl).substring(0, 5) + '</td><td><b>4C.' + esc(short(i.nomor)) + '</b><small>' + esc(titleCaseS(i.pelanggan)) + '</small></td><td class="n">' + nfDot(i.total) + '</td><td><span class="chp ' + s2[0] + '">' + s2[1] + '</span></td></tr>'; }).join('') + '</table>' : '<div class="ov-empty">Belum ada invoice terbit di ' + monEn(d.ref) + '.</div>') +
+      (L.length ? '<table class="ov2-t"><tr><th>Tanggal</th><th>Invoice · pelanggan</th><th class="n">Total</th><th>Status</th></tr>' + L.slice(0, 5).map(function (i) { var s2 = ovSt(i); return '<tr class="rk" data-ovinv="' + esc(i.nomor) + '"><td>' + tg(i.tgl).substring(0, 5) + '</td><td><b>' + esc(short(i.nomor)) + '</b><small>' + esc(titleCaseS(i.pelanggan)) + '</small></td><td class="n">' + nfDot(i.total) + '</td><td><span class="chp ' + s2[0] + '">' + s2[1] + '</span></td></tr>'; }).join('') + '</table>' : '<div class="ov-empty">Belum ada invoice terbit di ' + monEn(d.ref) + '.</div>') +
       '<div class="ov2-qa"><button class="btn primary" type="button" data-ovgo="buat">＋ Buat Invoice</button><button class="btn" type="button" data-ovgo="bayar">' + ico('bank') + ' Catat Penerimaan</button></div></div></div></div>';
   } else {
     // ---------- SH · Manajemen · Koordinator
@@ -8694,7 +8700,7 @@ function dfOpen(nomor) {
   if (!$('dfDlg').open) $('dfDlg').showModal();
 }
 function dfRender() {
-  var i = invBy(DF.nomor), s = dfState(i), f = DF.fp, h = '<h3>' + ico('fold') + 'Berkas tagihan &amp; faktur pajak</h3><div class="dsub">4C.' + esc(short(i.nomor)) + ' · ' + esc(titleCaseS(i.pelanggan)) + ' · ' + esc(i.invke || '') + ' · Rp ' + nfDot(i.total) + '</div>';
+  var i = invBy(DF.nomor), s = dfState(i), f = DF.fp, h = '<h3>' + ico('fold') + 'Berkas tagihan &amp; faktur pajak</h3><div class="dsub">' + esc(short(i.nomor)) + ' · ' + esc(titleCaseS(i.pelanggan)) + ' · ' + esc(i.invke || '') + ' · Rp ' + nfDot(i.total) + '</div>';
   // v2.15 sel berisi nama file (bukan tautan): "Lihat file" mencari berkasnya di Drive lewat server
   var link = function (u, kd) { return !u ? '' : /^https?:\/\//i.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">Lihat file</a>' : '<a href="#" data-dfview="' + kd + '" title="Di sheet hanya tercatat nama file &quot;' + esc(u) + '&quot; — dicari di Drive">Lihat file</a>'; };
   h += '<div class="df-slot' + (s.pack ? ' ok' : '') + '"><h4>' + (s.pack ? '✓ ' : '') + 'Berkas tagihan ber-TTD basah</h4><div class="hint">Invoice, kwitansi, BAP & berita acara pembayaran setelah ditandatangani — PDF hasil scan (atau JPG/PNG), maks. 10 MB</div>' +
@@ -8717,7 +8723,7 @@ function dfRender() {
     }
     h += '<div class="df-st" id="dfMsgFP">' + (DF.msg.FP || '') + '</div></div>';
   }
-  h += '<div class="hint" style="font-size:11.5px;color:#6B7A90">File disimpan di folder arsip ▸ Berkas Tagihan &amp; Faktur Pajak ▸ ' + esc(String(i.tgl).substring(0, 4)) + ' dan otomatis diberi nama (mis. <i>4C.' + esc(short(i.nomor).replace(/\/(\d{2})(\d{2})$/, '.$2')) + ' - INV …</i>). Tautannya muncul di Monitoring Invoice, Rekap Invoice Keluar dan file Pajak.</div>';
+  h += '<div class="hint" style="font-size:11.5px;color:#6B7A90">File disimpan di folder arsip ▸ Berkas Tagihan &amp; Faktur Pajak ▸ ' + esc(String(i.tgl).substring(0, 4)) + ' dan otomatis diberi nama (mis. <i>4C.' + esc(shortP(i.nomor).replace(/\/(\d{2})(\d{2})$/, '.$2')) + ' - INV …</i>). Tautannya muncul di Monitoring Invoice, Rekap Invoice Keluar dan file Pajak.</div>';
   $('dfBody').innerHTML = h;
   $('dfBody').querySelectorAll('[data-dfp]').forEach(function (b) { b.onclick = function () { $(b.dataset.dfp).click(); }; });
   $('dfBody').querySelectorAll('[data-ttgo]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); ttGo(a.dataset.ttgo); }; });
