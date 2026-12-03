@@ -1292,6 +1292,35 @@ body.orx .bgx-tabs button.on{color:#0B7B77;box-shadow:inset 0 -2px 0 #0B7B77}
 /* tautan di aplikasi (bukan dokumen) */
 body.orx .ov-p h3 .r a,body.orx .linkbtn{color:#0B7B77}
 }
+/* v2.23 Buat Invoice satu halaman (gaya Oracle, layar ≥ 1000 px): formulir kiri, pratinjau dokumen kanan */
+.ivprev-tg{display:none!important}
+@media screen and (min-width:1000px){
+body.orx.buatw.ivone:not(.full):not(.stack) #app{grid-template-columns:minmax(600px,54%) minmax(0,1fr)}
+body.orx.buatw.ivone.ivnoprev:not(.full):not(.stack) #app{grid-template-columns:minmax(0,1fr)}
+body.orx.buatw.ivone.ivnoprev main{display:none}
+body.orx.buatw.ivone .ivprev-tg{display:flex!important}
+body.orx.buatw.ivone #stInv,body.orx.buatw.ivone #ivNav{display:none}
+body.orx.buatw.ivone #act-buat{order:-1;box-shadow:0 2px 6px rgba(0,0,0,.06);border-bottom:1px solid #D6DCDC;padding:10px 18px}
+body.orx.buatw.ivone #act-buat .fxbar .sub{margin-left:0;background:#2E9A8B;border-color:#23806F}
+body.orx.buatw.ivone #act-buat .fxbar{justify-content:flex-end}
+body.orx.buatw.ivone #act-buat .fxbar>.ivprev-tg{margin-right:auto}
+body.orx.buatw.ivone #mode-buat{background:#fff;padding:14px 22px 30px}
+body.orx.buatw.ivone #mode-buat .fx-hd h2{font-size:22px}
+body.orx.buatw.ivone #mode-buat fieldset.stp{background:none;border:0;border-radius:0;box-shadow:none;padding:0 0 6px;margin:0 0 14px}
+body.orx.buatw.ivone #mode-buat fieldset.stp>legend{font-size:15px;font-weight:400;color:#0B7B77;border-bottom:1px solid #D6DCDC;padding:0 0 5px;margin:0 0 10px}
+body.orx.buatw.ivone #mode-buat fieldset.stp>legend>i{display:none}
+body.orx.buatw.ivone #mode-buat .row>div:not(.row):not([hidden]):not(.hint),body.orx.buatw.ivone #mode-buat .row3>div:not([hidden]){display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;column-gap:10px}
+body.orx.buatw.ivone #mode-buat .row>div>label,body.orx.buatw.ivone #mode-buat .row3>div>label{text-align:right;margin:0;font-size:12px;color:#444;font-weight:400;line-height:1.25}
+body.orx.buatw.ivone #mode-buat .row,body.orx.buatw.ivone #mode-buat .row3{row-gap:8px;column-gap:18px;margin-bottom:8px}
+body.orx.buatw.ivone #mode-buat .row3{grid-template-columns:1fr 1fr}
+body.orx.buatw.ivone #mode-buat .row3>div:last-child{grid-column:1/-1;max-width:50%}
+body.orx.buatw.ivone #mode-buat input:not([type=checkbox]):not([type=radio]),body.orx.buatw.ivone #mode-buat select{padding:6px 8px;font-size:13px}
+body.orx.buatw.ivone #mode-buat .iv-sum{position:sticky;top:-14px;z-index:2;background:#F5F7F7;border:1px solid #D6DCDC;border-radius:4px;margin:0 0 14px}
+body.orx.buatw.ivone #mode-buat #grpProgres>.hint,body.orx.buatw.ivone #mode-buat #grpDpp>.hint,body.orx.buatw.ivone #mode-buat .note#noNote{margin-left:128px}
+body.orx.buatw.ivone #tabsBar{position:relative;padding-top:40px;background:#fff}
+body.orx.buatw.ivone #tabsBar:before{content:"Pratinjau Dokumen";position:absolute;left:16px;top:10px;font-size:16px;color:#0B7B77}
+body.orx.buatw.ivone main{border-left:1px solid #D6DCDC}
+}
 /* v2.23 Ringkasan: kolom "Pekerjaan tertunda" (kiri) & "Tugas" (kanan) */
 .ox3{display:grid;grid-template-columns:196px minmax(0,1fr) 210px;gap:18px;align-items:start}
 @media(min-width:1680px){.ov.ov2.oxw{max-width:1960px}}
@@ -1383,10 +1412,10 @@ body.orx .ov-p h3 .r a,body.orx .linkbtn{color:#0B7B77}
         <legend><i>2</i>Nilai tagihan</legend>
         <div class="row">
           <div><label for="fJenis">Jenis tagihan</label><select id="fJenis"><option value="PROGRES">Progres / termin</option><option value="UANG MUKA">Uang muka</option><option value="RETENSI">Pencairan retensi</option><option value="LAINNYA">Lainnya</option></select></div>
-          <div class="row" style="gap:6px"><div><label for="fProgKe">Progres ke-</label><input id="fProgKe" inputmode="numeric"></div><div><label for="fTermin">Termin ke-</label><input id="fTermin" inputmode="numeric"></div></div>
+          <div class="row" style="gap:6px"><div><label for="fProgKe">Progres ke-</label><input id="fProgKe" inputmode="numeric"></div><div><label for="fTermin">Termin (pembayaran) ke-</label><input id="fTermin" inputmode="numeric"></div></div>
         </div>
         <div id="grpProgres">
-          <div class="row"><div><label for="fProgres">Nilai progres invoice ini (Rp)</label><input id="fProgres" inputmode="decimal" class="num"></div><div><label for="fPct">atau % dari kontrak</label><input id="fPct" inputmode="decimal" placeholder="%"></div></div>
+          <div class="row"><div><label for="fProgres">Nilai progres (Rp)</label><input id="fProgres" inputmode="decimal" class="num"></div><div><label for="fPct">atau % dari kontrak</label><input id="fPct" inputmode="decimal" placeholder="%"></div></div>
           <div class="hint" id="pctInfo"></div>
         </div>
         <div id="grpDpp" hidden>
@@ -1561,7 +1590,7 @@ body.orx .ov-p h3 .r a,body.orx .linkbtn{color:#0B7B77}
       <!-- v2.9.3: alasan revisi diminta lewat jendela saat menyimpan invoice yang sudah ada (revDlg) -->
       <div id="revBox" hidden><input id="fAlasan" type="hidden"></div>
       <div class="status" id="saveStatus"></div>
-      <div class="fxbar"><button class="btn" id="btnSave" type="button">Simpan</button>
+      <div class="fxbar"><button class="btn ivprev-tg" id="btnPrevTg" type="button">Sembunyikan pratinjau</button><button class="btn" id="btnSave" type="button">Simpan</button>
         <div class="prm"><button class="btn" id="btnPrintM" type="button">Cetak ▾</button><div class="prm-dd" id="prmDd" hidden><button type="button" id="btnPInv">Invoice</button><button type="button" id="btnPKw">Kwitansi</button><button type="button" id="btnPBap">BAP</button><button type="button" id="btnPPs">Payment Summary</button><button type="button" id="btnPAll">Semua dokumen</button></div></div>
         <button class="btn primary sub" id="btnSaveSub" type="button"><svg class="ic"><use href="#i-send"/></svg>Simpan &amp; ajukan pengesahan</button>
         <div class="prm" id="newInvWrap" hidden><button class="btn newinv" id="btnNewInv" type="button">＋ Invoice baru ▾</button><div class="prm-dd newdd" id="newDd" hidden><button type="button" id="btnNewBlank"><b>＋ Invoice baru (kosong)</b><small id="newBlankSub">mulai dari langkah 1</small></button><button type="button" id="btnNewSame"><b>＋ Termin berikutnya proyek ini</b><small id="newSameSub">pelanggan, proyek & pola uraian sudah terisi</small></button></div></div></div>
@@ -1986,22 +2015,26 @@ function polaSave() {
   if (!S.npp) return; var n = $('polaNote'); n.textContent = 'Menyimpan…';
   call('apiMasterSave', ['PRO', S.npp, { pola_uraian: S.pola || '', pola_kw: S.kwBeda && S.kwAuto === false ? '' : (S.polaKw || '') }, ''], function () { var p = pro(); if (p) p.pola_uraian = S.pola || ''; n.textContent = '✓ tersimpan — invoice berikutnya proyek ini memakainya'; toast('Pola uraian disimpan untuk ' + S.npp + '.'); }, function (e) { n.textContent = ''; toast(e.message || e); });
 }
+/** v2.23 tema Oracle (layar ≥ 1000 px): Buat Invoice satu halaman — semua bagian tampil sekaligus, tanpa langkah 1–4 */
+function ivOne() { return typeof orxOn === 'function' && orxOn() && window.innerWidth >= 1000; }
 function ivGo(n) { IVSTEP = Math.max(1, Math.min(4, n)); update(); var sc = $('mode-buat'); if (sc) sc.scrollTop = 0; }
 function ivSteps(ok, nErr) {
   var p = pro(), d1 = !!(p && S.tgl && S.digit), d2 = !!(ok && !nErr), d3 = !!(S.judul && !/…/.test(S.judul)), done = [d1, d2, d3, SAVED];
   document.querySelectorAll('#stInv [data-ivs]').forEach(function (el, k) { el.className = (done[k] ? 'dn' : '') + (IVSTEP === k + 1 ? ' on cu' : ''); });
-  document.querySelectorAll('#mode-buat [data-ivstep]').forEach(function (f) { f.hidden = +f.dataset.ivstep !== IVSTEP || (f.id === 'grpBap' && (p ? p.template : '') !== 'FAJARPUTERA') || (f.id === 'grpPs' && !(p && isMip())); });
+  var one = ivOne(); document.body.classList.toggle('ivone', one);
+  document.querySelectorAll('#mode-buat [data-ivstep]').forEach(function (f) { f.hidden = (!one && +f.dataset.ivstep !== IVSTEP) || (f.id === 'grpBap' && (p ? p.template : '') !== 'FAJARPUTERA') || (f.id === 'grpPs' && !(p && isMip())); });
   var c = CUR, sm = $('ivSum');
   sm.innerHTML = c && p ? (c.progres !== undefined ? '<div>Progres<b>' + nfDot(c.progres) + '</b></div>' : '') + (c.umk ? '<div>− UM<b>' + nfDot(c.umk) + '</b></div>' : '') + '<div>DPP<b>' + nfDot(c.dpp) + '</b></div><div>+ PPN<b>' + nfDot(c.ppn) + '</b></div>' +
     (c.retensi && c.retPos === 'AKHIR' ? '<div>− Retensi ditahan<b>' + nfDot(c.retensi) + '</b></div>' : '') + '<div>− PPh<b>' + nfDot(c.pph) + '</b></div><div class="k">Kas diharapkan<b>' + nfDot((c.netto || 0) + (c.ppn || 0) - (c.pph || 0)) + '</b></div>' +
     (nErr ? '<div style="color:#B42318;font-weight:700;align-self:center">⛔ ' + plural(nErr, 'kesalahan') + '</div>' : '') : '';
   $('ivToks').innerHTML = IV_TOKS.map(function (t) { return '<button type="button" data-ivt="' + t[0] + '">+ ' + t[1] + '</button>'; }).join('');
   document.querySelectorAll('#ivToks [data-ivt]').forEach(function (b) { b.onclick = function () { var ta = $('fPola'), a = ta.selectionStart || ta.value.length, z = ta.selectionEnd || a; ta.value = ta.value.slice(0, a) + (a && ta.value[a - 1] !== ' ' ? ' ' : '') + b.dataset.ivt + ' ' + ta.value.slice(z); S.pola = ta.value; S.judulAuto = true; SAVED = false; update(); ta.focus(); }; });
-  if (IVSTEP === 3 && !S.pola && p && !$('fPola').value) $('fPola').placeholder = 'Belum ada pola — teks otomatis dipakai. Contoh: Tagihan {jenis} Ke-{progres} (Pembayaran ke-{termin}/Termin {termin}) {deskripsi} sesuai {bapp} tanggal {tglbapp}';
+  if ((IVSTEP === 3 || one) && !S.pola && p && !$('fPola').value) $('fPola').placeholder = 'Belum ada pola — teks otomatis dipakai. Contoh: Tagihan {jenis} Ke-{progres} (Pembayaran ke-{termin}/Termin {termin}) {deskripsi} sesuai {bapp} tanggal {tglbapp}';
   var L = INVCHK || [], nW = L.filter(function (x) { return x.lvl === 'W'; }).length;
-  if (IVSTEP === 4) $('ivReviewBox').innerHTML = !p || !c ? '<div class="note">Selesaikan langkah 1–3 terlebih dahulu.</div>' : '<div class="iv-rv">' + [['Pelanggan · proyek', esc((S.pelanggan || '') + ' · ' + p.npp + ' ' + (p.singkat || ''))], ['No. invoice · tanggal', esc(nomorStr()) + ' · ' + esc(tg(S.tgl))], ['Tagihan', esc(S.invke || S.jenis)], ['DPP + PPN = total', nfDot(c.dpp) + ' + ' + nfDot(c.ppn) + ' = <b>' + nfDot(c.total) + '</b>'], ['Nilai yang harus dibayar (tercetak)', 'Rp ' + nfDot(c.bayar)], ['Uraian invoice', esc(S.judul)]].concat(S.kwBeda ? [['Uraian kwitansi', esc(S.judulKw || '')]] : []).concat([['Pemeriksaan', nErr ? '<span style="color:#B42318">⛔ ' + plural(nErr, 'kesalahan') + ' — kembali dan perbaiki</span>' : nW ? '⚠ ' + plural(nW, 'peringatan') + ' (alasan diminta saat menyimpan)' : '✓ semua lolos']]).map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div><div class="note" style="margin-top:8px">Periksa invoice, kwitansi dan faktur pajak di sebelah kanan, lalu gunakan <b>Simpan</b> atau <b>Simpan &amp; ajukan pengesahan</b> di bawah.</div>';
+  if (IVSTEP === 4 || one) $('ivReviewBox').innerHTML = !p || !c ? '<div class="note">Selesaikan langkah 1–3 terlebih dahulu.</div>' : '<div class="iv-rv">' + [['Pelanggan · proyek', esc((S.pelanggan || '') + ' · ' + p.npp + ' ' + (p.singkat || ''))], ['No. invoice · tanggal', esc(nomorStr()) + ' · ' + esc(tg(S.tgl))], ['Tagihan', esc(S.invke || S.jenis)], ['DPP + PPN = total', nfDot(c.dpp) + ' + ' + nfDot(c.ppn) + ' = <b>' + nfDot(c.total) + '</b>'], ['Nilai yang harus dibayar (tercetak)', 'Rp ' + nfDot(c.bayar)], ['Uraian invoice', esc(S.judul)]].concat(S.kwBeda ? [['Uraian kwitansi', esc(S.judulKw || '')]] : []).concat([['Pemeriksaan', nErr ? '<span style="color:#B42318">⛔ ' + plural(nErr, 'kesalahan') + ' — kembali dan perbaiki</span>' : nW ? '⚠ ' + plural(nW, 'peringatan') + ' (alasan diminta saat menyimpan)' : '✓ semua lolos']]).map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div><div class="note" style="margin-top:8px">Periksa invoice, kwitansi dan faktur pajak di sebelah kanan, lalu gunakan <b>Simpan</b> atau <b>Simpan &amp; ajukan pengesahan</b> ' + (one ? 'di atas' : 'di bawah') + '.</div>';
   var nx = { 1: 'Lanjut: nilai →', 2: 'Lanjut: uraian →', 3: 'Lanjut: pratinjau & simpan →' }[IVSTEP];
   $('ivNav').innerHTML = (IVSTEP > 1 ? '<button class="btn" type="button" data-ivn="' + (IVSTEP - 1) + '">← Kembali</button>' : '<span></span>') + (nx ? '<button class="btn primary" type="button" data-ivn="' + (IVSTEP + 1) + '"' + ((IVSTEP === 1 && !d1) || (IVSTEP === 2 && nErr) ? ' disabled' : '') + '>' + esc(nx) + '</button>' : '');
+  if (one) $('ivNav').innerHTML = '';
   document.querySelectorAll('#ivNav [data-ivn]').forEach(function (b) { b.onclick = function () { ivGo(+b.dataset.ivn); }; });
   if (IVSTEP === 4 || IVSTEP === 3) { var tb = { 3: 'inv', 4: 'inv' }; }
 }
@@ -2066,9 +2099,9 @@ function update() {
     : 'Nilai kontrak (termasuk adendum) Rp ' + nfDot(kNet) + (num(S.dpp) ? ' · uang muka ini = <b>' + (Math.round(num(S.dpp) / kNet * 10000) / 100).toString().replace('.', ',') + '%</b> dari kontrak' : '');
   $('fPpnRetAls').hidden = !(retAkhirPpn(p) && S.jenis === 'RETENSI' && S.ppnOn !== false);
   $('lblDpp').textContent = tpl === 'FAJARPUTERA' ? 'Tagihan saat ini (Rp, belum termasuk PPN)' : (S.jenis === 'RETENSI' ? 'Nilai retensi yang ditagih (Rp)' : 'Nilai tagihan / DPP (Rp)');
-  $('grpBap').hidden = tpl !== 'FAJARPUTERA' || IVSTEP !== 2; $('tabBap').hidden = tpl !== 'FAJARPUTERA'; $('btnPBap').hidden = tpl !== 'FAJARPUTERA';
+  $('grpBap').hidden = tpl !== 'FAJARPUTERA' || (IVSTEP !== 2 && !ivOne()); $('tabBap').hidden = tpl !== 'FAJARPUTERA'; $('btnPBap').hidden = tpl !== 'FAJARPUTERA';
   var mip = isMip();
-  $('grpPs').hidden = !mip || IVSTEP !== 2; $('tabPs').hidden = !mip; $('btnPPs').hidden = !mip;
+  $('grpPs').hidden = !mip || (IVSTEP !== 2 && !ivOne()); $('tabPs').hidden = !mip; $('btnPPs').hidden = !mip;
   if (mip) { $('fPsDesc').placeholder = psDescAuto() || 'otomatis dari invoice'; $('psNote').innerHTML = (p && !String(p.kontrak || '').trim() ? '<span style="color:#B42318">No. kontrak proyek masih kosong di Master Proyek — PO No. / Contract No. akan kosong.</span> ' : '') + (S.psPeriode ? '' : '<span style="color:#9A5B00">Periode belum diisi.</span> ') + 'Description dikosongkan = otomatis. Dokumen ikut tercetak di "Semua dokumen".'; }
   if (DOC === 'bap' && tpl !== 'FAJARPUTERA') setDoc('inv');
   if (DOC === 'ps' && !mip) setDoc('inv');
@@ -3227,7 +3260,7 @@ function setMode(m) {
   if (m === 'exec') m = 'dashboard'; // v2.14: Ringkasan Eksekutif digabung ke Ringkasan
   if (B && B.access && B.access.viewer && ['dashboard', 'plan', 'dok', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'dashboard';
   if (B && B.access && !B.access.maker && !B.access.viewer && ['setuju', 'plan', 'dashboard', 'dok', 'exec', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'setuju';
-  MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar');
+  MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar'); document.body.classList.toggle('buatw', m === 'buat');
   document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'tt' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('fpmWrap').hidden = m !== 'fpm'; $('ttWrap').hidden = m !== 'tt'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
   $('kpiBar').hidden = m !== 'setuju';
   $('mode-buat').hidden = m !== 'buat'; $('mode-buka').hidden = m !== 'buka'; $('mode-bayar').hidden = m !== 'bayar'; $('mode-setuju').hidden = m !== 'setuju'; $('mode-dok').hidden = m !== 'dok'; $('mode-tbayar').hidden = m !== 'tbayar'; $('mode-surat').hidden = m !== 'surat'; $('act-surat').hidden = m !== 'surat';
@@ -8488,6 +8521,11 @@ function oxTasks() {
     h += '<h5>' + esc(n.t) + '</h5>' + n.items.map(function (it) { return '<a data-oxgo="' + esc(it[0]) + '">' + esc(it[2]) + '</a>'; }).join(''); });
   return h + (lain.length ? '<h5>Lainnya</h5>' + lain.map(function (x) { return '<a data-oxgo="' + esc(x[0]) + '">' + esc(x[1]) + '</a>'; }).join('') : '') + '</div>';
 }
+/* v2.23 Buat Invoice satu halaman: tombol sembunyikan/tampilkan pratinjau, & ganti tata letak bila lebar layar melewati batas */
+(function () {
+  var b = $('btnPrevTg'); if (b) b.onclick = function () { var on = document.body.classList.toggle('ivnoprev'); b.textContent = on ? 'Tampilkan pratinjau' : 'Sembunyikan pratinjau'; if (!on) try { fitZoom(); } catch (e) { } };
+  window.addEventListener('resize', function () { if (document.body.classList.contains('buatw') && ivOne() !== document.body.classList.contains('ivone')) try { update(); } catch (e) { } });
+})();
 function oxGo(g) { if (!g) return; if (/^act:/.test(g)) return navAct(g.substring(4)); setMode(g); }
 /** dipanggil ovRender setelah isi Ringkasan dipasang: bungkus isi (selain judul) ke tata letak 3 kolom */
 function oxDash() {
