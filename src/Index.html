@@ -476,7 +476,8 @@ button .bgspin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(25
 body.full #app{grid-template-columns:1fr}body.full aside,body.full #tabsBar,body.full #stage{display:none!important}
 #ovWrap{flex:1;overflow:auto;background:#EEF2F6}
 #lstWrap{flex:1;overflow:auto;background:#EEF2F6}
-body.full.stack #stage{display:flex!important}body.full.stack #ovWrap,body.full.stack #planWrap,body.full.stack #execWrap,body.full.stack #closeWrap,body.full.stack #mdWrap,body.full.stack #custWrap,body.full.stack #kpWrap,body.full.stack #bgWrap,body.full.stack #fpWrap,body.full.stack #fpmWrap,body.full.stack #ttWrap,body.full.stack #lstWrap,body.full.stack #dokWrap{display:none!important}
+#apWrap{flex:1;overflow:auto;background:#F5F7F7}
+body.full.stack #stage{display:flex!important}body.full.stack #apWrap,body.full.stack #ovWrap,body.full.stack #planWrap,body.full.stack #execWrap,body.full.stack #closeWrap,body.full.stack #mdWrap,body.full.stack #custWrap,body.full.stack #kpWrap,body.full.stack #bgWrap,body.full.stack #fpWrap,body.full.stack #fpmWrap,body.full.stack #ttWrap,body.full.stack #lstWrap,body.full.stack #dokWrap{display:none!important}
 .mdk-p{display:inline-block;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap}.mdk-p.pg{background:#E3F5EA;color:#17733F}.mdk-p.pr{background:#FDE2E2;color:#B42318}.mdk-p.pb{background:#E4EEFA;color:#1F5BA8}.mdk-p.pz{background:#EEF1F5;color:#5B6B80}
 .mdk td small{display:block;color:#6A7A8E;font-size:11px}.mdk tr.mdk-x td{color:#94A3B8;text-decoration:line-through}.mdk-n{color:#B42318;font-weight:700;font-size:12px}.mdk-del{color:#B42318;text-decoration:none;font-weight:800;margin-left:4px}
 .mdk-seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.mdk-seg button{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#4A5A6E;cursor:pointer}.mdk-seg button.on{background:#0F6E78;border-color:#0F6E78;color:#fff}
@@ -1277,6 +1278,11 @@ body.orx #ovWrap,body.orx #planWrap,body.orx #execWrap,body.orx #closeWrap,body.
 .oxr-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}.oxr-cal b{font-weight:600;color:#6B7676;padding:4px 0}.oxr-cal span{padding:6px 0;border-radius:3px;color:#333}.oxr-cal span.w{color:#AAB3B3}
 .oxr-cal span.h{background:#E7F4F2;color:#0B7B77;font-weight:700;cursor:pointer}.oxr-cal span.hr{background:#FBE3E5;color:#B0122B;font-weight:700;cursor:pointer}.oxr-cal span.j{text-decoration:underline;text-decoration-color:#7C3AED;text-decoration-thickness:2px;cursor:pointer}.oxr-cal span.t{outline:2px solid #2E9A8B}
 .oxr .ov-srch{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #C4CCCC;border-radius:4px;padding:0 10px;margin-bottom:12px;color:#6B7676}.oxr .ov-srch svg{width:16px;height:16px;flex:none}.oxr .ov-srch input{border:0;padding:10px 0;outline:0;background:none;flex:1;min-width:0;font:inherit}
+body.orx.full[data-m=setuju]:not(.stack) main{display:flex}body.orx.full[data-m=setuju]:not(.stack) aside{display:none}
+.oxr-k.oxr-k4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:720px){.oxr-k.oxr-k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.oxr-tabs{display:flex;gap:22px;border-bottom:1px solid #D6DCDC;margin:0 -18px 12px;padding:0 18px;overflow-x:auto}.oxr-tabs button{border:0;background:none;font:inherit;font-weight:600;color:#444;padding:12px 0 9px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}.oxr-tabs button.on{color:#0B7B77;border-bottom-color:#2E9A8B}.oxr-tabs em{font-style:normal;background:#EEF1F1;border-radius:9px;padding:0 7px;margin-left:5px;font-size:11.5px;color:#556}.oxr-tabs button.on em{background:#E7F4F2;color:#0B7B77}
+.oxr-tool{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.oxr-tool input{border:1px solid #C4CCCC;border-radius:4px;padding:7px 10px;font:inherit;width:300px!important;max-width:100%;flex:none}.oxr-tool select{width:auto!important;flex:none}.oxr-tool .sp{flex:1}
+.oxr-t tr[data-open]{cursor:pointer}.oxr-t tr[data-open]:hover td{background:#F2F8F7}.oxr-kp.oxr-or b{color:#B26B00}.oxr-b.p{background:#2E9A8B;border-color:#23806F;color:#fff}.oxr-b.p:hover{background:#23806F}.oxr-b:disabled{opacity:.6;cursor:default}.oxr-ap .note{margin:0 0 12px}
 .oxr-lg{display:flex;gap:14px;font-size:12px;color:#555;margin:0 0 6px}.oxr svg{display:block;width:100%;height:auto}
 @media (max-width:1180px){.oxr-k{grid-template-columns:repeat(3,minmax(0,1fr))}.oxr-g.g21,.oxr-g.g11{grid-template-columns:minmax(0,1fr)}.oxr-g.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.oxr{padding:12px 12px 30px}.oxr-k{grid-template-columns:repeat(2,minmax(0,1fr))}.oxr-g.g3{grid-template-columns:minmax(0,1fr)}.oxr-kp b{font-size:20px}.oxr-t td:first-child{min-width:170px}.oxr-cal span{padding:5px 0}.oxr-hd .sp{display:none}.oxr-hd>div:first-child{flex-basis:100%}}
@@ -1754,6 +1760,7 @@ body.orx.buatw.ivone main{border-left:1px solid #D6DCDC}
     <div id="mSum"></div>
     <div class="stage" id="stage"><div class="sheetwrap" id="sheetwrap"></div></div>
     <div id="ovWrap" hidden></div>
+    <div id="apWrap" hidden></div>
     <div id="planWrap" hidden></div>
     <div id="execWrap" hidden></div>
     <div id="closeWrap" hidden></div>
@@ -2039,7 +2046,7 @@ function rMk(role) { return /^PEMBUAT/.test(role || '') || (isCoord() && CVIEW =
 function rAp(role) { return /^PENYETUJU/.test(role || '') || isCoord(); }
 function coordSwitch(v) {
   if (!isCoord() || v === CVIEW) return; CVIEW = v; try { localStorage.setItem('arCoordView', v); } catch (e) { }
-  if (STACK) closePackage(); coordFix(B); applyAccess(); setMode(v === 'sh' ? 'setuju' : 'dashboard'); toast('Tampilan ' + (v === 'sh' ? 'Section Head' : 'AR') + ' aktif.');
+  if (STACK) closePackage(); coordFix(B); applyAccess(); setMode(v === 'sh' && !orxOn() ? 'setuju' : 'dashboard'); toast('Tampilan ' + (v === 'sh' ? 'Section Head' : 'AR') + ' aktif.');
 }
 var S = {};              // status form
 var CUR = null;          // hasil hitung terakhir
@@ -2083,7 +2090,7 @@ function nextDigit(year) { var mx = 0; B.invoices.forEach(function (i) { var m =
 function boot() {
   call('apiBootstrap', [], function (b) {
     B = coordFix(b); orxApply(); try { pwOx(); } catch (e) { } checkEngineVersion(); srBadge(); fillPelanggan(); resetForm(); renderList(); fillOpenList(); renderSetuju(); renderPayRows();
-    applyAccess(); setMode(B.access && B.access.viewer ? 'dashboard' : B.access && B.access.maker ? 'dashboard' : 'setuju'); showRecovery();
+    applyAccess(); setMode(B.access && B.access.viewer ? 'dashboard' : B.access && B.access.maker ? 'dashboard' : orxOn() ? 'dashboard' : 'setuju'); showRecovery();
     if (RUN && google.script.url && (B.access.viewer || B.access.approver)) try { google.script.url.getLocation(function (l) { if (l && l.parameter && /^manaj|^exec/i.test(l.parameter.v || '')) setMode('exec'); }); } catch (e) { }
     if (RUN && google.script.url) try { google.script.url.getLocation(function (l) { var q = (l && l.parameter) || {}; if (q.go) navRoute(q); }); } catch (e) { }
     $('pTgl').value = today(); $('kTgl').value = today();
@@ -3394,7 +3401,8 @@ function setMode(m) {
   if (m === 'kp' && MODE !== 'kp' && typeof KP !== 'undefined') { if (!KP.toCard) { KP.view = 'list'; KP.tv = ''; } KP.toCard = false; }
   MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar'); document.body.classList.toggle('buatw', m === 'buat');
   document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'tt' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('fpmWrap').hidden = m !== 'fpm'; $('ttWrap').hidden = m !== 'tt'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
-  $('kpiBar').hidden = m !== 'setuju';
+  if (m === 'setuju' && orxOn()) document.body.classList.add('full'); $('apWrap').hidden = !(m === 'setuju' && orxOn()); // v2.25 Persetujuan gaya Oracle: satu halaman daftar
+  $('kpiBar').hidden = m !== 'setuju' || orxOn();
   $('mode-buat').hidden = m !== 'buat'; $('mode-buka').hidden = m !== 'buka'; $('mode-bayar').hidden = m !== 'bayar'; $('mode-setuju').hidden = m !== 'setuju'; $('mode-dok').hidden = m !== 'dok'; $('mode-tbayar').hidden = m !== 'tbayar'; $('mode-surat').hidden = m !== 'surat'; $('act-surat').hidden = m !== 'surat';
   if (STACK && m !== 'setuju') closePackage();
   $('act-buat').hidden = m !== 'buat' || STACK; $('act-bayar').hidden = m !== 'bayar' || STACK;
@@ -3521,7 +3529,7 @@ function bind() {
   var openFrom = function (e) { var b = e.target.closest('[data-open]'); if (!b) return; var x = b.dataset.open.split('|'), sb = e.target.closest('[data-sub]');
     if (sb) { if (submitPkg._busy) { toast('Masih mengajukan dokumen sebelumnya…'); return; } sb.disabled = true; sb.textContent = 'Membuka…'; AP_NEXT = false; openPackage(x[0], x.slice(1).join('|'), false, function () { if (MODE === 'setuju') apRender(); submitPkg(); }); return; }
     openPackage(x[0], x.slice(1).join('|')); };
-  ['mode-setuju', 'mode-bayar', 'mode-buka', 'mode-tbayar'].forEach(function (id) { $(id).addEventListener('click', openFrom); });
+  ['mode-setuju', 'mode-bayar', 'mode-buka', 'mode-tbayar', 'apWrap'].forEach(function (id) { $(id).addEventListener('click', openFrom); });
   $('sheetwrap').addEventListener('click', function (e) { if (MODE === 'setuju' && !STACK && e.target.closest('.ape')) openFrom(e); });
 }
 
@@ -5414,9 +5422,15 @@ window.addEventListener('resize', function () { ddClose(); }); document.addEvent
 function ddClose() { document.querySelectorAll('.tb-dd').forEach(function (d) { d.hidden = true; }); }
 function bindTop() {
   document.addEventListener('click', function (e) { if (!e.target.closest('.tb-dd')) ddClose(); });
-  $('tbBell').onclick = function () { var pp = planPending(); if (pp.length) { PLAN.ref = pp[0].ref; setMode('plan'); return; } setMode(B && B.access && B.access.viewer ? 'dashboard' : 'setuju'); };
+  $('tbBell').onclick = function () { var pp = planPending(); if (pp.length) { PLAN.ref = pp[0].ref; setMode('plan'); return; } setMode(B && B.access && B.access.viewer ? 'dashboard' : orxOn() && B && B.access && !B.access.maker && !apModel().k.tunggu ? 'dashboard' : 'setuju'); };
+}
+/** v2.25 tema Oracle: menu Persetujuan Section Head hanya tampil bila ada permintaan menunggu (dokumen lain disahkan lewat TTD basah) */
+function apNavVis(ap) {
+  if (!B || !B.access) return; var hide = orxOn() && !B.access.maker && !B.access.viewer && !ap && MODE !== 'setuju';
+  document.querySelectorAll('#tbNav [data-mode="setuju"],#mNav [data-mode="setuju"]').forEach(function (el) { el.style.display = hide ? 'none' : ''; });
 }
 function navShow(m) {
+  try { if (B && B.access && !B.access.maker) apNavVis(apModel().k.tunggu); } catch (e) { }
   document.querySelectorAll('#tbNav .tb-it').forEach(function (b) {
     var on = b.dataset.mode === m || (b.dataset.g && NAV.some(function (n) { return n.g === b.dataset.g && n.items.some(function (it) { return it[0] === m; }); }));
     b.classList.toggle('on', !!on);
@@ -5472,6 +5486,7 @@ function navBadges() {
   var maker = !!(B.access && B.access.maker), A = apModel(), sr = ((B.suratAlerts) || []).filter(function (a) { return a.perlu; }).length;
   var ap = maker ? A.k.belum + A.k.ulang : A.k.tunggu, dk = maker ? (B.hoOld || 0) + (+B.today.slice(8, 10) <= 10 ? dokPending() : 0) + ap : 0, pl = planPending().length; // v2.10: angka Tutup Buku hanya yang mendesak (serah terima > 3 hari, dokumen bulanan di awal bulan, pengajuan tertunda)
   [['apBadge', ap], ['dokBadge', dk], ['planBadge', pl], ['colBadge', pl + sr + ttPerlu()], ['srBadge', sr], ['ttBadge', ttPerlu()], ['apBadgeM', ap], ['dokBadgeM', dk], ['hoBadge', maker ? B.hoPending || 0 : 0], ['bgBadge', B.bg && B.bg.exp ? B.bg.exp.length : 0], ['fpBadge', (FPX.rows ? FPX.rows.filter(fpPerlu).length : 0) + (FPM.rows ? FPM.rows.filter(fpmPerlu).length : 0)]].forEach(function (x) { var el = $(x[0]); if (el) { el.hidden = !x[1]; el.textContent = x[1]; } });
+  apNavVis(ap);
   $('tbBellDot').hidden = !ap && !pl;
   $('tbBell').title = pl ? planPending()[0].t : ap ? (maker ? ap + ' perlu diajukan' : ap + ' menunggu keputusan Anda') : 'Tidak ada yang perlu ditindaklanjuti';
 }
@@ -5708,6 +5723,7 @@ function lblEn(s) {
 function apAge(t) { var d = dayDiff(t, B.today); return '<span class="age ' + (d > 2 ? 'o' : 'n') + '">' + (d <= 0 ? 'hari ini' : d + ' hari') + '</span>'; }
 /* v2.14 panel kanan Persetujuan saat belum ada yang dipilih: ringkasan antrean semua jenis dokumen (bisa langsung diklik) */
 function apEmpty() {
+  if (orxOn()) return;
   var w = $('sheetwrap'); if (!w || !B || STACK) return; sheetReset();
   var M = apModel(), T = M.T, maker = M.maker, all = [];
   AP_TABS.forEach(function (t) { var x = T[t[0]]; if (maker) { x.ulang.forEach(function (it) { all.push([0, 'ulang', it, t[1]]); }); x.belum.forEach(function (it) { all.push([1, 'belum', it, t[1]]); }); } x.tunggu.forEach(function (it) { all.push([maker ? 2 : 0, 'tunggu', it, t[1]]); }); });
@@ -5746,6 +5762,7 @@ function apSorted(L) {
   return L.slice().sort(function (a, b) { return srt === 'big' ? (b.nilai || 0) - (a.nilai || 0) : srt === 'new' ? (a.t < b.t ? 1 : -1) : (a.t < b.t ? -1 : 1); });
 }
 function apRender() {
+  if (orxOn() && $('apWrap')) return apOx();
   var M = apModel(), T = M.T, maker = M.maker, cnt = function (t) { var x = T[t]; return maker ? x.belum.length + x.ulang.length + x.tunggu.length : x.tunggu.length; };
   if (!AP_TAB || (!cnt(AP_TAB) && AP_TABS.some(function (t) { return cnt(t[0]); }))) AP_TAB = (AP_TABS.filter(function (t) { return cnt(t[0]); })[0] || AP_TABS[0])[0];
   $('apTabs').innerHTML = AP_TABS.map(function (t) { return '<button type="button" class="ap-tab' + (t[0] === AP_TAB ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + ' <em>' + cnt(t[0]) + '</em></button>'; }).join('');
@@ -5768,14 +5785,58 @@ function apRender() {
   $('histList').hidden = !AP_HIST;
   $('histList').innerHTML = AP_HIST ? (X.hist.length ? X.hist.slice(-20).reverse().map(function (it) { return apRow(it, 'hist'); }).join('') : '<div class="ap-empty">Belum ada riwayat.</div>') : '';
   $('apHistBtn').onclick = function () { AP_HIST = !AP_HIST; apRender(); };
-  if ($('apBasah')) $('apBasah').onclick = function () {
+  if ($('apBasah')) $('apBasah').onclick = apBasahClick;
+  apKpi(M);
+}
+function apBasahClick() {
     confirmDlg('Sahkan yang menunggu dengan TTD basah', 'Invoice, penerimaan dan kartu piutang yang menunggu akan dicatat sebagai <b>disahkan</b>; Section Head menandatangani lembar cetaknya (TTD basah). Pengajuan yang datanya berubah sejak diajukan dilewati.', 'Tandai disahkan', function () {
       var b = $('apBasah'); if (b) { b.disabled = true; b.textContent = 'Memproses…'; }
       call('apiSahkanTtdBasah', [], function (r) { toast(r.n + ' disahkan (TTD basah)' + (r.ubah ? ' · ' + r.ubah + ' dilewati (data berubah — ajukan ulang)' : '')); bgReports(); refreshAll(function () { apRender(); }); },
         function (e) { toast(e.message || e); apRender(); });
     });
-  };
-  apKpi(M);
+}
+/* v2.25 Persetujuan gaya Oracle: satu halaman daftar (angka utama, tab jenis, tabel); klik baris membuka lembar pengesahan lebar penuh */
+var AP_OXT = 'ALL', AP_OXQ = '', AP_OXS = 'old';
+function apOx() {
+  var w = $('apWrap'); if (!w || !B) return;
+  var M = apModel(), T = M.T, maker = M.maker, K = M.k, ym = B.today.substring(0, 7), lbl = {}, rows = [], hist = [];
+  AP_TABS.forEach(function (t) { lbl[t[0]] = t[1]; var x = T[t[0]];
+    if (maker) { x.ulang.forEach(function (it) { rows.push({ g: t[0], it: it, m: 'ulang' }); }); x.belum.forEach(function (it) { rows.push({ g: t[0], it: it, m: 'belum' }); }); }
+    x.tunggu.forEach(function (it) { rows.push({ g: t[0], it: it, m: 'tunggu' }); }); x.hist.forEach(function (it) { hist.push({ g: t[0], it: it, m: 'hist' }); }); });
+  if (AP_OXT !== 'ALL' && AP_OXT !== 'HIST' && !lbl[AP_OXT]) AP_OXT = 'ALL';
+  if (!lbl[AP_TAB]) AP_TAB = (AP_TABS.filter(function (t) { var x = T[t[0]]; return x.belum.length + x.ulang.length + x.tunggu.length; })[0] || AP_TABS[0])[0]; // dipakai apNextItem (Setujui & lanjut)
+  var cnt = function (g) { return rows.filter(function (r) { return g === 'ALL' || r.g === g; }).length; };
+  var L = AP_OXT === 'HIST' ? hist : rows.filter(function (r) { return AP_OXT === 'ALL' || r.g === AP_OXT; }), q = AP_OXQ.toUpperCase().trim(), ord = { ulang: 0, belum: 1, tunggu: 2, hist: 3 };
+  if (q) L = L.filter(function (r) { var it = r.it; return (it.title + ' ' + it.sub + ' ' + it.pel + ' ' + (it.id || '')).toUpperCase().indexOf(q) >= 0; });
+  var pw = function (r) { return String((r.it.a && r.it.a.putus_waktu) || r.it.t || ''); };
+  L = L.slice().sort(function (a, b) { if (AP_OXT === 'HIST') return pw(a) < pw(b) ? 1 : pw(a) > pw(b) ? -1 : 0; var x = a.it, y = b.it;
+    return AP_OXS === 'big' ? (y.nilai || 0) - (x.nilai || 0) : (maker && ord[a.m] - ord[b.m]) || (AP_OXS === 'new' ? (x.t < y.t ? 1 : -1) : (x.t < y.t ? -1 : 1)); });
+  var nAll = L.length; if (AP_OXT === 'HIST') L = L.slice(0, 60);
+  var dec = B.approvals.filter(function (a) { return String(a.putus_waktu || '').substring(0, 7) === ym && (a.status === 'DISETUJUI' || a.status === 'DITOLAK'); }), klik = dec.filter(function (a) { return !a.basah; }), nBasah = dec.length - klik.length;
+  var kp = function (l, v, s2, cls, t) { return '<div class="oxr-kp' + (cls ? ' ' + cls : '') + '"' + (t ? ' data-apx="' + t + '"' : '') + '><small>' + l + '</small><b>' + v + '</b><span>' + s2 + '</span></div>'; }, nf = function (v) { return rpShort(v).replace(' Miliar', ' M').replace(' juta', ' jt'); };
+  var bk = E.basahKinds(B.params || {}), x2 = '<div class="oxr oxr-ap"><div class="oxr-hd"><div><h2>Persetujuan</h2><p>' + (maker ? 'Ajukan dokumen ke Section Head' + (bk.length ? ' · ' + bk.map(function (k) { return ({ INV: 'invoice', PAY: 'penerimaan', KP: 'kartu piutang', REK: 'rekap', TUTUP: 'tutup manual', BATAL: 'pembatalan', REVP: 'revisi penerimaan' })[k]; }).join(', ') + ' disahkan lewat tanda tangan basah dan tercatat otomatis saat diajukan' : '') : 'Permintaan pengesahan dari AR · klik baris untuk membuka lembar pengesahan, lalu setujui atau kembalikan') + '</p></div></div>' + ($('whoBox') ? $('whoBox').innerHTML : '');
+  x2 += '<div class="oxr-k oxr-k4">' + (maker ?
+    kp('Belum diajukan', K.belum, nf(K.nBelum), K.belum ? 'oxr-or' : '') + kp('Perlu diajukan ulang', K.ulang, 'ditolak atau data berubah', K.ulang ? 'oxr-rd' : '') + kp('Menunggu Section Head', K.tunggu, nf(K.nTunggu)) + kp('Disahkan bulan ini', dec.length - dec.filter(function (a) { return a.status === 'DITOLAK'; }).length, nBasah ? nBasah + ' lewat tanda tangan basah' : 'semua lewat aplikasi', '', 'HIST') :
+    kp('Menunggu keputusan Anda', K.tunggu, nf(K.nTunggu)) + kp('Menunggu lebih dari 2 hari', K.lama, K.lama ? 'segera putuskan' : '—', K.lama ? 'oxr-or' : '') + kp('Diputuskan di aplikasi bulan ini', klik.length, nBasah ? 'tidak termasuk ' + nBasah + ' tanda tangan basah' : 'disetujui atau dikembalikan', '', 'HIST') + kp('Dikembalikan bulan ini', klik.filter(function (a) { return a.status === 'DITOLAK'; }).length, 'diajukan ulang oleh AR', '', 'HIST')) + '</div>';
+  var tabs = [['ALL', 'Semua', cnt('ALL')]].concat(AP_TABS.map(function (t) { return [t[0], t[1], cnt(t[0])]; })).concat([['HIST', 'Riwayat', hist.length]]);
+  x2 += '<div class="oxr-p"><div class="oxr-tabs">' + tabs.map(function (t) { return '<button type="button" data-apx="' + t[0] + '" class="' + (AP_OXT === t[0] ? 'on' : '') + '">' + t[1] + '<em>' + t[2] + '</em></button>'; }).join('') + '</div>';
+  var nb = 0; if (maker) AP_TABS.forEach(function (t) { nb += T[t[0]].tunggu.filter(function (it) { return bk.indexOf(it.kind) >= 0; }).length; });
+  x2 += '<div class="oxr-tool"><input id="apOxQ" placeholder="Cari pelanggan / nomor…" value="' + esc(AP_OXQ) + '">' + (AP_OXT === 'HIST' ? '' : '<select id="apOxS" class="oxr-b"><option value="old"' + (AP_OXS === 'old' ? ' selected' : '') + '>Terlama dulu</option><option value="new"' + (AP_OXS === 'new' ? ' selected' : '') + '>Terbaru dulu</option><option value="big"' + (AP_OXS === 'big' ? ' selected' : '') + '>Nilai terbesar dulu</option></select>') + '<span class="sp"></span>' +
+    (nb ? '<button type="button" class="oxr-b" id="apBasah">Tandai ' + nb + ' yang menunggu sebagai disahkan (TTD basah)</button>' : '') + '</div>';
+  var stc = function (r) { var it = r.it; if (r.m === 'belum') return ['y', 'belum diajukan']; if (r.m === 'ulang') return ['r', 'perlu diajukan ulang']; if (r.m === 'tunggu') return it.berubah ? ['r', 'data berubah'] : maker ? ['z', 'menunggu SH'] : ['y', 'menunggu'];
+    return it.a.status === 'DISETUJUI' ? ['g', it.a.basah ? 'disahkan · TTD basah' : 'disetujui'] : ['r', it.a.status === 'DITOLAK' ? 'dikembalikan' : it.a.status.toLowerCase()]; };
+  var pel = function (it) { return titleCaseS(it.pel || ''); }, subOf = function (it) { var p = pel(it); return it.why || String(it.sub || '').replace(p + ' · ', ''); };
+  if (!L.length) x2 += '<div class="oxr-empty" style="text-align:center;padding:30px 0"><b style="display:block;color:#1D6D3B;font-size:14px;margin-bottom:4px">✓ ' + (q ? 'Tidak ada yang cocok dengan pencarian.' : AP_OXT === 'HIST' ? 'Belum ada riwayat.' : maker ? 'Semua dokumen sudah diajukan dan diputuskan.' : 'Tidak ada permintaan yang menunggu keputusan Anda.') + '</b>' + (!q && !maker && AP_OXT !== 'HIST' ? 'Permintaan baru dari AR (tutup manual, pembatalan, revisi penerimaan) akan muncul di sini.' : '') + '</div>';
+  else x2 += '<div class="oxr-sc"><table class="oxr-t"><thead><tr><th>Jenis</th><th>Dokumen</th><th>Pelanggan</th><th class="n">Nilai</th><th>' + (AP_OXT === 'HIST' ? 'Diputuskan' : 'Tanggal') + '</th>' + (AP_OXT === 'HIST' ? '' : '<th class="n">Menunggu</th>') + '<th>Status</th>' + (maker && AP_OXT !== 'HIST' ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    L.map(function (r) { var it = r.it, s2 = stc(r), key = it.kind + '|' + it.ref, dd = r.m === 'tunggu' ? dayDiff(it.t, B.today) : 0;
+      return '<tr' + (it.kind ? ' data-open="' + esc(key) + '"' : '') + '><td>' + esc(lbl[r.g] || '') + '</td><td class="nw">' + nlA({ go: 'pkg', k: it.kind, ref: it.ref }, esc(it.title)) + '<small>' + esc(subOf(it)) + '</small></td><td>' + esc(pel(it)) + '</td><td class="n">' + nfDot(Math.round(it.nilai || 0)) + '</td><td class="nw">' + esc(tg(String(AP_OXT === 'HIST' ? pw(r) : it.t || '').substring(0, 10))) + '</td>' +
+        (AP_OXT === 'HIST' ? '' : '<td class="n' + (dd > 2 ? ' red' : '') + '">' + (r.m === 'tunggu' ? (dd <= 0 ? 'hari ini' : dd + ' hari') : '') + '</td>') + '<td><span class="oxr-s ' + s2[0] + '">' + s2[1] + '</span></td>' +
+        (maker && AP_OXT !== 'HIST' ? '<td class="nw">' + (r.m === 'belum' ? '<button type="button" class="oxr-b p" data-sub="1">Ajukan</button>' : r.m === 'ulang' ? '<button type="button" class="oxr-b" data-sub="1">Ajukan ulang</button>' : '') + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>' + (nAll > L.length ? '<div class="oxr-note">menampilkan ' + L.length + ' dari ' + nAll + ' terbaru</div>' : '');
+  w.innerHTML = x2 + '</div></div>';
+  w.querySelectorAll('[data-apx]').forEach(function (b) { b.onclick = function () { AP_OXT = b.dataset.apx; if (AP_OXT !== 'ALL' && AP_OXT !== 'HIST') AP_TAB = AP_OXT; apOx(); }; });
+  var qi = $('apOxQ'); qi.oninput = function () { AP_OXQ = qi.value; var c = qi.selectionStart; apOx(); var n = $('apOxQ'); n.focus(); try { n.setSelectionRange(c, c); } catch (e) { } };
+  if ($('apOxS')) $('apOxS').onchange = function () { AP_OXS = this.value; apOx(); };
+  if ($('apBasah')) $('apBasah').onclick = apBasahClick;
 }
 function apKpi(M) {
   var K = M.k, rata = K.ok ? (K.okHari / K.ok).toFixed(1).replace('.', ',') : '–', card = function (ic, cl, v, t, hl) { return '<div class="kpt' + (hl ? ' hl' : '') + '"><div class="ki ' + cl + '">' + ico(ic) + '</div><div><b>' + v + '</b><small>' + t + '</small></div></div>'; };
@@ -8903,7 +8964,7 @@ function ovRender(d) {
   if ($('ovRefresh')) $('ovRefresh').onclick = refreshReports;
   $('ovPrint').onclick = function () { var x = oldH.replace('class="ov ov2"', 'class="ov ov2 ovp"'); printHtml(x); };
   if (viewer) $('ovWrap').querySelectorAll('[data-ovgo^="ap:"],[data-ovgo=""],[data-ovinv]').forEach(function (el) { el.removeAttribute('data-ovgo'); el.removeAttribute('data-ovinv'); el.style.cursor = 'default'; });
-  $('ovWrap').querySelectorAll('[data-ovgo]').forEach(function (el) { el.onclick = function () { var g = el.dataset.ovgo; if (!g) return; if (g === 'sheet') { window.open(B.sheetUrl || '#', '_blank'); return; } if (/^ap:/.test(g)) { AP_TAB = g.substring(3); g = 'setuju'; } if (/^plan:/.test(g)) { PLAN.ref = g.substring(5); g = 'plan'; } if (g === 'md:ktr') { MD.tab = 'PRO'; MD.f = 'ktr'; MD.sel = ''; MD.edit = false; g = 'md'; } setMode(g); }; });
+  $('ovWrap').querySelectorAll('[data-ovgo]').forEach(function (el) { el.onclick = function () { var g = el.dataset.ovgo; if (!g) return; if (g === 'sheet') { window.open(B.sheetUrl || '#', '_blank'); return; } if (/^ap:/.test(g)) { AP_TAB = g.substring(3); AP_OXT = AP_TAB; g = 'setuju'; } if (/^plan:/.test(g)) { PLAN.ref = g.substring(5); g = 'plan'; } if (g === 'md:ktr') { MD.tab = 'PRO'; MD.f = 'ktr'; MD.sel = ''; MD.edit = false; g = 'md'; } setMode(g); }; });
   $('ovWrap').querySelectorAll('[data-ovinv]').forEach(function (el) { el.onclick = function () { setMode('setuju'); openPackage('INV', E.normInv(el.dataset.ovinv)); }; });
   try { oxDash(); } catch (e) { }
 }
