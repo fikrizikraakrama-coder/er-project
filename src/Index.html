@@ -7214,9 +7214,9 @@ function ttCopy(r, lbr, draf) {
   var d = r.d || {}, K = d.kepada || { nama: r.pelanggan, alamat: [] }, R = d.rows || [], L = d.lamp || {}, x = function (b) { return '[' + (b ? 'X' : '&nbsp;') + ']'; };
   var sap = R.length === 1 ? (R[0].sap ? esc(R[0].sap) + ' / ' + ttDmy(R[0].tgl) : '-') : 'lihat per baris';
   var nomor = r.nomor ? esc(r.nomor) : '<i class="tt-auto">otomatis saat cetak</i>', tgl = draf ? '<i class="tt-auto">tanggal cetak</i>' : ttDmy(r.tgl);
-  var me = (B.user || {}).nama || '';
+  var me = (B.user || {}).nama || '', pl = (B.pelanggan || []).filter(function (p) { return p.nama === r.pelanggan; })[0] || {}, kode = String(K.kode || pl.kode_bp || '').trim(); // kode pelanggan (BP) di SAP
   var h = '<div class="tt-c"><div class="tt-h"><b>TANDA TERIMA DOKUMEN</b><span>Cetakan ke- ' + (draf ? (+r.cetak || 0) + 1 : (+r.cetak || 1)) + '</span></div>';
-  h += '<div class="tt-g"><div class="tt-kv"><span>Kepada</span><span>:</span><span><b>' + esc(String(K.nama || '').toUpperCase()) + '</b>' + (K.alamat || []).map(function (a) { return '<br>' + esc(a); }).join('') + '</span></div>' +
+  h += '<div class="tt-g"><div class="tt-kv"><span>Kepada</span><span>:</span><span><b>' + esc(String(K.nama || '').toUpperCase()) + '</b>' + (kode ? '<br>(' + esc(kode) + ')' : '') + (K.alamat || []).map(function (a) { return '<br>' + esc(a); }).join('') + '</span></div>' +
     '<div class="tt-kv tt-kr"><span>Nomor</span><span>:</span><span>' + nomor + '</span><span>Tanggal</span><span>:</span><span>' + tgl + '</span><span>No/Tgl. SAP</span><span>:</span><span>' + sap + '</span></div></div>';
   h += '<div class="tt-t"><div class="tt-r tt-th"><span>NO.FAKTUR/KUITANSI</span><span class="c">KETERANGAN</span><span></span><span class="n">JUMLAH</span></div>' +
     R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor).replace(/\/(\d{4})$/, '/<wbr>$1') + '</span><span>' + esc(String(q.uraian || '').toUpperCase()) + (R.length > 1 && q.sap ? '<br>SAP ' + esc(q.sap) + ' / ' + ttDmy(q.tgl) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +

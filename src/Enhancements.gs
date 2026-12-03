@@ -1735,7 +1735,7 @@ function arTtIsoOf_(v) { if (isDate_(v)) return dstr_(v, ssTz_()); var s = Strin
 function arTtInvRow_(i) { var p = i._pro || {};
   var ur = String(i.uraian || '').trim() || ((String(i.invke || '').trim() ? 'Tagihan ' + String(i.invke).trim() + ' ' : '') + String(p.deskripsi || '')).trim();
   return { nomor: String(i.nomor), uraian: ur, total: Math.round(Number(i._a && i._a.total) || 0), sap: String(i.sap_doc || '').trim(), tgl: arTtIsoOf_(i.tgl) }; }
-function arTtKepada_(i) { var p = i._pel || {}; return { nama: String(p.inv || p.nama || i.pelanggan || ''), alamat: [p.a1, p.a2, p.a3].map(function (x) { return String(x || '').trim(); }).filter(String) }; }
+function arTtKepada_(i) { var p = i._pel || {}; return { nama: String(p.inv || p.nama || i.pelanggan || ''), kode: String(p.kode_bp || '').trim(), alamat: [p.a1, p.a2, p.a3].map(function (x) { return String(x || '').trim(); }).filter(String) }; }
 function arTtNewId_(rows) { var y = arNow_().slice(0, 4), mx = 0; rows.forEach(function (r) { var k = String(r.id).match(/^TT-(\d{4})-(\d+)$/); if (k && k[1] === y) mx = Math.max(mx, +k[2]); }); return 'TT-' + y + '-' + ('00' + (mx + 1)).slice(-3); }
 function arTtNomor_(rows, npp, tgl) { var y = String(tgl).slice(0, 4), mx = 0, pre = String(arParameters_().PREFIX_TANDA_TERIMA || 'TT/4C.');
   rows.forEach(function (r) { var k = String(r.nomor || '').match(/(\d+)\/[^\/]+\/(\d{4})$/); if (k && k[2] === y) mx = Math.max(mx, +k[1]); });
