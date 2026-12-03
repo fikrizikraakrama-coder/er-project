@@ -3614,9 +3614,10 @@ function pgPengesahan(pkg, hasBap, migr) {
     '</table><table class="kv">' + [['DPP', nd(i.dpp)], ['PPN', nd(i.ppn)], ['Total invoice', nd(i.total)], ['Netto tercatat (piutang usaha)', nd(i.netto)], ['PPh (dipotong pelanggan)', nd(i.pph)], ['No. faktur pajak', i.no_fp || 'belum dicatat'], ['No. dok SAP', i.sap || 'diisi setelah posting']]
       .map(function (r) { return '<tr><td class="k">' + r[0] + '</td><td class="v" style="text-align:right">' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>';
   h += '<h3>Uraian tagihan</h3><p style="margin:0">' + esc(i.uraian) + '</p>';
-  var aI = (pkg._att || [])[0], aF = (pkg._att || [])[1], st = function (x) { return !x ? '' : x.st === 'load' ? ' <i class="att-ld">(memuat…)</i>' : x.st === 'err' ? ' <b class="att-miss">— gagal dimuat: ' + esc(x.err || '') + '</b>' : ''; },
+  var aI = (pkg._att || [])[0], aF = (pkg._att || [])[1], aT = (pkg._att || []).filter(function (x) { return x.kind === 'TT' || x.kind === 'TTP'; }), st = function (x) { return !x ? '' : x.st === 'load' ? ' <i class="att-ld">(memuat…)</i>' : x.st === 'err' ? ' <b class="att-miss">— gagal dimuat: ' + esc(x.err || '') + '</b>' : ''; },
     up = function (x) { return x && x.st === 'miss' && B.access && B.access.maker ? ' <button type="button" class="att-up" data-html2canvas-ignore="true" data-dfopen="' + esc(x.nomor) + '">Upload</button>' : ''; };
-  h += '<h3>Lampiran</h3><ul class="chk">' + (aI && aI.st === 'ok' ? '<li>Invoice &amp; kwitansi bertanda tangan' + (i.template === 'FAJARPUTERA' ? ' (termasuk BAP)' : '') + ' — dari berkas upload (terlampir' + (aI.imgs.length > 1 ? ', ' + aI.imgs.length + ' hal.' : '') + ')</li>' :
+  h += '<h3>Lampiran</h3><ul class="chk">' + aT.map(function (x) { var t = x.kind === 'TT' ? 'Tanda terima dokumen ber-TTD pelanggan' : 'Tanda terima dari pelanggan (dasar jatuh tempo)';
+    return x.st === 'ok' ? '<li>' + t + ' — scan (terlampir' + (x.imgs.length > 1 ? ', ' + x.imgs.length + ' hal.' : '') + ')</li>' : x.st === 'nott' ? '<li class="no">' + t + ' <span class="att-skip">— ' + (x.kind === 'TT' ? 'belum ditandatangani pelanggan' : 'belum diterima dari pelanggan') + '</span></li>' : '<li>' + t + st(x) + '</li>'; }).join('') + (aI && aI.st === 'ok' ? '<li>Invoice &amp; kwitansi bertanda tangan' + (i.template === 'FAJARPUTERA' ? ' (termasuk BAP)' : '') + ' — dari berkas upload (terlampir' + (aI.imgs.length > 1 ? ', ' + aI.imgs.length + ' hal.' : '') + ')</li>' :
     '<li' + (migr ? ' class="no"' : '') + '>Invoice' + (migr ? ' — hasil migrasi, lampirkan salinan arsip' : '') + (aI && aI.st === 'miss' ? ' <b class="att-miss">— belum ber-TTD (berkas TTD belum diupload)</b>' + up(aI) : st(aI)) + '</li><li' + (migr ? ' class="no"' : '') + '>Kwitansi</li>' +
     (i.template === 'FAJARPUTERA' ? '<li' + (hasBap ? '' : ' class="no"') + '>Berita Acara Penagihan (Fajarputera)</li>' : '')) +
     '<li>Kartu piutang proyek per ' + tg(pkg.kartu ? pkg.kartu.asOf : '') + '</li><li>Usulan jurnal SAP (FBVB · DR)</li>' +
@@ -3800,7 +3801,10 @@ function payAttList(pkg) {
 /** v2.15.1 paket invoice: berkas ber-TTD (invoice + kwitansi) & faktur pajak yang diupload → menggantikan invoice/kwitansi buatan aplikasi & draft Coretax saat dicetak untuk Akuntansi */
 function invAttList(pkg) {
   var i = pkg.inv || {}, b = invBy(i.nomor) || {};
-  return [{ kind: 'INV', nomor: i.nomor, url: b.link_inv || '', st: 'load', inv: true }, (+i.ppn || 0) > 0.5 ? { kind: 'FP', nomor: i.nomor, url: b.link_fp || '', no_fp: i.no_fp || '', st: 'load', inv: true } : { kind: 'FP', nomor: i.nomor, st: 'skip', inv: true }];
+  var L = [{ kind: 'INV', nomor: i.nomor, url: b.link_inv || '', st: 'load', inv: true }, (+i.ppn || 0) > 0.5 ? { kind: 'FP', nomor: i.nomor, url: b.link_fp || '', no_fp: i.no_fp || '', st: 'load', inv: true } : { kind: 'FP', nomor: i.nomor, st: 'skip', inv: true }];
+  // v2.23: scan tanda terima dokumen ber-TTD pelanggan (+ tanda terima dari pelanggan bila dasar jatuh temponya tanda terima) → halaman lampiran setelah lembar pengesahan
+  L.push({ kind: 'TT', nomor: i.nomor, url: '', st: 'load', inv: true }); if (b.basisTT) L.push({ kind: 'TTP', nomor: i.nomor, url: '', st: 'load', inv: true });
+  return L;
 }
 function payAttLoad(pkg) {
   var L = pkg._att = pkg.kind === 'INV' ? invAttList(pkg) : payAttList(pkg), todo = L.filter(function (x) { return x.st === 'load'; });
@@ -3812,7 +3816,7 @@ function payAttLoad(pkg) {
       var x = todo[k++], key = x.kind + '|' + x.nomor + '|' + x.url;
       if (ATT_CACHE[key]) { x.imgs = ATT_CACHE[key]; x.st = 'ok'; return next(); }
       call('apiDocFile', [x.nomor, x.kind], function (f) {
-        if (!f || f.none) { if (f && f.reason) { x.st = 'err'; x.err = f.reason; } else x.st = 'miss'; return next(); }
+        if (!f || f.none) { if (f && f.reason) { x.st = 'err'; x.err = f.reason; } else x.st = x.kind === 'TT' || x.kind === 'TTP' ? 'nott' : 'miss'; return next(); }
         attImgs(f).then(function (im) { x.imgs = ATT_CACHE[key] = im; x.st = 'ok'; next(); }).catch(function (e) { x.st = 'err'; x.err = String(e.message || e); next(); });
       }, function (e) { x.st = 'err'; x.err = String(e.message || e); next(); });
     };
@@ -3820,7 +3824,7 @@ function payAttLoad(pkg) {
   });
 }
 function attLampLi(pkg) {
-  return (pkg._att || []).map(function (x) {
+  return (pkg._att || []).filter(function (x) { return x.kind === 'INV' || x.kind === 'FP'; }).map(function (x) {
     var up = x.st === 'miss' && B.access && B.access.maker ? ' <button type="button" class="att-up" data-html2canvas-ignore="true" data-dfopen="' + esc(x.nomor) + '">Upload</button>' : '';
     if (x.kind === 'FP' && x.st === 'skip') return '<li class="att-skip">Faktur pajak ' + esc(x.nomor) + ' tidak dilampirkan — PPN tidak dibayar pelanggan (hanya DPP)</li>';
     var t = x.kind === 'INV' ? 'Invoice bertanda tangan ' + esc(x.nomor) : 'Faktur Pajak ' + (x.no_fp ? esc(x.no_fp) + ' · ' : '') + 'invoice ' + esc(x.nomor) + ' · PPN dibayar Rp ' + nfDot(Math.round(x.ppn || 0));
@@ -3830,7 +3834,7 @@ function attLampLi(pkg) {
 function attPages(pkg, kind) {
   return (pkg._att || []).filter(function (x) { return x.st === 'ok' && (!kind || x.kind === kind); }).map(function (x) {
     return x.imgs.map(function (src, i) {
-      return '<div class="page pg-att"><div class="att-strip"><span>LAMPIRAN · ' + (x.kind === 'INV' ? (x.inv ? 'Invoice & kwitansi bertanda tangan · ' : 'Invoice bertanda tangan · ') + esc(x.nomor) : 'Faktur Pajak ' + (x.no_fp ? esc(x.no_fp) + ' · ' : '') + 'invoice ' + esc(x.nomor)) + (x.imgs.length > 1 ? ' · hal. ' + (i + 1) + '/' + x.imgs.length : '') + '</span><span>' + esc(String(pkg.key || pkg.ref || '').replace(/^REF\s+/, 'Ref. ')) + '</span></div><div class="att-img"><img src="' + src + '" alt=""></div></div>';
+      return '<div class="page pg-att"><div class="att-strip"><span>LAMPIRAN · ' + (x.kind === 'TT' ? 'Tanda terima dokumen ber-TTD pelanggan · invoice ' + esc(x.nomor) : x.kind === 'TTP' ? 'Tanda terima dari pelanggan · invoice ' + esc(x.nomor) : x.kind === 'INV' ? (x.inv ? 'Invoice & kwitansi bertanda tangan · ' : 'Invoice bertanda tangan · ') + esc(x.nomor) : 'Faktur Pajak ' + (x.no_fp ? esc(x.no_fp) + ' · ' : '') + 'invoice ' + esc(x.nomor)) + (x.imgs.length > 1 ? ' · hal. ' + (i + 1) + '/' + x.imgs.length : '') + '</span><span>' + esc(String(pkg.key || pkg.ref || '').replace(/^REF\s+/, 'Ref. ')) + '</span></div><div class="att-img"><img src="' + src + '" alt=""></div></div>';
     }).join('');
   }).join('');
 }
@@ -3914,13 +3918,17 @@ function lpSubDlg(no) {
   var others = B.invoices.filter(function (x) { return x.nomor !== i.nomor && x.pelanggan === i.pelanggan && !x.closed && x.status_inv !== 'BATAL' && !x.jt && (!x.submit || (x.basisTT && !x.tt)); });
   var h = '<p class="s">' + esc(short(i.nomor)) + ' · ' + esc(bgPelS(i.pelanggan)) + ' · ' + esc(i.invke || '') + ' · sisa Rp ' + nfDot(i.sisa) + '</p>' +
     '<label>Tanggal submit dokumen ke pelanggan</label><input type="date" id="sbD" value="' + esc(i.submit || '') + '" max="' + B.today + '"><div class="lp-s" style="margin:3px 0 10px">tanggal berkas tagihan diterima / di-submit ke pelanggan</div>' +
-    (i.basisTT ? '<label>Tanggal tanda terima <span class="pill pb">dasar jatuh tempo pelanggan ini</span></label><input type="date" id="sbT" value="' + esc(i.tt || '') + '"><div class="lp-s" style="margin:3px 0 10px">' + esc(bgPelS(i.pelanggan)) + ': jatuh tempo dihitung dari tanggal tanda terima (Master Pelanggan ▸ dasar jatuh tempo)</div>' : '') +
+    (i.basisTT ? '<label>Tanggal tanda terima <span class="pill pb">dasar jatuh tempo pelanggan ini</span></label><input type="date" id="sbT" value="' + esc(i.tt || '') + '" max="' + B.today + '"><div class="lp-s" style="margin:3px 0 10px">' + esc(bgPelS(i.pelanggan)) + ': jatuh tempo dihitung dari tanggal tanda terima (Master Pelanggan ▸ dasar jatuh tempo)</div>' +
+      '<label>Scan tanda terima dari pelanggan <small>opsional · PDF / JPG / PNG, maks. 10 MB</small></label><input type="file" id="sbF" accept="application/pdf,image/jpeg,image/png"><div class="lp-s" style="margin:3px 0 10px">disimpan di Drive › Arsip › Dokumen dan ikut dilampirkan di lembar pengesahan invoice untuk Akuntansi' + (i.tt ? ' · <a href="#" id="sbV">lihat scan tersimpan</a>' : '') + '</div>' : '') +
     '<div class="sb-res" id="sbR"></div>' + (others.length ? '<label class="sb-ck"><input type="checkbox" id="sbAll"> Terapkan tanggal yang sama ke ' + others.length + ' invoice lain pelanggan ini yang belum diisi (' + esc(others.map(function (x) { return short(x.nomor); }).join(', ')) + ')</label>' : '');
   confirmDlg('📅 Tanggal submit & tanda terima', h, 'Simpan', function () {
     var sb = $('sbD').value, tt = $('sbT') ? $('sbT').value : undefined, L = [{ nomor: i.nomor, submit: sb, tt: tt }];
     if ($('sbAll') && $('sbAll').checked) others.forEach(function (x) { L.push({ nomor: x.nomor, submit: x.submit || sb, tt: x.basisTT ? (x.tt || tt || '') : undefined }); });
-    call('apiSetTglTagih', [L], function (r) { toast('Tanggal tersimpan untuk ' + r.n + ' invoice — jatuh tempo diperbarui.'); refreshAll(); }, function (e) { toast(e.message || e); });
-  }, function () { var sb = $('sbD').value, tt = $('sbT') ? $('sbT').value : ''; if (tt && !sb) { toast('Isi tanggal submit terlebih dahulu.'); return false; } if (sb && tt && tt < sb) { toast('Tanggal tanda terima tidak boleh sebelum tanggal submit.'); return false; } if (sb > B.today) { toast('Tanggal submit tidak boleh di masa depan.'); return false; } });
+    var f0 = $('sbF') && $('sbF').files[0], go = function () { call('apiSetTglTagih', [L], function (r) { toast('Tanggal tersimpan untuk ' + r.n + ' invoice' + (L[0].scan ? ' · scan tanda terima pelanggan disimpan' : '') + ' — jatuh tempo diperbarui.'); refreshAll(); }, function (e) { toast(e.message || e); }); };
+    if (!f0) return go();
+    toast('Mengunggah ' + f0.name + '…'); fpReadFile(f0).then(function (sc) { L[0].scan = sc; go(); }, function (e) { toast(e.message || e); });
+  }, function () { var sb = $('sbD').value, tt = $('sbT') ? $('sbT').value : '', f0 = $('sbF') && $('sbF').files[0]; if (tt && !sb) { toast('Isi tanggal submit terlebih dahulu.'); return false; }
+    if (f0 && !tt) { toast('Isi tanggal tanda terima untuk scan tanda terima pelanggan.'); return false; } if (f0 && !/^(application\/pdf|image\/(jpeg|png))$/.test(f0.type)) { toast('Scan harus PDF, JPG atau PNG.'); return false; } if (f0 && f0.size > 10 * 1024 * 1024) { toast('File lebih dari 10 MB.'); return false; } if (tt > B.today) { toast('Tanggal tanda terima tidak boleh di masa depan.'); return false; } if (sb && tt && tt < sb) { toast('Tanggal tanda terima tidak boleh sebelum tanggal submit.'); return false; } if (sb > B.today) { toast('Tanggal submit tidak boleh di masa depan.'); return false; } });
   var upd = function () {
     var sb = $('sbD').value, tt = $('sbT') ? $('sbT').value : '', basis = i.basisTT ? tt : sb, top = i.top || 30, r = $('sbR');
     if (!basis) { r.className = 'sb-res w'; r.innerHTML = i.basisTT && sb ? 'Jatuh tempo dihitung setelah tanggal tanda terima diisi.' : 'Isi tanggal ' + (i.basisTT ? 'submit lalu tanggal tanda terima' : 'submit') + ' untuk menghitung jatuh tempo.'; return; }
@@ -3928,6 +3936,7 @@ function lpSubDlg(no) {
     r.className = 'sb-res'; r.innerHTML = 'Jatuh tempo menjadi <b>' + esc(tg(jt)) + '</b> · TOP ' + top + ' hari dari ' + (i.basisTT ? 'tanda terima' : 'submit') + ' ' + esc(tg(basis)) + '<br><small>otomatis dipakai di Monitoring Invoice, Aging, Ringkasan, RA–RI &amp; surat penagihan</small>';
   };
   $('sbD').oninput = upd; if ($('sbT')) $('sbT').oninput = upd; upd();
+  if ($('sbV')) $('sbV').onclick = function (ev) { ev.preventDefault(); var w = window.open('', '_blank'); call('apiDocFile', [i.nomor, 'TTP'], function (f) { if (f && f.url) { if (w) w.location.href = f.url; else window.open(f.url, '_blank'); } else { if (w) w.close(); toast('Belum ada scan tanda terima dari pelanggan untuk invoice ini.'); } }, function (e) { if (w) w.close(); toast(e.message || e); }); };
 }
 /* v2.13 kekurangan bayar ditagih via BA / memo */
 function lpBaDlg(no) {
@@ -4887,7 +4896,7 @@ function buildPages(pkg, invDocs) {
     var aI = attPages(pkg, 'INV'), aF = attPages(pkg, 'FP');
     all = pS + (invDocs || '') + pK + pJ + pF;
     // cetak / arsip untuk Akuntansi: berkas ber-TTD menggantikan invoice + kwitansi (+ BAP) buatan aplikasi; faktur asli menggantikan draft Coretax
-    return { internal: internal, all: all, print: pS + (aI || invDocs || '') + pK + pJ + (aF || pF) };
+    return { internal: internal, all: all, print: pS + attPages(pkg, 'TT') + attPages(pkg, 'TTP') + (aI || invDocs || '') + pK + pJ + (aF || pF) };
   } else if (k === 'PAY') {
     internal = all = pgBukti(pkg) + pkg.kartu.map(function (x) { return pgKartu(x, pkg); }).join('') + pgJurnal(pkg.jurnal, 'USULAN JURNAL SAP — ' + (pkg.rows.some(function (r) { return r.kom; }) ? 'KOMPENSASI ' : 'PENERIMAAN ') + pkg.key, null, pkg) + attPages(pkg);
   } else if (k === 'KP') internal = all = pgKartu(pkg.kartu, pkg);
@@ -7712,6 +7721,7 @@ function fpmBind() {
  * Draf dibuat server otomatis saat invoice bertanda tangan + faktur pajak diunggah. Nomor (TT/4C.<urut>/<NPP>/<tahun>) & tanggal diberikan saat Cetak.
  * Scan bertanda tangan pelanggan → DITERIMA; TGL TANDA TERIMA (dan TGL SUBMIT bila kosong) di Monitoring Invoice terisi. */
 var TT = { rows: null, f: 'proses', sel: '', form: null, busy: false, sheetUrl: '' };
+function ttBasisTT(r) { return ((r.d && r.d.rows) || []).some(function (q) { var i = invBy(q.nomor); return i && i.basisTT; }); }
 var TT_ST = { 'DRAF': ['Draf · belum dicetak', 'pz'], 'DICETAK': ['Menunggu TTD pelanggan', 'py'], 'DITERIMA': ['Diterima pelanggan', 'pg'], 'BATAL': ['Batal', 'pz'] };
 var TT_LAMP = [['inv', 'Faktur/Invoice/Kuitansi(asli)'], ['fp', 'Faktur Pajak(Asli)'], ['po', 'PO(copy)'], ['ttb', 'Tanda Terima Barang(asli)']];
 function ttLoad(cb) {
@@ -7783,7 +7793,7 @@ function ttDetailHtml(r) {
   var h = '<div class="bgx-card bgd2 fpx-d tt-d"><h3>' + esc(r.nomor || 'Draf ' + r.id) + ' <span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></h3><div class="sub">' + esc(titleCaseS(r.pelanggan)) + ' · ' + esc(r.npp) + ' · ' + plural((d.rows || []).length, 'invoice') + ' · Rp ' + nfDot(ttTot(r)) + (r.tgl ? ' · dicetak ' + esc(tg(r.tgl)) : '') + '</div>';
   var steps = [['DRAF', 'Draf'], ['DICETAK', 'Dicetak & diserahkan'], ['DITERIMA', 'TTD pelanggan']], ix = steps.map(function (s) { return s[0]; }).indexOf(r.status);
   if (r.status !== 'BATAL') h += '<div class="fpx-st">' + steps.map(function (s, i) { return '<span class="' + (i < ix || r.status === 'DITERIMA' ? 'd' : i === ix ? 'c' : '') + '">' + (i + 1) + ' · ' + s[1] + '</span>'; }).join('') + '</div>';
-  if (r.status === 'DITERIMA') h += '<div class="tt-ok">✓ Diterima ' + esc(tg(r.tgl_terima)) + (r.penerima ? ' oleh <b>' + esc(r.penerima) + '</b>' : '') + (r.scan ? ' · <a target="_blank" href="' + esc(r.scan) + '">Lihat scan</a>' : '') + '<br><small>TGL TANDA TERIMA invoice di Monitoring Invoice sudah terisi.</small></div>';
+  if (r.status === 'DITERIMA') h += '<div class="tt-ok">✓ Diterima ' + esc(tg(r.tgl_terima)) + (r.penerima ? ' oleh <b>' + esc(r.penerima) + '</b>' : '') + (r.scan ? ' · <a target="_blank" href="' + esc(r.scan) + '">Lihat scan</a>' : '') + '<br><small>' + (ttBasisTT(r) ? 'TGL SUBMIT invoice di Monitoring Invoice sudah terisi. Jatuh tempo ' + esc(bgPelS(r.pelanggan)) + ' menunggu tanda terima dari pelanggan — isi tanggal &amp; scannya di Daftar Invoice (＋ Tgl tanda terima).' : 'TGL TANDA TERIMA invoice di Monitoring Invoice sudah terisi.') + '</small></div>';
   if (r.status === 'BATAL' && r.ket) h += '<div class="fpx-warn">Batal: ' + esc(r.ket) + '</div>';
   if (maker && r.status !== 'BATAL') {
     var b = function (k, t, c) { return '<button class="btn' + (c ? ' ' + c : '') + '" type="button" data-tta="' + k + '"' + (TT.busy ? ' disabled' : '') + '>' + t + '</button>'; }, A = [];
@@ -7857,13 +7867,13 @@ function ttAct(k, arg) {
     return call('apiTtPrint', [r.id], function (x) { TT.busy = false; var t = x.tt; TT.rows = TT.rows.map(function (y) { return y.id === t.id ? t : y; }); ttRender(); printHtml(ttPages(t, false)); toast(t.nomor + ' · cetakan ke-' + t.cetak + '.'); },
       function (e) { TT.busy = false; ttRender(); ttMsg(esc(e.message || e), true); });
   }
-  if (k === 'terima') return confirmDlg('Scan tanda terima ber-TTD · ' + r.nomor, '<p class="s">Lembar yang sudah ditandatangani pelanggan. Tersimpan di Drive › Arsip › Dokumen; <b>TGL TANDA TERIMA</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (TGL SUBMIT juga, bila masih kosong).</p>' +
+  if (k === 'terima') return confirmDlg('Scan tanda terima ber-TTD · ' + r.nomor, '<p class="s">Lembar yang sudah ditandatangani pelanggan. Tersimpan di Drive › Arsip › Dokumen' + (ttBasisTT(r) ? '; <b>TGL SUBMIT</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (bila masih kosong). ' + esc(bgPelS(r.pelanggan)) + ' menerbitkan tanda terima sendiri — jatuh tempo dihitung setelah tanggal tanda terima pelanggan diisi di Daftar Invoice.' : '; <b>TGL TANDA TERIMA</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (TGL SUBMIT juga, bila masih kosong).') + '</p>' +
     '<div class="g2"><div><label>Tanggal diterima pelanggan</label><input type="date" id="dlgT1" value="' + B.today + '" max="' + B.today + '" min="' + esc(r.tgl || '') + '"></div><div><label>Nama penerima <small>opsional</small></label><input id="dlgC" maxlength="60"></div></div>' +
     '<label style="margin-top:8px">File scan (PDF / JPG / PNG, maks. 10 MB)</label><input type="file" id="dlgF" accept="application/pdf,image/jpeg,image/png">', 'Simpan', function () {
       var f0 = $('dlgF').files[0], tg1 = bgV('dlgT1'), nm = bgV('dlgC'); ttMsg('<span class="spin"></span> mengunggah ' + esc(f0.name) + '…');
       fpReadFile(f0).then(function (sc) { return fpCallP('apiTtTerima', [r.id, { tgl: tg1, penerima: nm, file: sc }]); }).then(function (x) {
-        (r.d.rows || []).forEach(function (q) { var i = invBy(q.nomor); if (i) { i.tt = tg1; if (!i.submit) i.submit = tg1; } });
-        toast('Tanda terima diterima pelanggan · ' + plural(x.n, 'invoice') + ' diperbarui.'); if (x.background) bgReports(); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); });
+        (r.d.rows || []).forEach(function (q) { var i = invBy(q.nomor); if (i) { if (!i.basisTT) i.tt = tg1; if (!i.submit) i.submit = tg1; } });
+        toast('Tanda terima diterima pelanggan · ' + plural(x.n, 'invoice') + ' diperbarui' + (x.ttp ? ' · ' + plural(x.ttp, 'invoice') + ' menunggu tanda terima dari pelanggan' : '') + '.'); if (x.background) bgReports(); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); });
     }, function () { var f0 = $('dlgF').files[0]; if (!bgV('dlgT1')) { toast('Isi tanggal diterima.'); return false; } if (!f0) { toast('Pilih file scan.'); return false; } if (f0.size > 10 * 1024 * 1024) { toast('File lebih dari 10 MB.'); return false; } });
   if (k === 'batal') return confirmDlg('Batalkan ' + (r.nomor || r.id) + '?', '<p class="s">Baris tidak dihapus dari tab Tanda Terima, hanya berstatus <b>BATAL</b>. Invoice-nya bisa dibuatkan tanda terima baru.</p><label>Alasan (wajib)</label><textarea id="dlgWhy" rows="2"></textarea>', 'Batalkan',
     function () { call('apiTtBatal', [r.id, bgV('dlgWhy')], function () { toast('Tanda terima dibatalkan.'); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); }); }, function () { if (bgV('dlgWhy').length < 5) { toast('Isi alasan (min. 5 karakter).'); return false; } });

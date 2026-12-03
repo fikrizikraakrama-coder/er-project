@@ -1819,7 +1819,8 @@ function apiTtPrint(id) {
   } finally { lock.releaseLock(); }
   return plain_({ ok: true, tt: out });
 }
-/** scan bertanda tangan pelanggan: p = { tgl, penerima, file:{b64,mime,name} } → DITERIMA; Monitoring Invoice: TGL TANDA TERIMA = tgl (TGL SUBMIT DOKUMEN = tgl bila kosong) */
+/** scan bertanda tangan pelanggan: p = { tgl, penerima, file:{b64,mime,name} } → DITERIMA; Monitoring Invoice: TGL TANDA TERIMA = tgl (TGL SUBMIT DOKUMEN = tgl bila kosong).
+ *  v2.23: invoice pelanggan berdasar jatuh tempo TGL TANDA TERIMA → hanya TGL SUBMIT (tanda terima pelanggan diisi kemudian lewat Daftar Invoice). */
 function apiTtTerima(id, p) {
   var acc = arRequireMaker_(); p = p || {};
   var tgl = String(p.tgl || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) throw new Error('Isi tanggal diterima pelanggan.');
@@ -1827,6 +1828,8 @@ function apiTtTerima(id, p) {
   var file = p.file || {}; if (!file.b64) throw new Error('Pilih file scan tanda terima yang sudah ditandatangani pelanggan.');
   var mime = String(file.mime || ''); if (!/^(application\/pdf|image\/(jpeg|png))$/.test(mime)) throw new Error('Scan harus PDF, JPG atau PNG.');
   var bytes = Utilities.base64Decode(String(file.b64)); if (!bytes.length) throw new Error('File kosong.'); if (bytes.length > 10 * 1024 * 1024) throw new Error('File lebih dari 10 MB. Scan dengan 150–200 dpi atau kompres PDF, lalu coba lagi.');
+  // v2.23: pelanggan dengan dasar jatuh tempo TGL TANDA TERIMA (mis. Fajarputera) menerbitkan tanda terima sendiri → scan kita hanya mengisi TGL SUBMIT
+  var bTT = {}; try { computeLight_().ctx.invs.forEach(function (i) { if (!i._batal && i._pel && i._pel.dasar_jt === 'TGL TANDA TERIMA') bTT[ENGINE.normInv(i.nomor)] = 1; }); } catch (e) { }
   var lock = arLock_(), out; lock.waitLock(28000);
   try {
     var sh = arTtSheet_(true), rows = arTtRows_(sh), x = arTtGet_(rows, id);
@@ -1836,16 +1839,18 @@ function apiTtTerima(id, p) {
     var reg = sheet_('Monitoring Invoice'), map = colMap_(reg, ENGINE.REG, ENGINE.REG_ALIAS), tz = ssTz_(), plan = [];
     if (!map.tt && !map.submit) throw new Error('Kolom TGL TANDA TERIMA / TGL SUBMIT DOKUMEN belum ada di Monitoring Invoice.');
     x.d.rows.forEach(function (r) { var row = findRegisterRow_(reg, r.nomor, map); if (!row) throw new Error('Invoice ' + r.nomor + ' tidak ditemukan di Monitoring Invoice.');
-      var sb = map.submit ? arTtIsoOf_(reg.getRange(row, map.submit).getValue()) : ''; plan.push({ row: row, sb: sb }); });
+      var sb = map.submit ? arTtIsoOf_(reg.getRange(row, map.submit).getValue()) : ''; plan.push({ row: row, sb: sb, ttp: !!bTT[ENGINE.normInv(r.nomor)] }); });
+    if (!map.submit && plan.some(function (q) { return q.ttp; })) throw new Error('Kolom TGL SUBMIT DOKUMEN belum ada di Monitoring Invoice.');
     var ext = mime === 'application/pdf' ? 'pdf' : mime === 'image/png' ? 'png' : 'jpg';
     var base = ('Tanda Terima_' + String(x.nomor).replace(/\//g, '.') + '_' + String(x.pelanggan || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
     var folder = archiveFolder_(arParameters_(), 'DOK', String(x.tgl || tgl).slice(0, 7)), f = folder.createFile(Utilities.newBlob(bytes, mime, base + '.' + ext));
     var tp = tgl.split('-'), dt = dateAt_(+tp[0], +tp[1], +tp[2]), isiSb = 0;
-    plan.forEach(function (q) { if (map.tt) reg.getRange(q.row, map.tt).setNumberFormat('dd/mm/yyyy').setValue(dt); if (map.submit && !q.sb) { reg.getRange(q.row, map.submit).setNumberFormat('dd/mm/yyyy').setValue(dt); isiSb++; } });
+    var nTtp = 0;
+    plan.forEach(function (q) { if (q.ttp) nTtp++; else if (map.tt) reg.getRange(q.row, map.tt).setNumberFormat('dd/mm/yyyy').setValue(dt); if (map.submit && !q.sb) { reg.getRange(q.row, map.submit).setNumberFormat('dd/mm/yyyy').setValue(dt); isiSb++; } });
     var nm = String(p.penerima || '').trim().slice(0, 60);
     arTtWrite_(sh, x._row, { status: 'DITERIMA', tgl_terima: tgl, penerima: nm, scan: f.getUrl(), data: arFpxHist_(x.d, 'TERIMA', 'Diterima pelanggan ' + tgl + (nm ? ' oleh ' + nm : '') + ' · scan ' + f.getName()) });
     arMarkDirty_();
-    out = { ok: true, url: f.getUrl(), n: plan.length, submit: isiSb };
+    out = { ok: true, url: f.getUrl(), n: plan.length, submit: isiSb, ttp: nTtp };
   } finally { lock.releaseLock(); }
   out.background = arQueueAfterSave_().background;
   return out;

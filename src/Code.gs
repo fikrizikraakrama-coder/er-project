@@ -589,10 +589,42 @@ function apiSetTglTagih(L) { arRequireMaker_(); L = (L || []).slice(0, 60); if (
       if (sb && sb > arToday_()) throw new Error(x.nomor + ': tanggal submit tidak boleh di masa depan.');
       var put = function (k, v) { if (!map[k]) return; var c = sh.getRange(row, map[k]); if (v) { var p = v.split('-'); c.setNumberFormat('dd/mm/yyyy').setValue(dateAt_(+p[0], +p[1], +p[2])); } else c.setValue(''); };
       put('submit', sb); if (x.tt !== undefined) put('tt', tt); n++;
+      if (x.scan) { if (!tt) throw new Error(x.nomor + ': isi tanggal tanda terima untuk scan tanda terima pelanggan.'); ttpSave_(sh, map, row, x.nomor, tt, x.scan); }
     });
     arMarkDirty_();
   } finally { lock.releaseLock(); }
   return { ok: true, n: n, background: arQueueAfterSave_().background };
+}
+/** v2.23 scan tanda terima yang diterbitkan pelanggan (mis. Tanda Terima Berkas Lengkap Fajarputera/Metland) → Drive › Arsip › Dokumen (bulan invoice),
+ *  nama "4C.0194.26 - TTP Tanda Terima Pelanggan 2026-11-13". Tidak ada kolom baru: berkas dicari menurut nama (docTtFile_). */
+function ttpPrefix_(nomor) { var m = String(nomor).match(/4C\.(\d{4}[A-Z]?)\/(\d{4})/); return (m ? '4C.' + m[1] + '.' + m[2].substring(2) : String(nomor).replace(/[^\w.]/g, '')) + ' - TTP '; }
+function ttpSave_(sh, map, row, nomor, tt, sc) {
+  var mime = String(sc.mime || ''), ext = mime === 'application/pdf' ? 'pdf' : mime === 'image/jpeg' ? 'jpg' : mime === 'image/png' ? 'png' : '';
+  if (!ext) throw new Error('Scan tanda terima harus PDF, JPG atau PNG.');
+  var bytes = Utilities.base64Decode(String(sc.b64 || '')); if (!bytes.length) throw new Error('File scan kosong.');
+  if (bytes.length > 10 * 1024 * 1024) throw new Error('File scan lebih dari 10 MB. Scan dengan 150–200 dpi atau kompres PDF, lalu coba lagi.');
+  var ti = map.tgl ? arTtIsoOf_(sh.getRange(row, map.tgl).getValue()) : '', folder = archiveFolder_(arParameters_(), 'DOK', (ti || tt).substring(0, 7)), pre = ttpPrefix_(nomor), it = folder.getFiles(), old = null;
+  while (it.hasNext()) { var f0 = it.next(); if (String(f0.getName()).indexOf(pre) === 0) { if (!old) { var o = folder.getFoldersByName('Revisi lama'); old = o.hasNext() ? o.next() : folder.createFolder('Revisi lama'); } f0.moveTo(old); } }
+  return folder.createFile(Utilities.newBlob(bytes, mime, pre + 'Tanda Terima Pelanggan ' + tt + '.' + ext));
+}
+/** v2.23 lampiran paket invoice: TT = scan tanda terima dokumen kita ber-TTD pelanggan (tab Tanda Terima, status DITERIMA); TTP = scan tanda terima dari pelanggan */
+function docTtFile_(inv, kind, P) {
+  var f = null;
+  if (kind === 'TT') {
+    var ss = arSpreadsheet_(), L = arTtRows_(ss.getSheetByName(AR_TTD_.sheet)).filter(function (r) { return r.status === 'DITERIMA' && r.scan && arTtHas_(r, inv.nomor); }), x = L[L.length - 1];
+    if (!x) return { none: true };
+    var id = (/[-\w]{25,}/.exec(String(x.scan).replace(/^https?:\/\/[^\/]+/, '')) || [])[0];
+    if (!id) return { none: true, reason: 'Tautan scan tanda terima ' + x.nomor + ' tidak valid.' };
+    try { f = DriveApp.getFileById(id); } catch (e) { throw new Error('Scan tanda terima ' + x.nomor + ' tidak bisa dibuka akun ini (belum dibagikan atau sudah dihapus).'); }
+  } else {
+    var pre = ttpPrefix_(inv.nomor), it = archiveFolder_(P, 'DOK', String(inv.tgl).substring(0, 7)).getFiles();
+    while (it.hasNext()) { var g = it.next(); if (String(g.getName()).indexOf(pre) === 0 && (!f || g.getDateCreated() > f.getDateCreated())) f = g; }
+    if (!f) return { none: true };
+  }
+  var b = f.getBlob(), mime = b.getContentType() || '';
+  if (!/^(application\/pdf|image\/)/.test(mime)) throw new Error('Scan tanda terima bukan PDF atau gambar.');
+  if (f.getSize() > 15 * 1024 * 1024) throw new Error('Scan tanda terima lebih dari 15 MB.');
+  return { b64: Utilities.base64Encode(b.getBytes()), mime: mime, name: f.getName(), url: f.getUrl(), via: 'arsip' };
 }
 /** kekurangan bayar ditagih via BA / memo */
 function apiSetBA(nomor, no, tgl, ket) { arRequireMaker_();
@@ -1630,6 +1662,7 @@ function apiDocFile(nomor, kind) { arRequireAccess_();
   var res = computeLight_(true, true), k = ENGINE.normInv(nomor), L = res.ctx.invs.filter(function (x) { return ENGINE.normInv(x.nomor) === k; });
   var inv = L.filter(function (x) { return !x._batal; })[0] || L[0];
   if (!inv) throw new Error('Invoice ' + nomor + ' tidak ditemukan.');
+  if (kind === 'TT' || kind === 'TTP') return docTtFile_(inv, kind, res.params);
   var col = kind === 'FP' ? 'link_fp' : 'link_inv', idOf = function (u) { return (/[-\w]{25,}/.exec(String(u || '').replace(/^https?:\/\/[^\/]+/, '')) || [])[0] || ''; };
   var url = String(inv[col] || ''), id = idOf(url), how = 'sel';
   // v2.11.1: sel berisi teks bertautan / chip file Drive → getValues() hanya memberi teks tampilan; ambil URL tautannya
@@ -1654,7 +1687,7 @@ function apiDocFile(nomor, kind) { arRequireAccess_();
 }
 /** cari berkas invoice ber-TTD / faktur pajak di Drive: (1) nama persis sesuai isi sel, (2) nama mengandung "4C.0194.26" / "4C.0194" (FP: harus memuat FP/faktur; INV: tidak). PDF / gambar terbaru. */
 function docFindByName_(inv, kind, cell) {
-  var isFp = kind === 'FP', ok = function (f) { var mt = String(f.getMimeType() || ''), n = String(f.getName() || ''); return /^(application\/pdf|image\/)/.test(mt) && (isFp ? /(^|[^A-Z])FP([^A-Z]|$)|FAKTUR/i.test(n) : !/(^|[^A-Z])FP([^A-Z]|$)|FAKTUR/i.test(n)); };
+  var isFp = kind === 'FP', ok = function (f) { var mt = String(f.getMimeType() || ''), n = String(f.getName() || ''); return /^(application\/pdf|image\/)/.test(mt) && (isFp ? /(^|[^A-Z])FP([^A-Z]|$)|FAKTUR/i.test(n) : !/(^|[^A-Z])FP([^A-Z]|$)|FAKTUR/i.test(n)) && !/(^|[^A-Z])TTP([^A-Z]|$)|TANDA TERIMA/i.test(n); };
   var L = [], seen = {}, add = function (it) { while (it.hasNext() && L.length < 40) { var f = it.next(); if (!seen[f.getId()] && !f.isTrashed() && ok(f)) { seen[f.getId()] = 1; L.push(f); } } };
   var nm = String(cell || '').trim().replace(/["\\]/g, '');
   if (nm && !/^https?:/i.test(nm) && nm.length <= 120) [nm, nm + '.pdf', nm + '.PDF', nm + '.jpg', nm + '.jpeg', nm + '.png'].forEach(function (n) { add(DriveApp.getFilesByName(n)); });
