@@ -1691,9 +1691,11 @@ function apiFileDoc(nomor, kind, m) {
       var nf = String(fp.no); set('no_fp', nf, '@'); if (was.no_fp && was.no_fp.replace(/\D/g, '') !== nf.replace(/\D/g, '')) warn.push('Tax invoice no. in the register (' + was.no_fp + ') was replaced by ' + nf + ' from the PDF.');
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(fp.tgl || ''))) { var p = fp.tgl.split('-'); set('tgl_fp', dateAt_(+p[0], +p[1], +p[2]), 'dd/mm/yyyy'); }
     }
+    // v2.22: invoice bertanda tangan + faktur pajak lengkap → draf Tanda Terima Dokumen (gagal di sini tidak menggagalkan upload)
+    var tt = null; try { var lv = function (k) { return map[k] ? String(sh.getRange(row, map[k]).getValue() || '') : ''; }; tt = arTtAuto_(inv, lv('link_inv'), lv('link_fp')); } catch (e) { warn.push('Draf tanda terima belum dibuat otomatis: ' + e.message); }
     // tercatat lewat aplikasi (bukan edit langsung), jadi tidak masuk Jejak Edit Langsung
     arMarkDirty_();
-    return plain_({ ok: true, url: f.getUrl(), name: fn.name, folder: folder.getName(), moved: moved, warnings: warn });
+    return plain_({ ok: true, url: f.getUrl(), name: fn.name, folder: folder.getName(), moved: moved, warnings: warn, tt: tt });
   } finally { lock.releaseLock(); }
 }
 

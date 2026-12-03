@@ -476,7 +476,7 @@ button .bgspin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(25
 body.full #app{grid-template-columns:1fr}body.full aside,body.full #tabsBar,body.full #stage{display:none!important}
 #ovWrap{flex:1;overflow:auto;background:#EEF2F6}
 #lstWrap{flex:1;overflow:auto;background:#EEF2F6}
-body.full.stack #stage{display:flex!important}body.full.stack #ovWrap,body.full.stack #planWrap,body.full.stack #execWrap,body.full.stack #closeWrap,body.full.stack #mdWrap,body.full.stack #custWrap,body.full.stack #kpWrap,body.full.stack #bgWrap,body.full.stack #fpWrap,body.full.stack #fpmWrap,body.full.stack #lstWrap,body.full.stack #dokWrap{display:none!important}
+body.full.stack #stage{display:flex!important}body.full.stack #ovWrap,body.full.stack #planWrap,body.full.stack #execWrap,body.full.stack #closeWrap,body.full.stack #mdWrap,body.full.stack #custWrap,body.full.stack #kpWrap,body.full.stack #bgWrap,body.full.stack #fpWrap,body.full.stack #fpmWrap,body.full.stack #ttWrap,body.full.stack #lstWrap,body.full.stack #dokWrap{display:none!important}
 .mdk-p{display:inline-block;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap}.mdk-p.pg{background:#E3F5EA;color:#17733F}.mdk-p.pr{background:#FDE2E2;color:#B42318}.mdk-p.pb{background:#E4EEFA;color:#1F5BA8}.mdk-p.pz{background:#EEF1F5;color:#5B6B80}
 .mdk td small{display:block;color:#6A7A8E;font-size:11px}.mdk tr.mdk-x td{color:#94A3B8;text-decoration:line-through}.mdk-n{color:#B42318;font-weight:700;font-size:12px}.mdk-del{color:#B42318;text-decoration:none;font-weight:800;margin-left:4px}
 .mdk-seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.mdk-seg button{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;color:#4A5A6E;cursor:pointer}.mdk-seg button.on{background:#0F6E78;border-color:#0F6E78;color:#fff}
@@ -1051,6 +1051,32 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 @media(max-width:1500px){#tbNav .tb-it>svg{display:none}#tbNav .tb-it{padding:7px 10px}}
 /* ====================== v2.9.6: Bank Garansi */
 #bgWrap,#fpWrap,#fpmWrap{flex:1;overflow:auto;background:#EEF2F6}
+/* v2.22 Tanda Terima Dokumen — lembar gaya printer dot-matrix (2 lembar per A4) */
+#ttWrap{flex:1;overflow:auto;background:#EEF2F6}
+.tt-pg{padding:9mm 13mm 0;box-sizing:border-box}
+.tt-c{font:9.6pt/1.38 "Courier New","Liberation Mono",Courier,monospace;color:#1a1a1a;height:136mm;display:flex;flex-direction:column;box-sizing:border-box}
+.tt-1 .tt-c{height:auto;min-height:136mm}
+.tt-h{text-align:right;margin-bottom:4mm}.tt-h b{display:block;font:bold 14pt Arial,"Liberation Sans",sans-serif;letter-spacing:.2px}.tt-h span{display:block}
+.tt-g{display:grid;grid-template-columns:1fr auto;gap:6mm}
+.tt-kv{display:grid;grid-template-columns:auto 4mm 1fr;align-content:start}.tt-kv>span:nth-child(3n+1){white-space:nowrap;padding-right:2mm}
+.tt-kv.tt-kr>span{white-space:nowrap}.tt-auto{color:#8A97A8;font-size:8.6pt}
+.tt-t{margin-top:4mm;border-top:1px solid #333;border-bottom:1px solid #333}
+.tt-r{display:grid;grid-template-columns:51mm 1fr 9mm 32mm;gap:0 2mm;padding:1mm 0;break-inside:avoid}.tt-r .n{text-align:right}.tt-r .c{text-align:center}
+.tt-th{border-bottom:1px solid #333}.tt-tot{border-top:1px dashed #555}
+.tt-l{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:.6mm 5mm;white-space:nowrap;margin-top:4mm}.tt-l .ind{padding-left:11ch}
+.tt-s{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:4mm}.tt-s small{display:block;font-size:8.4pt;color:#444}.tt-s .tt-ln{margin:15mm auto 0;width:58mm;border-top:1px solid #333;padding-top:.6mm;font-size:8.6pt}
+.tt-f{margin-top:auto;padding-top:3mm;font-style:italic;font-size:8.4pt;display:flex;justify-content:space-between}.tt-f span{font-style:normal;color:#555}
+.tt-cut{text-align:center;color:#9AA5B4;font:8pt Arial,sans-serif;margin:3mm 0 6mm;white-space:nowrap;overflow:hidden}
+.tt-pv{margin:10px 0;background:#E3E8EE;border-radius:9px;padding:10px;overflow:auto}.tt-zoom{background:#fff;width:184mm;padding:6mm 7mm;box-shadow:0 1px 4px rgba(20,33,61,.18);zoom:.78}
+.tt-zoom .tt-c{height:auto}.tt-zoom .tt-f{margin-top:6mm}.tt-note{font-size:11.5px;color:#5B6B80;margin:4px 0 8px}
+.tt-ok{margin:8px 0;background:#EEF9F1;border:1.5px solid #BFE3CB;border-radius:9px;padding:8px 10px;font-size:12px;color:#1D4D2C}.tt-ok small{color:#4B6B55}
+.tt-siap{margin-top:12px;background:#fff;border:1.5px dashed #F4C7A1;border-radius:10px;padding:10px 12px;font-size:12px}.tt-siap>b{display:block;color:#9A3412}.tt-siap>small{display:block;color:#6A7A8E;margin-bottom:6px}
+.tt-siap>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:5px 0;border-top:1px solid #F1F4F8}.tt-siap>div>span:first-child{flex:1 1 220px;min-width:0}.tt-siap .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tt-pick{border:1px solid #DCE3EC;border-radius:9px;max-height:290px;overflow:auto;background:#fff}
+.ttx .tt-pick>label{display:flex!important;flex-direction:row;align-items:flex-start;gap:8px;padding:7px 10px;border-bottom:1px solid #F1F4F8;font-size:12px;cursor:pointer;margin:0;font-weight:400}.ttx .tt-pick>label.off{opacity:.55;cursor:not-allowed}
+.tt-pick>label>span:nth-child(2){flex:1;min-width:0}.tt-pick small{display:block;color:#6A7A8E}.tt-pick i{font-style:normal}.tt-pick i.y{color:#1E8A4C}.tt-pick i.n{color:#B45309}.tt-pick .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tt-lp{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px}.ttx .tt-lp input[type=checkbox],.ttx .tt-pick input[type=checkbox]{width:auto!important;height:auto;margin:2px 0 0!important;flex:none;padding:0}.ttx .tt-lp label{margin:0!important;font-weight:400;display:flex!important;flex-direction:row;align-items:center;gap:5px}.tt-lp label.w{flex-basis:100%}.tt-lp label.w input{flex:1}
+@media print{#print-root .tt-pg{page:po}#print-root .tt-zoom{zoom:1}}
 /* v2.21 form FP (keluaran & masukan) memakai lebar penuh — daftar disembunyikan selama mengisi, bagian surat berdampingan */
 .fpx-form h3 .sp{flex:1}.bgx-lay.fpx-full{grid-template-columns:minmax(0,1fr)}.bgx-lay.fpx-full>.bgx-main{display:none}.fpx-full .fpx-form{padding:16px 22px}
 .fpx-full .fpx-2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px;align-items:start}.fpx-full .fpx-2c>.bgx-sec{margin-top:10px}
@@ -1497,6 +1523,7 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
     <div id="bgWrap" hidden></div>
     <div id="fpWrap" hidden></div>
     <div id="fpmWrap" hidden></div>
+    <div id="ttWrap" hidden></div>
     <div id="lstWrap" hidden></div>
     <div id="pkgBar" hidden></div>
   </main>
@@ -1797,7 +1824,7 @@ function alamatRapi(s) { s = String(s || '').trim(); if (!/[A-Z]{3}/.test(s) || 
 function titleCase(s) { return String(s || '').toLowerCase().replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); }).replace(/\bPt\b/g, 'PT').replace(/\bTbk\b/g, 'Tbk').replace(/\bKso\b/g, 'KSO'); }
 function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 4200); }
 /** v2.8.6: pengajuan, keputusan & draf usulan langsung selesai — laporan diperbarui di latar belakang */
-var BG_FN = { apiSubmit: 1, apiDecide: 1, apiSaveUsulan: 1, apiRaSahkanBasah: 1 };
+var BG_FN = { apiSubmit: 1, apiDecide: 1, apiSaveUsulan: 1, apiRaSahkanBasah: 1, apiTtTerima: 1 };
 function call(fn, args, ok, fail) {
   if (!RUN) { if (window.MOCK && MOCK[fn]) { setTimeout(function () { try { var x = MOCK[fn].apply(null, args || []); ok(x); if (BG_FN[fn] && x && x.background) bgReports(); } catch (e) { (fail || alert)(e); } }, 30); } return; }
   var r = RUN.withSuccessHandler(BG_FN[fn] ? function (x) { ok(x); if (x && x.background) bgReports(); } : ok).withFailureHandler(function (e) { (fail || function (x) { alert(x.message || x); })(e); });
@@ -3115,13 +3142,13 @@ function setMode(m) {
   if (B && B.access && B.access.viewer && ['dashboard', 'plan', 'dok', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'dashboard';
   if (B && B.access && !B.access.maker && !B.access.viewer && ['setuju', 'plan', 'dashboard', 'dok', 'exec', 'close', 'bal', 'lim', 'kp', 'bg'].indexOf(m) < 0) m = 'setuju';
   MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar');
-  document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('fpmWrap').hidden = m !== 'fpm'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
+  document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'tt' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('fpmWrap').hidden = m !== 'fpm'; $('ttWrap').hidden = m !== 'tt'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
   $('kpiBar').hidden = m !== 'setuju';
   $('mode-buat').hidden = m !== 'buat'; $('mode-buka').hidden = m !== 'buka'; $('mode-bayar').hidden = m !== 'bayar'; $('mode-setuju').hidden = m !== 'setuju'; $('mode-dok').hidden = m !== 'dok'; $('mode-tbayar').hidden = m !== 'tbayar'; $('mode-surat').hidden = m !== 'surat'; $('act-surat').hidden = m !== 'surat';
   if (STACK && m !== 'setuju') closePackage();
   $('act-buat').hidden = m !== 'buat' || STACK; $('act-bayar').hidden = m !== 'bayar' || STACK;
   if (m === 'buka' || m === 'tbayar' || m === 'ho') { LP.menu = ''; lpRender(); }
-  $('tabsBar').hidden = STACK || m === 'bayar' || m === 'tbayar' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'setuju' || m === 'dashboard' || m === 'surat' || m === 'dok' || m === 'buka' || m === 'tbayar' || m === 'ho';
+  $('tabsBar').hidden = STACK || m === 'bayar' || m === 'tbayar' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'tt' || m === 'setuju' || m === 'dashboard' || m === 'surat' || m === 'dok' || m === 'buka' || m === 'tbayar' || m === 'ho';
   navShow(m);
   if (m === 'surat') { renderSuratList(); srPreview(); }
   if (m === 'dashboard') renderDashboard();
@@ -3134,6 +3161,7 @@ function setMode(m) {
   if (m === 'bg') { if (BG.rows) bgRender(); bgLoad(); }
   if (m === 'fp') { if (FPX.rows) fpRender(); fpLoad(); }
   if (m === 'fpm') { if (FPM.rows) fpmRender(); fpmLoad(); }
+  if (m === 'tt') { if (TT.rows) ttRender(); ttLoad(); }
   if (m === 'bayar' && !STACK) renderPayView();
   if (m === 'buat' && !STACK) renderDocs();
   if (m === 'setuju') { renderSetuju(); if (!STACK) apEmpty(); }
@@ -5037,7 +5065,7 @@ var NAV_MAKER = [
   { id: 'kp', ic: 'book', t: 'Kartu Piutang' },
   { g: 'pen', ic: 'doc', t: 'Invoice', items: [['buat', 'doc', 'Buat Invoice', 'invoice, kwitansi, BAP, draf faktur pajak', '', 'FB70'], ['buka', 'book', 'Daftar Invoice', 'cari, revisi, berkas tagihan, tutup manual', '', 'FBL5N'], ['act:xinv', 'xd', 'Batalkan Invoice', 'pembatalan dengan persetujuan Section Head', '', 'FB08']] },
   { g: 'pay', ic: 'bank', t: 'Penerimaan', items: [['bayar', 'bank', 'Catat Penerimaan', 'transfer bank, pindah buku, kompensasi', '', 'F-28'], ['tbayar', 'book', 'Daftar Penerimaan', 'penerimaan per bulan, lembar pengesahan, cetak'], ['act:rev', 'rev', 'Reverse Penerimaan', 'pembalikan penerimaan yang sudah dicatat (dengan pengesahan)', '', 'FBRA']] },
-  { g: 'col', ic: 'cal', t: 'Penagihan', badge: 'colBadge', y: 1, items: [['plan', 'cal', 'Rencana Termin (RA)', 'AR menyusun · Section Head menyetujui · AR merevisi', 'planBadge'], ['surat', 'mail', 'Surat Penagihan', 'surat untuk invoice lewat jatuh tempo, eskalasi', 'srBadge', 'F150'], ['lim', 'lim', 'Batas Kredit', 'batas kredit vs eksposur per pelanggan', '', 'UKM_BP']] },
+  { g: 'col', ic: 'cal', t: 'Penagihan', badge: 'colBadge', y: 1, items: [['plan', 'cal', 'Rencana Termin (RA)', 'AR menyusun · Section Head menyetujui · AR merevisi', 'planBadge'], ['surat', 'mail', 'Surat Penagihan', 'surat untuk invoice lewat jatuh tempo, eskalasi', 'srBadge', 'F150'], ['tt', 'doc', 'Tanda Terima Dokumen', 'invoice & faktur pajak asli ke pelanggan · cetak, scan bertanda tangan', 'ttBadge'], ['lim', 'lim', 'Batas Kredit', 'batas kredit vs eksposur per pelanggan', '', 'UKM_BP']] },
   { g: 'tax', ic: 'doc', t: 'Pajak', badge: 'fpBadge', y: 1, items: [['fp', 'doc', 'Faktur Pajak Keluaran', 'penggantian & pembatalan FP ke pelanggan · surat ke Pajak pusat & pelanggan'], ['fpm', 'doc', 'Faktur Pajak Masukan', 'pembatalan FP dari vendor · surat ke HO & pernyataan ke vendor']] },
   { id: 'bg', ic: 'shield', t: 'Bank Garansi', badge: 'bgBadge' },
   { g: 'close', ic: 'fold', t: 'Tutup Buku', badge: 'dokBadge', y: 1, items: [['close', 'chk', 'Checklist Tutup Buku AR', 'cek akhir bulan 10 langkah, pengesahan, tutup periode'], ['dok', 'fold', 'Dokumen Bulanan', 'rekap bulanan, analisis AR, kartu piutang'], ['ho', 'bank', 'Serah Terima Akuntansi', 'invoice & penerimaan yang disahkan → Akuntansi', 'hoBadge'], ['setuju', 'shield', 'Riwayat Pengesahan', 'status & arsip lembar yang disahkan', 'apBadge']] }];
@@ -5152,7 +5180,7 @@ function navBadges() {
   if (!B || !$('tbNav')) return;
   var maker = !!(B.access && B.access.maker), A = apModel(), sr = ((B.suratAlerts) || []).filter(function (a) { return a.perlu; }).length;
   var ap = maker ? A.k.belum + A.k.ulang : A.k.tunggu, dk = maker ? (B.hoOld || 0) + (+B.today.slice(8, 10) <= 10 ? dokPending() : 0) + ap : 0, pl = planPending().length; // v2.10: angka Tutup Buku hanya yang mendesak (serah terima > 3 hari, dokumen bulanan di awal bulan, pengajuan tertunda)
-  [['apBadge', ap], ['dokBadge', dk], ['planBadge', pl], ['colBadge', pl + sr], ['srBadge', sr], ['apBadgeM', ap], ['dokBadgeM', dk], ['hoBadge', maker ? B.hoPending || 0 : 0], ['bgBadge', B.bg && B.bg.exp ? B.bg.exp.length : 0], ['fpBadge', (FPX.rows ? FPX.rows.filter(fpPerlu).length : 0) + (FPM.rows ? FPM.rows.filter(fpmPerlu).length : 0)]].forEach(function (x) { var el = $(x[0]); if (el) { el.hidden = !x[1]; el.textContent = x[1]; } });
+  [['apBadge', ap], ['dokBadge', dk], ['planBadge', pl], ['colBadge', pl + sr + ttPerlu()], ['srBadge', sr], ['ttBadge', ttPerlu()], ['apBadgeM', ap], ['dokBadgeM', dk], ['hoBadge', maker ? B.hoPending || 0 : 0], ['bgBadge', B.bg && B.bg.exp ? B.bg.exp.length : 0], ['fpBadge', (FPX.rows ? FPX.rows.filter(fpPerlu).length : 0) + (FPM.rows ? FPM.rows.filter(fpmPerlu).length : 0)]].forEach(function (x) { var el = $(x[0]); if (el) { el.hidden = !x[1]; el.textContent = x[1]; } });
   $('tbBellDot').hidden = !ap && !pl;
   $('tbBell').title = pl ? planPending()[0].t : ap ? (maker ? ap + ' perlu diajukan' : ap + ' menunggu keputusan Anda') : 'Tidak ada yang perlu ditindaklanjuti';
 }
@@ -7164,6 +7192,151 @@ function fpmBind() {
     el.oninput = function () { set(el.value); };
   });
 }
+/* ====================================================== v2.22 Tanda Terima Dokumen ke pelanggan (Penagihan ▸ Tanda Terima Dokumen)
+ * Draf dibuat server otomatis saat invoice bertanda tangan + faktur pajak diunggah. Nomor (TT/4C.<urut>/<NPP>/<tahun>) & tanggal diberikan saat Cetak.
+ * Scan bertanda tangan pelanggan → DITERIMA; TGL TANDA TERIMA (dan TGL SUBMIT bila kosong) di Monitoring Invoice terisi. */
+var TT = { rows: null, f: 'proses', sel: '', form: null, busy: false, sheetUrl: '' };
+var TT_ST = { 'DRAF': ['Draf · belum dicetak', 'pz'], 'DICETAK': ['Menunggu TTD pelanggan', 'py'], 'DITERIMA': ['Diterima pelanggan', 'pg'], 'BATAL': ['Batal', 'pz'] };
+var TT_LAMP = [['inv', 'Faktur/Invoice/Kuitansi(asli)'], ['fp', 'Faktur Pajak(Asli)'], ['po', 'PO(copy)'], ['ttb', 'Tanda Terima Barang(asli)']];
+function ttLoad(cb) {
+  var w = $('ttWrap'); if (!TT.rows) w.innerHTML = '<div class="bgx"><div class="skel" style="margin:30px auto"><div class="pg"><span class="spin"></span>Memuat tanda terima…</div></div></div>';
+  call('apiTtList', [], function (r) { TT.rows = r.rows || []; TT.sheetUrl = r.sheetUrl || ''; if (cb) cb(); ttRender(); navBadges(); }, function (e) { w.innerHTML = '<div class="bgx"><div class="note err" style="margin-top:20px">Tanda terima tidak bisa dimuat: ' + esc(e.message || e) + '</div></div>'; });
+}
+function ttOf(nomor, exceptId) { var k = E.normInv(nomor); return (TT.rows || []).filter(function (r) { return r.status !== 'BATAL' && r.id !== exceptId && (r.d.rows || []).some(function (x) { return E.normInv(x.nomor) === k; }); })[0] || null; }
+/** invoice berkas lengkap (TTD + FP bila ber-PPN), belum diterima pelanggan, belum ada di tanda terima mana pun */
+function ttSiap() { if (!TT.rows) return []; return B.invoices.filter(function (i) { return i.status_inv !== 'BATAL' && !i.closed && !i.tt && i.link_inv && (i.link_fp || !(i.ppn > 0)) && !ttOf(i.nomor); }); }
+function ttPerlu() { return TT.rows ? TT.rows.filter(function (r) { return r.status === 'DRAF'; }).length + ttSiap().length : 0; }
+function ttBadge() { navBadges(); }
+function ttTot(r) { return (r.d.rows || []).reduce(function (t, x) { return t + (+x.total || 0); }, 0); }
+/* ---------- kertas (gaya printer dot-matrix, 2 lembar per A4) */
+function ttDmy(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; }
+function ttCopy(r, lbr, draf) {
+  var d = r.d || {}, K = d.kepada || { nama: r.pelanggan, alamat: [] }, R = d.rows || [], L = d.lamp || {}, x = function (b) { return '[' + (b ? 'X' : '&nbsp;') + ']'; };
+  var sap = R.length === 1 ? (R[0].sap ? esc(R[0].sap) + ' / ' + ttDmy(R[0].tgl) : '-') : 'lihat per baris';
+  var nomor = r.nomor ? esc(r.nomor) : '<i class="tt-auto">otomatis saat cetak</i>', tgl = draf ? '<i class="tt-auto">tanggal cetak</i>' : ttDmy(r.tgl);
+  var me = (B.user || {}).nama || '';
+  var h = '<div class="tt-c"><div class="tt-h"><b>TANDA TERIMA DOKUMEN</b><span>Cetakan ke- ' + (draf ? (+r.cetak || 0) + 1 : (+r.cetak || 1)) + '</span></div>';
+  h += '<div class="tt-g"><div class="tt-kv"><span>Kepada</span><span>:</span><span><b>' + esc(String(K.nama || '').toUpperCase()) + '</b>' + (K.alamat || []).map(function (a) { return '<br>' + esc(a); }).join('') + '</span></div>' +
+    '<div class="tt-kv tt-kr"><span>Nomor</span><span>:</span><span>' + nomor + '</span><span>Tanggal</span><span>:</span><span>' + tgl + '</span><span>No/Tgl. SAP</span><span>:</span><span>' + sap + '</span></div></div>';
+  h += '<div class="tt-t"><div class="tt-r tt-th"><span>NO.FAKTUR/KUITANSI</span><span class="c">KETERANGAN</span><span></span><span class="n">JUMLAH</span></div>' +
+    R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor).replace(/\/(\d{4})$/, '/<wbr>$1') + '</span><span>' + esc(String(q.uraian || '').toUpperCase()) + (R.length > 1 && q.sap ? '<br>SAP ' + esc(q.sap) + ' / ' + ttDmy(q.tgl) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +
+    (R.length > 1 ? '<div class="tt-r tt-tot"><span></span><span class="n">TOTAL</span><span>Rp.</span><span class="n">' + nfDot(ttTot(r)) + '</span></div>' : '') + '</div>';
+  h += '<div class="tt-l"><span>Lampiran : ' + x(L.inv) + ' ' + TT_LAMP[0][1] + '</span><span>' + x(L.fp) + ' ' + TT_LAMP[1][1] + '</span><span>' + x(L.po) + ' ' + TT_LAMP[2][1] + '</span>' +
+    '<span class="ind">' + x(L.ttb) + ' ' + TT_LAMP[3][1] + '</span><span>' + x(L.lain) + ' Lain-lain' + (L.lain ? ': ' + esc(L.lain) : '') + '</span><span></span></div>';
+  h += '<div class="tt-s"><div>Yang Menyerahkan,<small>PT Wijaya Karya Beton Tbk</small><div class="tt-ln">' + esc(String(me).toUpperCase()) + '</div></div><div>Yang Menerima,<small>' + esc(K.nama || '') + '</small><div class="tt-ln">Nama &amp; tgl. terima</div></div></div>';
+  return h + '<div class="tt-f">1.Putih#Rekanan 2.Merah#Lampiran Dokumen<span>' + lbr + '</span></div></div>';
+}
+/** satu A4: lembar 1 untuk pelanggan, lembar 2 kembali ke WB (dilampirkan ke dokumen) — banyak invoice: satu lembar per halaman */
+function ttPages(r, draf) {
+  var a = ttCopy(r, 'Lembar 1 · untuk pelanggan', draf), b = ttCopy(r, 'Lembar 2 · kembali ke WIKA Beton', draf);
+  return (r.d.rows || []).length > 5 ? '<div class="page pg-inv tt-pg tt-1">' + a + '</div><div class="page pg-inv tt-pg tt-1">' + b + '</div>' : '<div class="page pg-inv tt-pg">' + a + '<div class="tt-cut">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>' + b + '</div>';
+}
+/* ---------- layar */
+function ttRender() {
+  var w = $('ttWrap'); if (!w || !TT.rows) return;
+  var R = TT.rows, maker = !!(B.access && B.access.maker), ym = B.today.slice(0, 7), siap = ttSiap();
+  var nD = R.filter(function (r) { return r.status === 'DRAF'; }).length, nC = R.filter(function (r) { return r.status === 'DICETAK'; }), nT = R.filter(function (r) { return r.status === 'DITERIMA' && String(r.tgl_terima || '').slice(0, 7) === ym; }).length;
+  var h = '<div class="bgx bgx2 fpx ttx"><div class="bgx-hd"><div><h2>Tanda Terima Dokumen</h2><p>Penyerahan invoice/kuitansi asli &amp; faktur pajak ke pelanggan · draf otomatis setelah berkas ber-TTD &amp; faktur pajak diunggah · nomor &amp; tanggal diberikan saat cetak</p></div><span class="sp"></span>' +
+    (TT.sheetUrl ? '<a class="btn" target="_blank" href="' + esc(TT.sheetUrl) + '">' + ico('grid') + 'Tab Tanda Terima</a>' : '') + (maker ? '<button class="btn primary" type="button" data-tta="new">+ Tanda terima baru</button>' : '') + '</div>';
+  h += '<div class="bgx-k3 fpx-k4"><div class="' + (nD ? 'kw' : '') + '" data-ttf="draf"><small>Draf · belum dicetak</small><b>' + nD + '</b><span>siap dicetak &amp; dibawa ke pelanggan</span></div>' +
+    '<div class="' + (nC.length ? 'kw' : '') + '" data-ttf="cetak"><small>Menunggu TTD pelanggan</small><b>' + nC.length + '</b><span>' + (nC.length ? 'Rp ' + nfDot(nC.reduce(function (t, r) { return t + ttTot(r); }, 0)) : 'sudah dicetak, scan belum diunggah') + '</span></div>' +
+    '<div data-ttf="terima"><small>Diterima bulan ini</small><b>' + nT + '</b><span>scan bertanda tangan sudah diunggah</span></div>' +
+    '<div class="' + (siap.length ? 'kr' : '') + '"><small>Berkas lengkap tanpa tanda terima</small><b>' + siap.length + '</b><span>invoice lama / diunggah sebelum fitur ini</span></div></div>';
+  var F = TT.f, L = R.filter(function (r) { return F === 'draf' ? r.status === 'DRAF' : F === 'cetak' ? r.status === 'DICETAK' : F === 'terima' ? r.status === 'DITERIMA' : F === 'proses' ? r.status === 'DRAF' || r.status === 'DICETAK' : true; })
+    .sort(function (a, b) { return String(b.id) > String(a.id) ? 1 : -1; });
+  h += '<div class="bgx-lay fpx-lay"><div class="bgx-main"><div class="bgx-tabs">' + [['proses', 'Proses', nD + nC.length], ['draf', 'Draf', nD], ['cetak', 'Menunggu TTD', nC.length], ['terima', 'Diterima', R.filter(function (r) { return r.status === 'DITERIMA'; }).length], ['semua', 'Semua', R.length]]
+    .map(function (x) { return '<button type="button" class="' + (F === x[0] ? 'on' : '') + '" data-ttf="' + x[0] + '">' + x[1] + ' <span>' + x[2] + '</span></button>'; }).join('') + '</div>';
+  h += L.length ? '<div class="bgl">' + L.map(function (r) { var st = TT_ST[r.status] || [r.status, 'pz'], n = (r.d.rows || []).length;
+    return '<div class="bgl-it' + (TT.sel === r.id && !TT.form ? ' on' : '') + '" data-tts="' + esc(r.id) + '"><div><b>' + esc(titleCaseS(r.pelanggan)) + '</b><div class="m">' + esc(r.nomor || r.id) + ' · ' + esc(r.npp) + ' · ' + plural(n, 'invoice') + ' · ' + esc((r.d.rows || []).map(function (x) { return '4C.' + short(x.nomor); }).join(', ')) + '</div></div>' +
+      '<div class="rt"><div class="v">Rp ' + nfDot(ttTot(r)) + '</div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div></div>'; }).join('') + '</div>' :
+    '<div class="bgx-empty">' + (R.length ? 'Tidak ada tanda terima di tab ini.' : 'Belum ada tanda terima. Draf dibuat otomatis saat berkas tagihan ber-TTD dan faktur pajak sebuah invoice sudah diunggah (Daftar Invoice ▸ 📎).') + '</div>';
+  if (siap.length && maker) h += '<div class="tt-siap"><b>Berkas lengkap, belum ada tanda terima</b><small>Klik untuk membuat draf (pilih beberapa invoice satu NPP lewat “+ Tanda terima baru”).</small>' + siap.slice(0, 12).map(function (i) {
+    return '<div><span><b>4C.' + esc(short(i.nomor)) + '</b> · ' + esc(titleCaseS(i.pelanggan)) + ' · ' + esc(i.npp) + '</span><span class="n">Rp ' + nfDot(i.total) + '</span><button class="btn sm" type="button" data-ttnew="' + esc(i.nomor) + '">Buat draf</button></div>'; }).join('') + (siap.length > 12 ? '<small>+ ' + (siap.length - 12) + ' invoice lainnya</small>' : '') + '</div>';
+  h += '</div><div class="bgx-side">' + (TT.form ? ttFormHtml(TT.form) : TT.sel && R.some(function (r) { return r.id === TT.sel; }) ? ttDetailHtml(R.filter(function (r) { return r.id === TT.sel; })[0]) :
+    '<div class="bgx-card bgx-hint"><h3>Pilih tanda terima di daftar</h3><p>untuk melihat lembarnya, mencetak, menggabung invoice, dan mengunggah scan yang sudah ditandatangani pelanggan.</p></div>') + '</div></div></div>';
+  w.innerHTML = h; ttBind();
+}
+function ttDetailHtml(r) {
+  var d = r.d || {}, maker = !!(B.access && B.access.maker), st = TT_ST[r.status] || [r.status, 'pz'];
+  var h = '<div class="bgx-card bgd2 fpx-d tt-d"><h3>' + esc(r.nomor || 'Draf ' + r.id) + ' <span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></h3><div class="sub">' + esc(titleCaseS(r.pelanggan)) + ' · ' + esc(r.npp) + ' · ' + plural((d.rows || []).length, 'invoice') + ' · Rp ' + nfDot(ttTot(r)) + (r.tgl ? ' · dicetak ' + esc(tg(r.tgl)) : '') + '</div>';
+  var steps = [['DRAF', 'Draf'], ['DICETAK', 'Dicetak & diserahkan'], ['DITERIMA', 'TTD pelanggan']], ix = steps.map(function (s) { return s[0]; }).indexOf(r.status);
+  if (r.status !== 'BATAL') h += '<div class="fpx-st">' + steps.map(function (s, i) { return '<span class="' + (i < ix || r.status === 'DITERIMA' ? 'd' : i === ix ? 'c' : '') + '">' + (i + 1) + ' · ' + s[1] + '</span>'; }).join('') + '</div>';
+  if (r.status === 'DITERIMA') h += '<div class="tt-ok">✓ Diterima ' + esc(tg(r.tgl_terima)) + (r.penerima ? ' oleh <b>' + esc(r.penerima) + '</b>' : '') + (r.scan ? ' · <a target="_blank" href="' + esc(r.scan) + '">Lihat scan</a>' : '') + '<br><small>TGL TANDA TERIMA invoice di Monitoring Invoice sudah terisi.</small></div>';
+  if (r.status === 'BATAL' && r.ket) h += '<div class="fpx-warn">Batal: ' + esc(r.ket) + '</div>';
+  if (maker && r.status !== 'BATAL') {
+    var b = function (k, t, c) { return '<button class="btn' + (c ? ' ' + c : '') + '" type="button" data-tta="' + k + '"' + (TT.busy ? ' disabled' : '') + '>' + t + '</button>'; }, A = [];
+    if (r.status === 'DRAF') A.push(b('cetak', '🖨 Cetak (nomor &amp; tanggal otomatis)', 'primary'));
+    if (r.status === 'DICETAK') A.push(b('terima', '⇪ Unggah scan ber-TTD pelanggan', 'primary'), b('cetak', '🖨 Cetak ulang'));
+    if (r.status === 'DITERIMA') A.push(b('cetak', '🖨 Cetak ulang'));
+    h += '<div class="bgd-acts fpx-acts">' + A.join('') + '<span class="sp"></span>' + (r.status !== 'DITERIMA' ? b('edit', 'Ubah / gabung invoice') + b('batal', 'Batalkan', 'red') : '') + '</div>';
+  }
+  h += '<div class="tt-pv"><div class="tt-zoom">' + ttCopy(r, 'Lembar 1 · untuk pelanggan', r.status === 'DRAF') + '</div></div>';
+  if (r.status === 'DRAF') h += '<p class="tt-note">Nomor dan tanggal terisi saat <b>Cetak</b>. Satu A4 berisi 2 lembar: lembar 1 untuk pelanggan, lembar 2 ditandatangani pelanggan lalu dibawa kembali dan di-scan.</p>';
+  var H = (d.h || []).slice().reverse();
+  h += '<details class="bgd-h"><summary>Riwayat (' + H.length + ')</summary>' + H.map(function (x) { return '<div><i>' + esc(tg(String(x.t).slice(0, 10)) + ' ' + String(x.t).slice(11, 16)) + '</i> ' + esc(x.n) + ' <em>' + esc(String(x.by || '').split('@')[0]) + '</em></div>'; }).join('') + '</details>';
+  return h + '<div class="bgx-msg" id="ttMsg"></div></div>';
+}
+/** form: pilih NPP lalu invoice-nya (satu NPP per tanda terima) + lampiran */
+function ttNewForm(r) { var d = r ? r.d : {}; return { id: r ? r.id : '', npp: r ? r.npp : '', nomors: r ? (d.rows || []).map(function (x) { return x.nomor; }) : [], lamp: JSON.parse(JSON.stringify((d && d.lamp) || { inv: 1, fp: 1 })) }; }
+function ttInvFor(npp, F) { return B.invoices.filter(function (i) { return i.npp === npp && i.status_inv !== 'BATAL' && (F.nomors.indexOf(i.nomor) >= 0 || (!i.closed && !i.tt)); }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : 1; }); }
+function ttFormHtml(F) {
+  var npps = {}; B.invoices.forEach(function (i) { if (i.status_inv !== 'BATAL' && !i.closed && !i.tt) npps[i.npp] = i.pelanggan; }); if (F.npp) npps[F.npp] = npps[F.npp] || (invBy(F.nomors[0]) || {}).pelanggan || '';
+  var h = '<div class="bgx-card bgx-form fpx-form"><h3>' + (F.id ? 'Ubah ' + esc(F.id) : 'Tanda terima baru') + '<span class="sp"></span><a href="#" data-tta="cancel" style="font-size:12px;font-weight:600">← kembali</a></h3><p class="s">Satu tanda terima untuk satu proyek (NPP). Invoice yang masih ada di draf lain akan dipindahkan ke sini.</p>';
+  h += '<label>Proyek (NPP)</label><select id="ttNpp"' + (F.id ? ' disabled' : '') + '><option value="">— pilih —</option>' + Object.keys(npps).sort().map(function (n) { return '<option value="' + esc(n) + '"' + (n === F.npp ? ' selected' : '') + '>' + esc(n) + ' · ' + esc(titleCaseS(npps[n])) + '</option>'; }).join('') + '</select>';
+  if (F.npp) {
+    var L = ttInvFor(F.npp, F);
+    h += '<label style="margin-top:10px">Invoice yang diserahkan</label><div class="tt-pick">' + (L.length ? L.map(function (i) { var o = ttOf(i.nomor, F.id), lock = o && o.status !== 'DRAF', on = F.nomors.indexOf(i.nomor) >= 0, ok = i.link_inv && (i.link_fp || !(i.ppn > 0));
+      return '<label class="' + (lock ? 'off' : '') + '"><input type="checkbox" data-ttinv="' + esc(i.nomor) + '"' + (on ? ' checked' : '') + (lock ? ' disabled' : '') + '><span><b>4C.' + esc(short(i.nomor)) + '</b> · ' + esc(i.invke || '') + ' · ' + esc(tg(i.tgl)) +
+        '<small>' + (ok ? '<i class="y">berkas TTD &amp; FP ✓</i>' : '<i class="n">berkas belum lengkap</i>') + (o ? ' · ada di ' + esc(o.nomor || o.id) + ' (' + esc((TT_ST[o.status] || [o.status])[0].toLowerCase()) + ')' : '') + '</small></span><span class="n">Rp ' + nfDot(i.total) + '</span></label>'; }).join('') : '<div class="bgx-empty">Tidak ada invoice terbuka di NPP ini.</div>') + '</div>';
+  }
+  h += '<label style="margin-top:10px">Lampiran</label><div class="tt-lp">' + TT_LAMP.map(function (x) { return '<label><input type="checkbox" data-ttl="' + x[0] + '"' + (F.lamp[x[0]] ? ' checked' : '') + '> ' + x[1].replace('(', ' (') + '</label>'; }).join('') +
+    '<label class="w">Lain-lain <input id="ttLain" maxlength="60" value="' + esc(F.lamp.lain || '') + '" placeholder="mis. BAP, Berita Acara Pembayaran"></label></div>';
+  var tot = F.nomors.reduce(function (t, n) { var i = invBy(n); return t + (i ? +i.total || 0 : 0); }, 0);
+  h += '<div class="bgx-act fpx-act"><span>' + plural(F.nomors.length, 'invoice') + ' · <b>Rp ' + nfDot(tot) + '</b></span><span class="sp"></span><button class="btn" type="button" data-tta="cancel">Batal</button><button class="btn primary" type="button" data-tta="save"' + (TT.busy ? ' disabled' : '') + '>Simpan draf</button></div><div class="bgx-msg" id="ttMsg"></div></div>';
+  return h;
+}
+function ttMsg(t, err) { var m = $('ttMsg'); if (m) { m.className = 'bgx-msg' + (err ? ' e' : ''); m.innerHTML = t; } else toast(String(t).replace(/<[^>]+>/g, '')); }
+function ttSave(d, done) {
+  TT.busy = true; ttRender();
+  call('apiTtSave', [d], function (r) { TT.busy = false; ttLoad(function () { TT.form = null; TT.sel = r.id; TT.f = 'proses'; toast('Draf tanda terima tersimpan' + (r.pindah ? ' · ' + r.pindah + ' invoice dipindah dari draf lain' : '') + '.'); if (done) done(r); }); },
+    function (e) { TT.busy = false; ttRender(); ttMsg(esc(e.message || e), true); });
+}
+function ttAct(k, arg) {
+  var r = (TT.rows || []).filter(function (x) { return x.id === TT.sel; })[0], F = TT.form;
+  if (k === 'new') { TT.form = ttNewForm(null); TT.sel = ''; return ttRender(); }
+  if (k === 'cancel') { TT.form = null; return ttRender(); }
+  if (k === 'save') { if (!F.nomors.length) return ttMsg('Pilih minimal satu invoice.', true); F.lamp.lain = bgV('ttLain'); return ttSave({ id: F.id, nomors: F.nomors, lamp: F.lamp }); }
+  if (k === 'quick') return ttSave({ nomors: [arg], lamp: { inv: 1, fp: (invBy(arg) || {}).ppn > 0 ? 1 : 0 } });
+  if (!r) return;
+  if (k === 'edit') { TT.form = ttNewForm(r); return ttRender(); }
+  if (k === 'cetak') {
+    TT.busy = true; ttRender(); ttMsg('<span class="spin"></span> menyiapkan nomor &amp; tanggal…');
+    return call('apiTtPrint', [r.id], function (x) { TT.busy = false; var t = x.tt; TT.rows = TT.rows.map(function (y) { return y.id === t.id ? t : y; }); ttRender(); printHtml(ttPages(t, false)); toast(t.nomor + ' · cetakan ke-' + t.cetak + '.'); },
+      function (e) { TT.busy = false; ttRender(); ttMsg(esc(e.message || e), true); });
+  }
+  if (k === 'terima') return confirmDlg('Scan tanda terima ber-TTD · ' + r.nomor, '<p class="s">Lembar yang sudah ditandatangani pelanggan. Tersimpan di Drive › Arsip › Dokumen; <b>TGL TANDA TERIMA</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (TGL SUBMIT juga, bila masih kosong).</p>' +
+    '<div class="g2"><div><label>Tanggal diterima pelanggan</label><input type="date" id="dlgT1" value="' + B.today + '" max="' + B.today + '" min="' + esc(r.tgl || '') + '"></div><div><label>Nama penerima <small>opsional</small></label><input id="dlgC" maxlength="60"></div></div>' +
+    '<label style="margin-top:8px">File scan (PDF / JPG / PNG, maks. 10 MB)</label><input type="file" id="dlgF" accept="application/pdf,image/jpeg,image/png">', 'Simpan', function () {
+      var f0 = $('dlgF').files[0], tg1 = bgV('dlgT1'), nm = bgV('dlgC'); ttMsg('<span class="spin"></span> mengunggah ' + esc(f0.name) + '…');
+      fpReadFile(f0).then(function (sc) { return fpCallP('apiTtTerima', [r.id, { tgl: tg1, penerima: nm, file: sc }]); }).then(function (x) {
+        (r.d.rows || []).forEach(function (q) { var i = invBy(q.nomor); if (i) { i.tt = tg1; if (!i.submit) i.submit = tg1; } });
+        toast('Tanda terima diterima pelanggan · ' + plural(x.n, 'invoice') + ' diperbarui.'); if (x.background) bgReports(); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); });
+    }, function () { var f0 = $('dlgF').files[0]; if (!bgV('dlgT1')) { toast('Isi tanggal diterima.'); return false; } if (!f0) { toast('Pilih file scan.'); return false; } if (f0.size > 10 * 1024 * 1024) { toast('File lebih dari 10 MB.'); return false; } });
+  if (k === 'batal') return confirmDlg('Batalkan ' + (r.nomor || r.id) + '?', '<p class="s">Baris tidak dihapus dari tab Tanda Terima, hanya berstatus <b>BATAL</b>. Invoice-nya bisa dibuatkan tanda terima baru.</p><label>Alasan (wajib)</label><textarea id="dlgWhy" rows="2"></textarea>', 'Batalkan',
+    function () { call('apiTtBatal', [r.id, bgV('dlgWhy')], function () { toast('Tanda terima dibatalkan.'); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); }); }, function () { if (bgV('dlgWhy').length < 5) { toast('Isi alasan (min. 5 karakter).'); return false; } });
+}
+function ttBind() {
+  var w = $('ttWrap');
+  w.querySelectorAll('[data-tta]').forEach(function (b) { b.onclick = function (e) { if (b.tagName === 'A') e.preventDefault(); ttAct(b.dataset.tta); }; });
+  w.querySelectorAll('[data-ttnew]').forEach(function (b) { b.onclick = function () { ttAct('quick', b.dataset.ttnew); }; });
+  w.querySelectorAll('[data-ttf]').forEach(function (b) { b.onclick = function () { TT.f = b.dataset.ttf; ttRender(); }; });
+  w.querySelectorAll('[data-tts]').forEach(function (b) { b.onclick = function () { if (TT.form && !confirm('Tutup form yang sedang diisi?')) return; TT.form = null; TT.sel = b.dataset.tts; ttRender(); }; });
+  var F = TT.form; if (!F) return;
+  if ($('ttNpp')) $('ttNpp').onchange = function () { F.npp = this.value; F.nomors = []; ttRender(); };
+  w.querySelectorAll('[data-ttinv]').forEach(function (c) { c.onchange = function () { var n = c.dataset.ttinv; F.nomors = F.nomors.filter(function (x) { return x !== n; }); if (c.checked) F.nomors.push(n); F.lamp.lain = bgV('ttLain'); var s = w.querySelector('.bgx-side'), y = s ? s.scrollTop : 0; ttRender(); var s2 = w.querySelector('.bgx-side'); if (s2) s2.scrollTop = y; }; });
+  w.querySelectorAll('[data-ttl]').forEach(function (c) { c.onchange = function () { F.lamp[c.dataset.ttl] = c.checked ? 1 : 0; }; });
+}
+function ttGo(id) { TT.sel = id || ''; TT.form = null; TT.f = 'proses'; if ($('dfDlg') && $('dfDlg').open) $('dfDlg').close(); setMode('tt'); }
 var BG = { rows: null, def: null, sel: '', f: '', more: false, hOpen: false, q: '', form: null, busy: false, act: '', sheetUrl: '', pen: 'all', penSel: 'BANK', dTab: 0, showList: false, imp: null, up: null };
 var BG_JENIS = [['TENDER', 'a) Jaminan Tender'], ['PENAWARAN', 'b) Penawaran'], ['PELAKSANAAN', 'c) Pelaksanaan'], ['UANG MUKA', 'd) Uang Muka'], ['PEMELIHARAAN', 'e) Pemeliharaan'], ['PERUBAHAN', 'f) Perubahan/Perpanjangan Jaminan : Pelaksanaan / Uang Muka / Pemeliharaan.']];
 var BG_LAMP = [['a', 'Dokumen Tender (Untuk Jaminan Penawaran)'], ['b', 'Copy SPK / Letter Of Intent (Untuk Jaminan Pelaksana)'], ['c', 'Copy Kontrak/ SPK (Untuk Jaminan Uang Muka)'], ['d', 'Copy Berita Acara Penyerahan barang (Untuk Jaminan Pemeliharaan)'], ['e', 'Tender Documents ( Untuk Jaminan Tender)'], ['f', 'Surat Penawaran'], ['g', 'Surat Perintah Mulai Kerja (SPMK)']];
@@ -8268,6 +8441,7 @@ function dfRender() {
   h += '<div class="hint" style="font-size:11.5px;color:#6B7A90">File disimpan di folder arsip ▸ Berkas Tagihan &amp; Faktur Pajak ▸ ' + esc(String(i.tgl).substring(0, 4)) + ' dan otomatis diberi nama (mis. <i>4C.' + esc(short(i.nomor).replace(/\/(\d{2})(\d{2})$/, '.$2')) + ' - INV …</i>). Tautannya muncul di Monitoring Invoice, Rekap Invoice Keluar dan file Pajak.</div>';
   $('dfBody').innerHTML = h;
   $('dfBody').querySelectorAll('[data-dfp]').forEach(function (b) { b.onclick = function () { $(b.dataset.dfp).click(); }; });
+  $('dfBody').querySelectorAll('[data-ttgo]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); ttGo(a.dataset.ttgo); }; });
   $('dfBody').querySelectorAll('[data-dfview]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var w = window.open('', '_blank'), kd = a.dataset.dfview; a.textContent = 'Mencari…';
     call('apiDocFile', [DF.nomor, kd], function (f) { a.textContent = 'Lihat file'; if (f && f.url) { if (w) w.location.href = f.url; else window.open(f.url, '_blank'); } else { if (w) w.close(); toast((f && f.reason) || 'Berkas tidak ditemukan di Drive — upload ulang lewat tombol Ganti.'); } },
       function (er) { a.textContent = 'Lihat file'; if (w) w.close(); toast(er.message || er); }); }; });
@@ -8287,8 +8461,10 @@ function dfUpload(kind, file, fp, force) {
   dfB64(file).then(function (b64) {
     call('apiFileDoc', [DF.nomor, kind, { b64: b64, mime: file.type, size: file.size, fp: fp, force: !!force }], function (r) {
       var i = invBy(DF.nomor); if (i) { if (kind === 'FP') { i.link_fp = r.url; if (fp && fp.no) i.no_fp = fp.no; if (fp && fp.tgl) i.tgl_fp = fp.tgl; DF.fp = null; DF.fpFile = null; } else i.link_inv = r.url; }
-      DF.busy = ''; DF.msg[kind] = '<span class="df-ok">✓ Tersimpan sebagai ' + esc(r.name) + '</span>' + (r.moved ? '<br><span style="color:#6B7A90">file sebelumnya dipindah ke "Revisi lama"</span>' : '') + (r.warnings || []).map(function (w) { return '<br><span class="df-wt">⚠ ' + esc(w) + '</span>'; }).join('');
-      dfRender(); renderList(); OV = {}; if (STACK && PKG && PKG.kind === 'INV') pkgActions(); toast(kind === 'FP' ? 'Faktur pajak tersimpan.' : 'Berkas tagihan ber-TTD tersimpan.'); bgReports();
+      DF.busy = ''; DF.msg[kind] = '<span class="df-ok">✓ Tersimpan sebagai ' + esc(r.name) + '</span>' + (r.moved ? '<br><span style="color:#6B7A90">file sebelumnya dipindah ke "Revisi lama"</span>' : '') + (r.warnings || []).map(function (w) { return '<br><span class="df-wt">⚠ ' + esc(w) + '</span>'; }).join('') +
+        (r.tt && r.tt.baru ? '<br><span class="df-ok">✓ Berkas lengkap — draf <b>Tanda Terima Dokumen</b> dibuat. <a href="#" data-ttgo="' + esc(r.tt.id) + '">Buka &amp; cetak →</a></span>' : '');
+      if (r.tt && r.tt.baru) TT.rows = null;
+      dfRender(); renderList(); OV = {}; if (STACK && PKG && PKG.kind === 'INV') pkgActions(); toast(r.tt && r.tt.baru ? 'Tersimpan · draf tanda terima dokumen dibuat (Penagihan ▸ Tanda Terima Dokumen).' : kind === 'FP' ? 'Faktur pajak tersimpan.' : 'Berkas tagihan ber-TTD tersimpan.'); bgReports();
     }, function (e) {
       var msg = String(e.message || e); DF.busy = '';
       if (/REF_MISMATCH/.test(msg) && kind === 'FP') { DF.busy = ''; dfRender(); confirmDlg('Referensi invoice berbeda', esc(msg.replace(/^.*REF_MISMATCH:\s*/, '')) + '<br>Tetap simpan ke <b>' + esc(DF.nomor) + '</b>?', 'Tetap simpan', function () { dfUpload('FP', file, fp, true); }); return; }

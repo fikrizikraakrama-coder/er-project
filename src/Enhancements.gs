@@ -1694,3 +1694,170 @@ function apiFpmUpload(id, jenis, file, nama) {
   } finally { lock.releaseLock(); }
   return { ok: true, link: link };
 }
+
+/* =====================================================================  v2.22 TANDA TERIMA DOKUMEN KE PELANGGAN (menu Penagihan ▸ Tanda Terima Dokumen)
+ * Invoice/kwitansi asli + faktur pajak diserahkan ke pelanggan (owner) dengan tanda terima — tab baru "Tanda Terima" di spreadsheet AR.
+ * Sheet lain tidak diubah: Monitoring Invoice hanya diisi TGL TANDA TERIMA (dan TGL SUBMIT DOKUMEN bila masih kosong) saat scan bertanda tangan pelanggan diunggah.
+ * Alur: DRAF (otomatis begitu invoice bertanda tangan & faktur pajak diunggah) → DICETAK (nomor & tanggal diberikan saat cetak) → DITERIMA (scan TTD pelanggan) · BATAL.
+ * Nomor: TT/4C.<urut 4 digit per tahun>/<NPP>/<tahun>. */
+var AR_TTD_ = { sheet: 'Tanda Terima', headerRow: 5, firstRow: 6,
+  cols: [['id', 'ID', 'auto', 13], ['nomor', 'NOMOR TANDA TERIMA', 'auto', 30], ['tgl', 'TGL CETAK', 'auto', 12, 'date'], ['npp', 'NO. NPP', 'auto', 13], ['pelanggan', 'PELANGGAN (PENERIMA)', 'auto', 30],
+    ['invoice', 'NO. INVOICE', 'auto', 40], ['jumlah', 'JUMLAH (Rp)', 'auto', 16, 'money'], ['lampiran', 'LAMPIRAN', 'auto', 40], ['status', 'STATUS', 'auto', 12], ['cetak', 'CETAKAN KE', 'auto', 8, 'int'],
+    ['tgl_terima', 'TGL DITERIMA PELANGGAN', 'auto', 12, 'date'], ['penerima', 'NAMA PENERIMA', 'auto', 24], ['scan', 'LINK SCAN BERTANDA TANGAN', 'auto', 24], ['ket', 'KETERANGAN', 'auto', 34],
+    ['oleh', 'DIBUAT OLEH', 'auto', 22], ['ubah', 'DIUBAH', 'auto', 15], ['data', 'DATA (JANGAN DIUBAH)', 'auto', 12]] };
+var AR_TTD_LAMP_ = { inv: 'Faktur/Invoice/Kuitansi (asli)', fp: 'Faktur Pajak (asli)', po: 'PO (copy)', ttb: 'Tanda Terima Barang (asli)' };
+function arTtSheet_(create) {
+  var ss = arSpreadsheet_(), sh = ss.getSheetByName(AR_TTD_.sheet);
+  if (!sh && create) {
+    sh = setupDataSheet_(ss, AR_TTD_, 'TANDA TERIMA DOKUMEN KE PELANGGAN', 'Dibuat aplikasi (menu Penagihan ▸ Tanda Terima Dokumen). Satu baris per tanda terima: DRAF (otomatis setelah invoice bertanda tangan & faktur pajak diunggah) → DICETAK (nomor & tanggal saat cetak) → DITERIMA (scan bertanda tangan pelanggan; TGL TANDA TERIMA di Monitoring Invoice ikut terisi). Ubah lewat aplikasi agar DATA tetap sesuai.', 'Monitoring Invoice', '#0B7B77').sh;
+    try { sh.getRange(AR_TTD_.firstRow, 1, Math.max(sh.getMaxRows() - AR_TTD_.firstRow, 1), AR_TTD_.cols.length).setFontFamily('Arial').setFontSize(9).setVerticalAlignment('top'); } catch (e) { }
+  }
+  if (sh) ensureSchema_(sh, AR_TTD_, null, null);
+  return sh;
+}
+function arTtRows_(sh) {
+  if (!sh) return [];
+  var m = colMap_(sh, AR_TTD_), last = lastDataRow_(sh, AR_TTD_.firstRow, [m.id || 1]); if (last < AR_TTD_.firstRow) return [];
+  var v = sh.getRange(AR_TTD_.firstRow, 1, last - AR_TTD_.firstRow + 1, sh.getLastColumn()).getValues(), tz = ssTz_(), out = [];
+  v.forEach(function (r, i) { var o = { _row: AR_TTD_.firstRow + i }; AR_TTD_.cols.forEach(function (c) { var j = m[c[0]], x = j ? r[j - 1] : ''; o[c[0]] = isDate_(x) ? dstr_(x, tz) : x; });
+    if (!String(o.id).trim()) return; try { o.d = JSON.parse(String(o.data || '{}')); } catch (e) { o.d = {}; } if (!o.d.rows) o.d.rows = []; delete o.data; out.push(o); });
+  return out;
+}
+function arTtWrite_(sh, row, o) {
+  var m = colMap_(sh, AR_TTD_); o.ubah = arNow_().slice(0, 16);
+  AR_TTD_.cols.forEach(function (c) { var j = m[c[0]]; if (!j || !(c[0] in o)) return; var v = o[c[0]], f = colFmt_(c), cell = sh.getRange(row, j);
+    if (f === 'date') { if (/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) cell.setNumberFormat(NUMF.date).setValue(toCell_(v, 'date')); else cell.setValue(''); }
+    else if (f === 'money' || f === 'int') cell.setNumberFormat(NUMF[f]).setValue(v === '' || v === null || v === undefined ? '' : Math.round(Number(v) || 0));
+    else cell.setNumberFormat('@').setValue(c[0] === 'data' ? JSON.stringify(v || {}) : arSafeCell_(String(v === undefined || v === null ? '' : v))); });
+}
+function arTtIsoOf_(v) { if (isDate_(v)) return dstr_(v, ssTz_()); var s = String(v || '').trim(); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; }
+/** isi baris tanda terima dari data invoice terkini (uraian, nilai incl. PPN, no. dokumen SAP) */
+function arTtInvRow_(i) { var p = i._pro || {};
+  var ur = String(i.uraian || '').trim() || ((String(i.invke || '').trim() ? 'Tagihan ' + String(i.invke).trim() + ' ' : '') + String(p.deskripsi || '')).trim();
+  return { nomor: String(i.nomor), uraian: ur, total: Math.round(Number(i._a && i._a.total) || 0), sap: String(i.sap_doc || '').trim(), tgl: arTtIsoOf_(i.tgl) }; }
+function arTtKepada_(i) { var p = i._pel || {}; return { nama: String(p.inv || p.nama || i.pelanggan || ''), alamat: [p.a1, p.a2, p.a3].map(function (x) { return String(x || '').trim(); }).filter(String) }; }
+function arTtNewId_(rows) { var y = arNow_().slice(0, 4), mx = 0; rows.forEach(function (r) { var k = String(r.id).match(/^TT-(\d{4})-(\d+)$/); if (k && k[1] === y) mx = Math.max(mx, +k[2]); }); return 'TT-' + y + '-' + ('00' + (mx + 1)).slice(-3); }
+function arTtNomor_(rows, npp, tgl) { var y = String(tgl).slice(0, 4), mx = 0, pre = String(arParameters_().PREFIX_TANDA_TERIMA || 'TT/4C.');
+  rows.forEach(function (r) { var k = String(r.nomor || '').match(/(\d+)\/[^\/]+\/(\d{4})$/); if (k && k[2] === y) mx = Math.max(mx, +k[1]); });
+  return pre + ('000' + (mx + 1)).slice(-4) + '/' + npp + '/' + y; }
+/** kolom ringkas di sheet dari DATA */
+function arTtPack_(d) {
+  var L = d.lamp || {}, lp = Object.keys(AR_TTD_LAMP_).filter(function (k) { return L[k]; }).map(function (k) { return AR_TTD_LAMP_[k]; });
+  if (String(L.lain || '').trim()) lp.push('Lain-lain: ' + String(L.lain).trim());
+  return { invoice: d.rows.map(function (r) { return r.nomor; }).join('; '), jumlah: d.rows.reduce(function (t, r) { return t + (Number(r.total) || 0); }, 0), lampiran: lp.join('; '), data: d };
+}
+function arTtCtxInv_(ctx, nomor) { var k = ENGINE.normInv(nomor); return ctx.invs.filter(function (i) { return ENGINE.normInv(i.nomor) === k && !i._batal; })[0] || null; }
+function arTtHas_(r, nomor) { var k = ENGINE.normInv(nomor); return (r.d.rows || []).some(function (x) { return ENGINE.normInv(x.nomor) === k; }); }
+function arTtNew_(sh, rows, inv, invRows, lamp, note, by) {
+  var id = arTtNewId_(rows), d = { rows: invRows, lamp: lamp, kepada: arTtKepada_(inv), h: [] }; arFpxHist_(d, 'BUAT', note);
+  var o = arTtPack_(d); o.id = id; o.npp = String(inv.npp || ''); o.pelanggan = String(inv.pelanggan || ''); o.status = 'DRAF'; o.cetak = 0; o.oleh = by || email_();
+  var m = colMap_(sh, AR_TTD_), row = lastDataRow_(sh, AR_TTD_.firstRow, [m.id]) + 1; roomFor_(sh, row); arTtWrite_(sh, row, o);
+  return { id: id, row: row };
+}
+/** dipanggil apiFileDoc (di dalam kunci AR) setelah berkas tersimpan: invoice bertanda tangan + faktur pajak lengkap, belum ada tanda terima → buat DRAF */
+function arTtAuto_(inv, linkInv, linkFp) {
+  var perluFp = Number(inv._a && inv._a.ppn) > 0; // invoice tanpa PPN tidak punya faktur pajak
+  if (!String(linkInv || '').trim() || (perluFp && !String(linkFp || '').trim())) return null;
+  if (arTtIsoOf_(inv.tt)) return null; // sudah tercatat diterima pelanggan sebelumnya
+  var sh = arTtSheet_(true), rows = arTtRows_(sh);
+  var ada = rows.filter(function (r) { return r.status !== 'BATAL' && arTtHas_(r, inv.nomor); })[0];
+  if (ada) return { id: ada.id, nomor: ada.nomor, status: ada.status, baru: false };
+  var n = arTtNew_(sh, rows, inv, [arTtInvRow_(inv)], { inv: 1, fp: perluFp ? 1 : 0 }, 'Dibuat otomatis: invoice bertanda tangan' + (perluFp ? ' & faktur pajak' : '') + ' sudah diunggah');
+  return { id: n.id, nomor: '', status: 'DRAF', baru: true };
+}
+function arTtGet_(rows, id) { var x = rows.filter(function (r) { return r.id === id; })[0]; if (!x) throw new Error('Tanda terima ' + id + ' tidak ditemukan — muat ulang.'); return x; }
+function apiTtList() {
+  arRequireAccess_(true); var ss = arSpreadsheet_(), sh = ss.getSheetByName(AR_TTD_.sheet);
+  return plain_({ rows: arTtRows_(sh), sheetUrl: sh ? ss.getUrl() + '#gid=' + sh.getSheetId() : '' });
+}
+/** buat / ubah: d = { id?, nomors:[...], lamp:{inv,fp,po,ttb,lain}, ket }. Semua invoice harus satu NPP; invoice yang masih ada di DRAF lain dipindahkan (draf yang kosong → BATAL). */
+function apiTtSave(d) {
+  var acc = arRequireMaker_(); d = d || {};
+  var nomors = (d.nomors || []).map(function (x) { return String(x || '').trim(); }).filter(String).slice(0, 30);
+  if (!nomors.length) throw new Error('Pilih minimal satu invoice.');
+  var ctx = computeLight_().ctx, invs = nomors.map(function (n) { var i = arTtCtxInv_(ctx, n); if (!i) throw new Error('Invoice ' + n + ' tidak ditemukan (atau sudah dibatalkan).'); return i; });
+  var seen = {}; invs = invs.filter(function (i) { var k = ENGINE.normInv(i.nomor); if (seen[k]) return false; seen[k] = 1; return true; });
+  var npp = String(invs[0].npp || ''); if (invs.some(function (i) { return String(i.npp || '') !== npp; })) throw new Error('Satu tanda terima hanya untuk invoice dengan NPP yang sama (' + npp + ').');
+  var L = d.lamp || {}, lamp = { inv: L.inv ? 1 : 0, fp: L.fp ? 1 : 0, po: L.po ? 1 : 0, ttb: L.ttb ? 1 : 0, lain: String(L.lain || '').trim().slice(0, 60) };
+  var lock = arLock_(), out; lock.waitLock(28000);
+  try {
+    var sh = arTtSheet_(true), rows = arTtRows_(sh), x = d.id ? arTtGet_(rows, d.id) : null;
+    if (x && (x.status === 'DITERIMA' || x.status === 'BATAL')) throw new Error('Tanda terima ' + (x.nomor || x.id) + ' sudah ' + x.status.toLowerCase() + ' dan tidak bisa diubah.');
+    if (x && x.npp !== npp) throw new Error('Tanda terima ini untuk NPP ' + x.npp + '.');
+    var pindah = [];
+    invs.forEach(function (i) { rows.forEach(function (r) { if (x && r.id === x.id) return; if (r.status === 'BATAL' || !arTtHas_(r, i.nomor)) return;
+      if (r.status !== 'DRAF') throw new Error(i.nomor + ' sudah ada di tanda terima ' + (r.nomor || r.id) + ' (' + r.status.toLowerCase() + '). Batalkan tanda terima itu dulu bila ingin digabung.');
+      pindah.push({ r: r, nomor: i.nomor }); }); });
+    var hasil = x ? x.id : '';
+    if (x) { var dd = x.d; dd.rows = invs.map(arTtInvRow_); dd.lamp = lamp; arFpxHist_(dd, 'UBAH', 'Isi diubah: ' + dd.rows.length + ' invoice'); var o = arTtPack_(dd); o.ket = String(d.ket || x.ket || '').slice(0, 200); arTtWrite_(sh, x._row, o); }
+    else hasil = arTtNew_(sh, rows, invs[0], invs.map(arTtInvRow_), lamp, 'Dibuat manual: ' + invs.length + ' invoice', acc.email).id;
+    pindah.forEach(function (p) { var r = p.r, dd = r.d; dd.rows = dd.rows.filter(function (q) { return ENGINE.normInv(q.nomor) !== ENGINE.normInv(p.nomor); });
+      arFpxHist_(dd, 'GABUNG', p.nomor + ' dipindah ke ' + hasil); var o = arTtPack_(dd);
+      if (!dd.rows.length) { o.status = 'BATAL'; o.ket = 'Digabung ke ' + hasil; } arTtWrite_(sh, r._row, o); });
+    out = { ok: true, id: hasil, pindah: pindah.length };
+  } finally { lock.releaseLock(); }
+  return out;
+}
+/** cetak: nomor diberikan saat cetak pertama, tanggal = hari cetak, isi invoice diperbarui dari data terkini */
+function apiTtPrint(id) {
+  arRequireMaker_();
+  var ctx = computeLight_().ctx, lock = arLock_(), out; lock.waitLock(28000);
+  try {
+    var sh = arTtSheet_(true), rows = arTtRows_(sh), x = arTtGet_(rows, id);
+    if (x.status === 'BATAL') throw new Error('Tanda terima ini sudah dibatalkan.');
+    var dd = x.d, o = {};
+    if (x.status !== 'DITERIMA') {
+      dd.rows = dd.rows.map(function (r) { var i = arTtCtxInv_(ctx, r.nomor); return i ? arTtInvRow_(i) : r; });
+      var i0 = dd.rows[0] ? arTtCtxInv_(ctx, dd.rows[0].nomor) : null; if (i0) dd.kepada = arTtKepada_(i0);
+      o.tgl = arToday_(); o.status = 'DICETAK';
+      if (!String(x.nomor || '').trim()) o.nomor = arTtNomor_(rows, x.npp, o.tgl);
+    }
+    o.cetak = (Number(x.cetak) || 0) + 1;
+    arFpxHist_(dd, 'CETAK', 'Cetakan ke-' + o.cetak); var p = arTtPack_(dd); for (var k in p) o[k] = p[k];
+    arTtWrite_(sh, x._row, o);
+    out = arTtGet_(arTtRows_(sh), id);
+  } finally { lock.releaseLock(); }
+  return plain_({ ok: true, tt: out });
+}
+/** scan bertanda tangan pelanggan: p = { tgl, penerima, file:{b64,mime,name} } → DITERIMA; Monitoring Invoice: TGL TANDA TERIMA = tgl (TGL SUBMIT DOKUMEN = tgl bila kosong) */
+function apiTtTerima(id, p) {
+  var acc = arRequireMaker_(); p = p || {};
+  var tgl = String(p.tgl || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) throw new Error('Isi tanggal diterima pelanggan.');
+  if (tgl > arToday_()) throw new Error('Tanggal diterima tidak boleh di masa depan.');
+  var file = p.file || {}; if (!file.b64) throw new Error('Pilih file scan tanda terima yang sudah ditandatangani pelanggan.');
+  var mime = String(file.mime || ''); if (!/^(application\/pdf|image\/(jpeg|png))$/.test(mime)) throw new Error('Scan harus PDF, JPG atau PNG.');
+  var bytes = Utilities.base64Decode(String(file.b64)); if (!bytes.length) throw new Error('File kosong.'); if (bytes.length > 10 * 1024 * 1024) throw new Error('File lebih dari 10 MB. Scan dengan 150–200 dpi atau kompres PDF, lalu coba lagi.');
+  var lock = arLock_(), out; lock.waitLock(28000);
+  try {
+    var sh = arTtSheet_(true), rows = arTtRows_(sh), x = arTtGet_(rows, id);
+    if (x.status === 'BATAL') throw new Error('Tanda terima ini sudah dibatalkan.');
+    if (x.status === 'DRAF' || !String(x.nomor || '').trim()) throw new Error('Cetak tanda terima dulu (nomor diberikan saat cetak).');
+    if (x.tgl && tgl < x.tgl) throw new Error('Tanggal diterima (' + tgl + ') tidak boleh sebelum tanggal tanda terima (' + x.tgl + ').');
+    var reg = sheet_('Monitoring Invoice'), map = colMap_(reg, ENGINE.REG, ENGINE.REG_ALIAS), tz = ssTz_(), plan = [];
+    if (!map.tt && !map.submit) throw new Error('Kolom TGL TANDA TERIMA / TGL SUBMIT DOKUMEN belum ada di Monitoring Invoice.');
+    x.d.rows.forEach(function (r) { var row = findRegisterRow_(reg, r.nomor, map); if (!row) throw new Error('Invoice ' + r.nomor + ' tidak ditemukan di Monitoring Invoice.');
+      var sb = map.submit ? arTtIsoOf_(reg.getRange(row, map.submit).getValue()) : ''; plan.push({ row: row, sb: sb }); });
+    var ext = mime === 'application/pdf' ? 'pdf' : mime === 'image/png' ? 'png' : 'jpg';
+    var base = ('Tanda Terima_' + String(x.nomor).replace(/\//g, '.') + '_' + String(x.pelanggan || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
+    var folder = archiveFolder_(arParameters_(), 'DOK', String(x.tgl || tgl).slice(0, 7)), f = folder.createFile(Utilities.newBlob(bytes, mime, base + '.' + ext));
+    var tp = tgl.split('-'), dt = dateAt_(+tp[0], +tp[1], +tp[2]), isiSb = 0;
+    plan.forEach(function (q) { if (map.tt) reg.getRange(q.row, map.tt).setNumberFormat('dd/mm/yyyy').setValue(dt); if (map.submit && !q.sb) { reg.getRange(q.row, map.submit).setNumberFormat('dd/mm/yyyy').setValue(dt); isiSb++; } });
+    var nm = String(p.penerima || '').trim().slice(0, 60);
+    arTtWrite_(sh, x._row, { status: 'DITERIMA', tgl_terima: tgl, penerima: nm, scan: f.getUrl(), data: arFpxHist_(x.d, 'TERIMA', 'Diterima pelanggan ' + tgl + (nm ? ' oleh ' + nm : '') + ' · scan ' + f.getName()) });
+    arMarkDirty_();
+    out = { ok: true, url: f.getUrl(), n: plan.length, submit: isiSb };
+  } finally { lock.releaseLock(); }
+  out.background = arQueueAfterSave_().background;
+  return out;
+}
+function apiTtBatal(id, alasan) {
+  arRequireMaker_(); alasan = String(alasan || '').trim(); if (alasan.length < 5) throw new Error('Isi alasan (min. 5 karakter).');
+  var lock = arLock_(); lock.waitLock(28000);
+  try {
+    var sh = arTtSheet_(true), x = arTtGet_(arTtRows_(sh), id);
+    if (x.status === 'DITERIMA') throw new Error('Tanda terima yang sudah diterima pelanggan tidak bisa dibatalkan.');
+    if (x.status === 'BATAL') return { ok: true };
+    arTtWrite_(sh, x._row, { status: 'BATAL', ket: alasan.slice(0, 200), data: arFpxHist_(x.d, 'BATAL', alasan) });
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
