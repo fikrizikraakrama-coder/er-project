@@ -1231,9 +1231,95 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 }
 .tb-sw{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:2px;margin-right:8px}.tb-sw span{font-size:10.5px;opacity:.7;padding:0 6px 0 4px}.tb-sw button{border:0;background:none;color:#CFD8E3;font:inherit;font-size:12px;font-weight:800;padding:4px 10px;border-radius:7px;cursor:pointer}.tb-sw button.on{background:#2EC4C4;color:#0B2D3A}.tb-sw[hidden]{display:none}
 .pg-flow table.rat-t tr.rat-lh td{background:#E3F4F4;color:#0B4F56;font-weight:700;font-size:7.4pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg-flow table.rat-t tr.rat-lu td{background:#F3FAFA;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* ====================================================== v2.23 TEMA TAMPILAN GAYA ORACLE (hijau toska)
+ * Lapisan tampilan saja (body.orx): warna, sudut, bilah atas. Tidak menyentuh dokumen cetak (.page / #print-root) dan tidak mengubah data.
+ * Kembali ke tampilan lama: Parameter TEMA_TAMPILAN = LAMA. */
+@media screen{
+body.orx{--blue:#2E9A8B;--blue-d:#0B7B77;--ox:#2E9A8B;--ox-d:#0B7B77;--ox-dd:#1F6E66;--ox-bg:#E7F4F2;--ox-ln:#D6DCDC}
+/* bilah atas */
+body.orx #topbar{background:#2E9A8B;overflow:hidden}
+body.orx #topbar:after{content:"";position:absolute;right:-90px;top:-130px;width:430px;height:300px;border-radius:50%;border:42px solid rgba(255,255,255,.06);pointer-events:none}
+body.orx .tb-logo{background:#fff;color:#2E9A8B;border-radius:4px}
+body.orx .tb-brand small,body.orx .tb-user small{color:#D4EFEA}
+body.orx #tbNav{position:relative;z-index:1}
+body.orx .tb-it{color:#E8F6F3;font-weight:500;border-radius:0;height:56px;padding:0 12px}
+body.orx .tb-it:hover{background:rgba(255,255,255,.1);color:#fff}
+body.orx .tb-it.on{background:none;color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 #fff}
+body.orx .tb-bell{color:#E8F6F3;z-index:1}
+body.orx .tb-user{z-index:1}
+body.orx .tb-av{background:#E8F6F3;color:#2E9A8B;border-radius:4px}
+body.orx .tb-dd{border-radius:4px;top:52px}
+body.orx .tb-dd a,body.orx .tb-dd button{border-radius:3px}
+body.orx .tb-dd a:hover,body.orx .tb-dd a.on,body.orx .tb-dd button:hover,body.orx .tb-dd button.on{background:#E7F4F2}
+body.orx .tb-dd i{background:#E7F4F2;color:#0B7B77;border-radius:4px}
+body.orx #bgChip{background:#1F6E66}
+@media(max-width:1500px){body.orx #tbNav .tb-it{padding:0 10px}}
+@media(max-width:1800px){body.orx #tbNav .tb-it{padding:0 8px}}
+/* latar halaman lebih terang, kartu datar bersudut kecil */
+body.orx #ovWrap,body.orx #planWrap,body.orx #execWrap,body.orx #closeWrap,body.orx #mdWrap,body.orx #custWrap,body.orx #bgWrap,body.orx #fpWrap,body.orx #fpmWrap,body.orx #ttWrap,body.orx #lstWrap,body.orx #dokWrap{background:#F5F7F7}
+body.orx #kpWrap{background:#F5F7F7}
+body.orx .ov-p,body.orx .d3-mi,body.orx .lp-box,body.orx .bgx-card,body.orx .bgx-main,body.orx .ape,body.orx .kp-card,body.orx .kp-pan,body.orx .kp-ap,body.orx .kp-inv,body.orx .cl-st,body.orx .dk-c,body.orx .dk-p,body.orx .cu-c,body.orx .rp-main,body.orx .rp-flow,body.orx .dk-flow,body.orx .pw-sum,body.orx .ap-row,body.orx .card,body.orx .d3-kc,body.orx .bgx-k3>div,body.orx .lp-k>div,body.orx .cl-rep{border-radius:4px;border-color:#D6DCDC;box-shadow:none}
+/* deret angka atas Ringkasan: satu strip bergaris seperti Oracle, tanpa ikon */
+body.orx .d3-k5,body.orx .d3-k4{gap:0;background:#fff;border:1px solid #D6DCDC;border-radius:4px}
+body.orx .d3-k5>.d3-mi,body.orx .d3-k4>.d3-mi{border:0;border-right:1px solid #E3E8E8;border-radius:0;background:none}
+body.orx .d3-k5>.d3-mi:last-child,body.orx .d3-k4>.d3-mi:last-child{border-right:0}
+body.orx .d3-mi>i{display:none}
+body.orx .d3-mi b{font-weight:400;font-size:clamp(17px,1.45vw,21px)}
+body.orx .d3-mi small{font-weight:400;color:#555}
+/* judul halaman: hijau toska, tidak tebal */
+body.orx .ov-hd h2,body.orx .lp-hd h2,body.orx .bgx-hd h2,body.orx .fx-hd h2,body.orx .ape h2{color:#0B7B77;font-weight:400;letter-spacing:0}
+body.orx .ov-p h3{font-weight:600;color:#1F3D3A}
+/* tombol */
+body.orx .btn,body.orx .ibtn{border-radius:4px}
+body.orx .btn{background:#F4F6F6;border-color:#C4CCCC;color:#333}
+body.orx .btn:hover:not(:disabled){background:#E9EEEE}
+body.orx .btn.primary,body.orx .btn.newinv,body.orx .lp-bar .btn.primary,body.orx .md-bar .btn.primary,body.orx .cl-bar .btn.primary,body.orx #lpPrev .bgp-bar .btn.primary,body.orx #bgPrev .bgp-bar .btn.primary{background:#2E9A8B;border-color:#23806F;color:#fff}
+body.orx .btn.primary:hover:not(:disabled){background:#268577}
+body.orx .btn.red{background:#fff;border-color:#E3A6A0;color:#B42318}
+body.orx .ibtn{border-color:#C4CCCC;background:#F4F6F6;color:#333}
+body.orx .lp-bar .btn,body.orx .md-bar .btn,body.orx .cl-tools .btn,body.orx .cl-bar .btn{border-radius:4px}
+/* isian */
+body.orx #app input:not([type=checkbox]):not([type=radio]),body.orx #app select,body.orx #app textarea{border-radius:3px;border-color:#B9C3C3}
+body.orx input:focus,body.orx select:focus,body.orx textarea:focus,body.orx button:focus-visible{outline-color:#2E9A8B}
+/* bilah & sorotan gelap (navy) → toska tua */
+body.orx .lp-bar,body.orx .md-bar,body.orx .cl-bar,body.orx .cp-ft,body.orx .cp-bulk,body.orx .rp-ft,body.orx .rp-bulk,body.orx .kp-foot,body.orx .bgx-fn,body.orx #lpPrev .bgp-bar,body.orx #bgPrev .bgp-bar{background:#1F6E66;border-radius:4px}
+body.orx #lpPrev .bgp-bar,body.orx #bgPrev .bgp-bar{border-radius:0}
+body.orx .lp-seg button.on,body.orx .rp-mo button.on,body.orx .bgx-tb button.on,body.orx .bgx-lc button.on,body.orx .bgd-tab.on{background:#1F6E66;border-color:#1F6E66}
+body.orx .rp-ch.on{background:#1F6E66!important}
+body.orx .cl-hero{background:linear-gradient(120deg,#1F6E66,#2E9A8B);border-radius:4px}
+/* tab daftar: garis bawah toska */
+body.orx .bgx-tabs button.on{color:#0B7B77;box-shadow:inset 0 -2px 0 #0B7B77}
+/* tautan di aplikasi (bukan dokumen) */
+body.orx .ov-p h3 .r a,body.orx .linkbtn{color:#0B7B77}
+}
+/* v2.23 Ringkasan: kolom "Pekerjaan tertunda" (kiri) & "Tugas" (kanan) */
+.ox3{display:grid;grid-template-columns:196px minmax(0,1fr) 210px;gap:18px;align-items:start}
+@media(min-width:1680px){.ov.ov2.oxw{max-width:1960px}}
+.ox-pt{display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
+.ox-pt>b{font-size:12px;color:#555;font-weight:600;margin-bottom:-4px}
+.ox-t{display:flex;background:#fff;border:1px solid #C9D2D2;border-radius:3px;cursor:pointer;text-align:center;min-height:86px}
+.ox-t:hover{border-color:#2E9A8B;box-shadow:0 0 0 1px #2E9A8B}
+.ox-t>div{flex:1;padding:9px 8px 10px;min-width:0}
+.ox-t h4{margin:0 0 4px;font-size:12.5px;font-weight:700;color:#333;text-align:left;line-height:1.25}
+.ox-t .n2{display:flex;justify-content:space-around;gap:4px}
+.ox-t .n2>span{display:flex;flex-direction:column;align-items:center;min-width:0}
+.ox-t .n2 em{font-style:normal;font-size:27px;line-height:1.15;color:#1F6FC5}
+.ox-t .n2 em.r{color:#C8102E}.ox-t .n2 em.z{color:#8A9696}
+.ox-t .n2 small{font-size:11px;color:#555;line-height:1.2}
+.ox-t>i{flex:none;width:14px;background:#E9EEEE;border-left:1px solid #D6DCDC;display:grid;place-items:center;font-style:normal;font-size:8px;color:#667}
+.ox-t.on>i,.ox-t:hover>i{background:#2E9A8B;color:#fff}
+.ox-tg{background:#fff;border-left:1px solid #D6DCDC;padding:4px 0 10px 16px;font-size:12.5px;position:sticky;top:0}
+.ox-tg h5{margin:12px 0 4px;font-size:13px;color:#222}
+.ox-tg h5:first-child{margin-top:2px}
+.ox-tg a{display:list-item;list-style:disc inside;color:#0B7B77;cursor:pointer;padding:1.5px 0;text-decoration:none}
+.ox-tg a::marker{color:#2E9A8B}
+.ox-tg a:hover{text-decoration:underline}
+@media(max-width:1679px){.ox3{grid-template-columns:minmax(0,1fr)}.ox-tg{display:none}.ox-pt{position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.ox-pt>b{grid-column:1/-1;margin:0 0 -4px}}
+@media(max-width:1100px){.ox-pt{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.ox-pt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.ox-pt,.ox-tg{display:none!important}#print-root .ox3{display:block}}
 </style>
 </head>
-<body>
+<body class="orx">
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
@@ -1841,7 +1927,7 @@ function nextDigit(year) { var mx = 0; B.invoices.forEach(function (i) { var m =
 /* ====================================================== boot */
 function boot() {
   call('apiBootstrap', [], function (b) {
-    B = coordFix(b); checkEngineVersion(); srBadge(); fillPelanggan(); resetForm(); renderList(); fillOpenList(); renderSetuju(); renderPayRows();
+    B = coordFix(b); orxApply(); checkEngineVersion(); srBadge(); fillPelanggan(); resetForm(); renderList(); fillOpenList(); renderSetuju(); renderPayRows();
     applyAccess(); setMode(B.access && B.access.viewer ? 'dashboard' : B.access && B.access.maker ? 'dashboard' : 'setuju'); showRecovery();
     if (RUN && google.script.url && (B.access.viewer || B.access.approver)) try { google.script.url.getLocation(function (l) { if (l && l.parameter && /^manaj|^exec/i.test(l.parameter.v || '')) setMode('exec'); }); } catch (e) { }
     if (RUN && google.script.url) try { google.script.url.getLocation(function (l) { var q = (l && l.parameter) || {}; if (q.go) navRoute(q); }); } catch (e) { }
@@ -8376,6 +8462,43 @@ function ovRender(d) {
   if (viewer) $('ovWrap').querySelectorAll('[data-ovgo^="ap:"],[data-ovgo=""],[data-ovinv]').forEach(function (el) { el.removeAttribute('data-ovgo'); el.removeAttribute('data-ovinv'); el.style.cursor = 'default'; });
   $('ovWrap').querySelectorAll('[data-ovgo]').forEach(function (el) { el.onclick = function () { var g = el.dataset.ovgo; if (!g) return; if (g === 'sheet') { window.open(B.sheetUrl || '#', '_blank'); return; } if (/^ap:/.test(g)) { AP_TAB = g.substring(3); g = 'setuju'; } if (/^plan:/.test(g)) { PLAN.ref = g.substring(5); g = 'plan'; } if (g === 'md:ktr') { MD.tab = 'PRO'; MD.f = 'ktr'; MD.sel = ''; MD.edit = false; g = 'md'; } setMode(g); }; });
   $('ovWrap').querySelectorAll('[data-ovinv]').forEach(function (el) { el.onclick = function () { setMode('setuju'); openPackage('INV', E.normInv(el.dataset.ovinv)); }; });
+  try { oxDash(); } catch (e) { }
+}
+/* ====================================================== v2.23 tema gaya Oracle: aktif kecuali Parameter TEMA_TAMPILAN = LAMA */
+function orxOn() { return document.body.classList.contains('orx'); }
+function orxApply() { document.body.classList.toggle('orx', String((B && B.params && B.params.TEMA_TAMPILAN) || '').trim().toUpperCase() !== 'LAMA'); }
+/** Ringkasan (AR): kolom kiri "Pekerjaan tertunda" — angka bisa diklik ke halaman terkait */
+function oxTiles() {
+  var A = apModel(), t = B.today, od = [0, 0], nojt = 0, sr = ((B.suratAlerts) || []).filter(function (a) { return a.perlu; }).length;
+  B.invoices.forEach(function (i) { if (i.status_inv === 'BATAL' || i.closed || !(i.sisa > 0.5)) return; if (!i.jt) { nojt++; return; } if (i.jt < t) od[dayDiff(i.jt, t) > 30 ? 1 : 0]++; });
+  var tile = function (title, go, a, b, id) { var n = function (x) { return '<span' + (x[2] ? ' data-oxgo="' + x[2] + '"' : '') + '><em class="' + (!x[0] ? 'z' : x[3] ? 'r' : '') + '">' + x[0] + '</em><small>' + x[1] + '</small></span>'; };
+    return '<div class="ox-t" data-oxgo="' + go + '"' + (id ? ' id="' + id + '"' : '') + '><div><h4>' + title + '</h4><div class="n2">' + n(a) + (b ? n(b) : '') + '</div></div><i>▶</i></div>'; };
+  var tt = TT.rows ? [TT.rows.filter(function (r) { return r.status === 'DRAF'; }).length, TT.rows.filter(function (r) { return r.status === 'DICETAK'; }).length] : ['·', '·'];
+  return '<div class="ox-pt"><b>Pekerjaan tertunda</b>' +
+    tile('Lewat jatuh tempo', 'buka', [od[0], '1–30 hari', '', 0], [od[1], '&gt; 30 hari', '', 1]) +
+    tile('Pengesahan dokumen', 'setuju', [A.k.belum + A.k.ulang, 'perlu diajukan', '', A.k.ulang], [A.k.tunggu, 'menunggu SH', '', 0]) +
+    tile('Berkas tagihan', 'buka', [dfMissingCount(), 'belum lengkap', '', 0], [nojt, 'tanpa jatuh tempo', '', 0]) +
+    tile('Tanda terima dokumen', 'tt', [tt[0], 'draf', '', 0], [tt[1], 'menunggu TTD', '', 0], 'oxTT') +
+    tile('Penagihan', 'plan', [planPending().length, 'RA tertunda', 'plan', 0], [sr, 'surat jatuh waktu', 'surat', sr]) + '</div>';
+}
+/** Ringkasan (AR): kolom kanan "Tugas" — daftar menu yang sama dengan bilah atas */
+function oxTasks() {
+  var h = '<div class="ox-tg">', lain = [];
+  NAV_MAKER.forEach(function (n) { if (!n.items) { if (n.id !== 'dashboard') lain.push([n.id, n.t]); return; }
+    h += '<h5>' + esc(n.t) + '</h5>' + n.items.map(function (it) { return '<a data-oxgo="' + esc(it[0]) + '">' + esc(it[2]) + '</a>'; }).join(''); });
+  return h + (lain.length ? '<h5>Lainnya</h5>' + lain.map(function (x) { return '<a data-oxgo="' + esc(x[0]) + '">' + esc(x[1]) + '</a>'; }).join('') : '') + '</div>';
+}
+function oxGo(g) { if (!g) return; if (/^act:/.test(g)) return navAct(g.substring(4)); setMode(g); }
+/** dipanggil ovRender setelah isi Ringkasan dipasang: bungkus isi (selain judul) ke tata letak 3 kolom */
+function oxDash() {
+  var ov = $('ovWrap').querySelector('.ov.ov2'); if (!ov || !orxOn() || !(B.access && B.access.maker) || isCoord()) return;
+  var hd = ov.querySelector('.ov-hd'), mid = document.createElement('div'), g = document.createElement('div');
+  mid.className = 'ox-mid'; g.className = 'ox3'; ov.classList.add('oxw');
+  Array.prototype.slice.call(ov.children).forEach(function (c) { if (c !== hd) mid.appendChild(c); });
+  g.innerHTML = oxTiles(); g.appendChild(mid); g.insertAdjacentHTML('beforeend', oxTasks()); ov.appendChild(g);
+  g.querySelectorAll('[data-oxgo]').forEach(function (el) { el.onclick = function (e) { e.stopPropagation(); oxGo(el.dataset.oxgo); }; });
+  if (!TT.rows && !oxDash.busy) { oxDash.busy = true; call('apiTtList', [], function (r) { oxDash.busy = false; TT.rows = r.rows || []; TT.sheetUrl = r.sheetUrl || ''; navBadges(); var el = $('oxTT');
+    if (el) { var x = document.createElement('div'); x.innerHTML = oxTiles(); var n = x.querySelector('#oxTT'); el.replaceWith(n); n.querySelectorAll('[data-oxgo]').forEach(function (q) { q.onclick = function (e) { e.stopPropagation(); oxGo(q.dataset.oxgo); }; }); n.onclick = function () { oxGo('tt'); }; } }, function () { oxDash.busy = false; }); }
 }
 function plural(n, w) { return n + ' ' + w; }
 function prevRef(ref) { var y = +ref.substring(0, 4), m = +ref.substring(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + ('0' + m).slice(-2); }
