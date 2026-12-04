@@ -3785,10 +3785,10 @@ function pgBukti(pkg) {
   h += '<table class="t"><tr><th>ID</th><th>No. invoice · tagihan</th><th>Nominal</th><th>→ PPN</th><th>→ Netto</th><th>PPh diakui</th><th>Adm bank</th><th>Status setelah bayar</th><th>Sisa</th></tr>';
   rows.forEach(function (r) { h += '<tr><td style="white-space:nowrap">' + esc(r.idp) + '</td><td>' + esc(r.nomor) + '<br><span style="color:#4A5A72">' + esc(r.invke) + (pels.length > 1 ? ' · ' + esc(r.pelanggan) : '') + '</span></td><td class="n">' + nd(r.nominal) + '</td><td class="n">' + nd(r.keP) + '</td><td class="n">' + nd(r.keN) + '</td><td class="n">' + nd(r.pph) + '</td><td class="n">' + nd(r.adm) + '</td><td>' + esc(r.status) + '</td><td class="n">' + nd(r.sisa) + '</td></tr>'; });
   h += '<tr class="tot"><td></td><td>TOTAL</td><td class="n">' + nd(t.n) + '</td><td class="n">' + nd(t.P) + '</td><td class="n">' + nd(t.N) + '</td><td class="n">' + nd(t.h) + '</td><td class="n">' + nd(t.a) + '</td><td></td><td></td></tr></table>';
-  if (kom) h += '<h3>Lampiran</h3><ul class="chk"><li>Berita acara / memo kompensasi ' + esc(rows[0].ref) + ' beserta rincian klaim (lampirkan)</li>' + (rows.some(function (r) { return r.pph; }) ? '<li>Bukti potong PPh dari pelanggan</li>' : '') + '<li>Kartu piutang proyek per ' + tg(pkg.today) + '</li><li>Usulan jurnal SAP (FB01 · SA): utang kepada pelanggan (D) / piutang usaha (K)</li></ul>';
+  if (kom) h += '<h3>Lampiran</h3><ul class="chk"><li>Berita acara / memo kompensasi ' + esc(rows[0].ref) + ' beserta rincian klaim (lampirkan)</li>' + (rows.some(function (r) { return r.pph; }) ? '<li>Bukti potong PPh dari pelanggan</li>' : '') + '<li>Rincian penerimaan invoice (posisi per ' + tg((pkg.rows || []).map(function (r) { return String(r.tgl || '').slice(0, 10); }).sort().pop() || pkg.today) + ')</li><li>Usulan jurnal SAP (FB01 · SA): utang kepada pelanggan (D) / piutang usaha (K)</li></ul>';
   else h += '<h3>Lampiran</h3><ul class="chk">' + (function () { var rk = esc(rows.filter(function (r) { return r.rekening && !r.pb && !r.kom; }).map(function (r) { return r.rekening; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ')), bt = (pkg._att || []).filter(function (x) { return x.kind === 'BT'; })[0];
     if (bt && bt.st === 'ok') return '<li>Bukti transfer ' + rk + ' — scan (terlampir' + (bt.imgs.length > 1 ? ', ' + bt.imgs.length + ' hal.' : '') + ')</li>';
-    return '<li' + (bt && bt.st === 'nott' ? ' class="no"' : '') + '>Bukti penerimaan / mutasi rekening ' + rk + (bt && bt.st === 'load' ? ' <i class="att-ld">(memuat…)</i>' : bt && bt.st === 'err' ? ' <b class="att-miss">— gagal dimuat: ' + esc(bt.err || '') + '</b>' : ' (lampirkan)') + (bt && bt.st === 'nott' && B.access && B.access.maker ? ' <button type="button" class="att-up" data-html2canvas-ignore="true" data-btup="1">Upload bukti transfer</button>' : '') + '</li>'; })() + '<li>Kartu piutang proyek per ' + tg(pkg.today) + '</li><li>Usulan jurnal SAP (F-28 · DZ)</li>' + attLampLi(pkg) + '</ul>';
+    return '<li' + (bt && bt.st === 'nott' ? ' class="no"' : '') + '>Bukti penerimaan / mutasi rekening ' + rk + (bt && bt.st === 'load' ? ' <i class="att-ld">(memuat…)</i>' : bt && bt.st === 'err' ? ' <b class="att-miss">— gagal dimuat: ' + esc(bt.err || '') + '</b>' : ' (lampirkan)') + (bt && bt.st === 'nott' && B.access && B.access.maker ? ' <button type="button" class="att-up" data-html2canvas-ignore="true" data-btup="1">Upload bukti transfer</button>' : '') + '</li>'; })() + '<li>Rincian penerimaan invoice (posisi per ' + tg((pkg.rows || []).map(function (r) { return String(r.tgl || '').slice(0, 10); }).sort().pop() || pkg.today) + ')</li><li>Usulan jurnal SAP (F-28 · DZ)</li>' + attLampLi(pkg) + '</ul>';
   return h + signBlock(pkg, false, true) + docFoot(pkg) + '</div>';
 }
 /* ---------- v2.9.10 lampiran paket penerimaan: invoice ber-TTD (selalu) + faktur pajak (hanya bila PPN ikut dibayar) dari berkas yang diupload di menu Dokumen */
@@ -4957,7 +4957,7 @@ function buildPages(pkg, invDocs) {
     // cetak / arsip untuk Akuntansi: berkas ber-TTD menggantikan invoice + kwitansi (+ BAP) buatan aplikasi; faktur asli menggantikan draft Coretax
     return { internal: internal, all: all, print: pS + attPages(pkg, 'TT') + attPages(pkg, 'TTP') + (aI || invDocs || '') + pK + pJ + (aF || pF) };
   } else if (k === 'PAY') {
-    internal = all = pgBukti(pkg) + attPages(pkg, 'BT') + pkg.kartu.map(function (x) { return pgKartu(x, pkg); }).join('') + pgJurnal(pkg.jurnal, 'USULAN JURNAL SAP — ' + (pkg.rows.some(function (r) { return r.kom; }) ? 'KOMPENSASI ' : 'PENERIMAAN ') + pkg.key, null, pkg) + attPages(pkg, '!BT');
+    internal = all = pgBukti(pkg) + attPages(pkg, 'BT') + rinPayPages(pkg) + pgJurnal(pkg.jurnal, 'USULAN JURNAL SAP — ' + (pkg.rows.some(function (r) { return r.kom; }) ? 'KOMPENSASI ' : 'PENERIMAAN ') + pkg.key, null, pkg) + attPages(pkg, '!BT');
   } else if (k === 'KP') internal = all = pgKartu(pkg.kartu, pkg);
   else if (k === 'TUTUP') internal = all = pgTutup(pkg) + pgKartu(pkg.kartu, pkg);
   else if (k === 'VAL') internal = all = pgValidasi(pkg);
@@ -5012,7 +5012,7 @@ function pkgTabsInit() {
   var pages = Array.prototype.slice.call(document.querySelectorAll('#sheetwrap .stackwrap > .page')), groups = [];
   var nameOf = function (pg) { var h = pg.querySelector('h2'), t = h ? h.textContent.trim().toUpperCase() : '';
     return /^LEMBAR PENGESAHAN|^LEMBAR PENUTUPAN|^LEMBAR PEMBATALAN|^LEMBAR PEMBALIKAN|^PEMBATALAN LEMBAR/.test(t) ? 'Lembar pengesahan' : /^KARTU PIUTANG/.test(t) ? 'Kartu piutang' : /^USULAN JURNAL/.test(t) ? 'Usulan jurnal SAP' : /^DRAFT FAKTUR/.test(t) ? 'Draf faktur pajak' :
-      /^LEMBAR VALIDASI/.test(t) ? 'Lembar validasi' : /^REKAP/.test(t) ? 'Rekap bulanan' : pg.classList.contains('pg-kw') ? 'Kwitansi' : pg.classList.contains('pg-bap') ? 'BAP' : pg.classList.contains('pg-ps') ? 'Payment Summary' : pg.classList.contains('pg-inv') ? 'Invoice' : 'Lampiran'; };
+      /^LEMBAR VALIDASI/.test(t) ? 'Lembar validasi' : /^REKAP/.test(t) ? 'Rekap bulanan' : pg.classList.contains('rin-pg') ? 'Rincian penerimaan' : pg.classList.contains('pg-kw') ? 'Kwitansi' : pg.classList.contains('pg-bap') ? 'BAP' : pg.classList.contains('pg-ps') ? 'Payment Summary' : pg.classList.contains('pg-inv') ? 'Invoice' : 'Lampiran'; };
   pages.forEach(function (pg) { var n = nameOf(pg), g = groups.filter(function (x) { return x.n === n; })[0]; if (!g) groups.push(g = { n: n, p: [] }); g.p.push(pg); });
   var show = function (ix) { groups.forEach(function (g, k) { g.p.forEach(function (pg) { pg.hidden = k !== ix; }); }); document.querySelectorAll('#pkgTabs .ptab').forEach(function (b, k) { b.classList.toggle('on', k === ix); }); fitZoom(); };
   $('pkgTabs').innerHTML = groups.map(function (g, k) { return '<button type="button" class="ptab" data-k="' + k + '">' + esc(g.n) + (g.p.length > 1 && g.n !== 'Lembar pengesahan' ? ' (' + g.p.length + ')' : '') + '</button>'; }).join('');
@@ -7283,9 +7283,10 @@ function rinGo(S, aku) {
     call('apiKartu', [n, B.today], function (k) { if (k) { KP.cache[key] = k; K[n] = k; } else fail = fail || n; if (!--left) done(); }, function (e) { fail = fail || (e.message || e); if (!--left) done(); }); });
 }
 /** satu invoice dari kartu: baris tagihan, mutasi, sisa */
-function rinInv(k, ix) {
+function rinInv(k, ix, C) {
   var g = k.groups[ix], a = (k.A || [])[ix] || {}, iv = invBy(g.nomor) || {}, inv = null, ev = [], sis = 0;
-  g.rows.forEach(function (r) { if (r.kind === 'inv') inv = r; else if (r.kind === 'sisa') sis = +r.saldo || 0; else ev.push(r); });
+  g.rows.forEach(function (r) { if (r.kind === 'inv') inv = r; else if (r.kind === 'sisa') sis = +r.saldo || 0; else if (!C || !r.tgl || String(r.tgl).slice(0, 10) <= C) ev.push(r); });
+  if (C) sis = (inv ? +inv.debit || 0 : 0) + ev.reduce(function (t, r) { return t + (r.debit || 0) - (r.kredit || 0); }, 0);
   return { nomor: g.nomor, tgl: (inv && inv.tgl) || a.tgl || iv.tgl, label: a.invke || iv.invke || '', dpp: +a.dpp || +iv.dpp || 0, ppn: +a.ppn || +iv.ppn || 0, fp: iv.no_fp || '', sap: (inv && inv.sap) || iv.sap || '', jt: iv.jt || '', deb: inv ? +inv.debit || 0 : 0, ev: ev, sal: Math.abs(sis) <= 1 ? 0 : sis };
 }
 /** baris mutasi untuk dicetak; pelanggan: Netto & PPN satu transfer digabung, tanpa SAP */
@@ -7303,12 +7304,20 @@ function rinRows(x, aku) {
 }
 /** kode cetak: dibuat saat klik cetak, sama untuk seluruh halaman dokumen yang dicetak */
 function rinKode() { var n = new Date(), z = function (v) { return ('0' + v).slice(-2); }; return 'RPI-' + String(n.getFullYear()).slice(2) + z(n.getMonth() + 1) + z(n.getDate()) + '-' + z(n.getHours()) + z(n.getMinutes()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+/** v2.26 paket penerimaan (PAY): pengganti kartu piutang penuh — hanya invoice yang dialokasikan, versi Akuntansi, posisi per tanggal penerimaan, tanpa TTD (sudah di lembar pengesahan) */
+function rinPayPages(pkg) {
+  var R = pkg.rows || [], C = R.map(function (r) { return String(r.tgl || '').slice(0, 10); }).sort().pop() || '';
+  return (pkg.kartu || []).map(function (k) { var idx = {}, seen = {}; (k.groups || []).forEach(function (g, ix) { idx[g.nomor] = ix; });
+    var L = R.filter(function (r) { if (r.npp !== k.npp || seen[r.nomor] || idx[r.nomor] === undefined) return false; seen[r.nomor] = 1; return true; }).map(function (r) { return rinInv(k, idx[r.nomor], C); });
+    return L.length ? rinPage(k, L, true, { asOf: C, sig: false, sub: 'Lampiran penerimaan ' + (pkg.key || pkg.ref || ''), foot: 'Lampiran lembar pengesahan penerimaan ' + (pkg.key || pkg.ref || '') }) : pgKartu(k, pkg); }).join('');
+}
 function rinSig() {
   var R0 = (B && B.roles) || {}, mk = R0.PEMBUAT || { nama: 'Fikri Zikra Akrama', jabatan: 'AR Officer' }, sh = R0.PENYETUJU || { nama: 'Anas Afifudin', jabatan: 'Section Head of Finance & HR' };
   var c = function (t, p) { return '<div>' + t + '<small>PT Wijaya Karya Beton Tbk</small><div class="tt-ln">' + esc(String(p.nama || '').toUpperCase()) + '</div><small>' + esc(p.jabatan || '') + '</small></div>'; };
   return '<div class="tt-s rin-s">' + c('Mengetahui,', sh) + c('Accounts Receivable,', mk) + '</div>';
 }
-function rinPage(k, L, aku) {
+function rinPage(k, L, aku, o) {
+  o = o || {}; var A0 = o.asOf || B.today;
   var kv = function (a, b) { return '<span>' + a + '</span><span>:</span><span>' + b + '</span>'; };
   var kota = (B.params && B.params.KOTA) || 'Jakarta', one = L.length === 1, x0 = L[0];
   var left = kv('Kepada', '<b>' + esc(String(k.pelanggan || '').toUpperCase()) + '</b>' + (k.kode_bp ? '<br>(' + esc(k.kode_bp) + ')' : '')) + kv('Proyek', esc(k.npp || '') + '<br>' + esc(String(k.pekerjaan || k.proyek || '').toUpperCase()));
@@ -7316,7 +7325,7 @@ function rinPage(k, L, aku) {
   var D = ttDmy;
   if (one) {
     left += kv('No. invoice', esc(x0.nomor)) + kv('Tagihan', esc(String(x0.label || '').toUpperCase()));
-    right = kv('Tgl. invoice', D(x0.tgl)) + kv('Jatuh tempo', D(x0.jt) || '-') + kv('Faktur pajak', esc(x0.fp || '-')) + (aku ? kv('SAP invoice', esc(x0.sap || '-')) : '') + kv('Per tanggal', D(B.today));
+    right = kv('Tgl. invoice', D(x0.tgl)) + kv('Jatuh tempo', D(x0.jt) || '-') + kv('Faktur pajak', esc(x0.fp || '-')) + (aku ? kv('SAP invoice', esc(x0.sap || '-')) : '') + kv(o.asOf ? 'Posisi per' : 'Per tanggal', D(A0));
     var R = function (a, b, c, d, e, cls) { return '<div class="rin-r rin-1' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span><span>' + c + '</span><span class="n">' + d + '</span><span class="n">' + e + '</span></div>'; };
     var run = x0.deb;
     body = R('TANGGAL', 'URAIAN', 'REFERENSI', 'JUMLAH', 'SALDO', 'tt-th') +
@@ -7324,7 +7333,7 @@ function rinPage(k, L, aku) {
       rinRows(x0, aku).map(function (o) { run += o.amt; return R(D(o.tgl), esc(String(o.ur).toUpperCase()) + (o.sub ? '<br><span class="rin-sub">' + esc(o.sub) + '</span>' : ''), esc(o.ref) + (aku && o.sap ? '<br><span class="rin-sub">SAP ' + esc(o.sap) + '</span>' : ''), rinN(o.amt), rinN(run)); }).join('') +
       R('', 'SISA TAGIHAN', '', '', x0.sal ? rinN(x0.sal) : '0 LUNAS', 'tt-tot rin-b');
   } else {
-    right = kv('Tanggal', D(B.today)) + kv('Jumlah invoice', String(L.length));
+    right = kv(o.asOf ? 'Posisi per' : 'Tanggal', D(A0)) + kv('Jumlah invoice', String(L.length));
     var I = function (a, b, c, d, e, f, cls) { return '<div class="rin-r rin-m' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span><span class="n">' + c + '</span><span class="n">' + d + '</span><span class="n">' + e + '</span><span class="n">' + f + '</span></div>'; };
     var T = [0, 0, 0, 0], nOpen = 0;
     body = I('INVOICE / TANGGAL', 'URAIAN', 'TAGIHAN', 'DITERIMA', 'PPh/POT.', 'SISA', 'tt-th') + L.map(function (x) {
@@ -7334,11 +7343,11 @@ function rinPage(k, L, aku) {
       if (!subs && x.sal > 0) subs = '<div class="rin-r rin-m rin-sub"><span></span><span class="sp2">↳ ' + (x.jt ? 'jatuh tempo ' + D(x.jt) + ' · ' : '') + 'belum ada pembayaran</span><span></span></div>';
       return '<div class="rin-iv">' + I(esc(x.nomor) + '<br><span class="rin-sub">' + D(x.tgl) + '</span>', esc(String(x.label || '').toUpperCase()) + (aku && x.sap ? '<br><span class="rin-sub">SAP ' + esc(x.sap) + '</span>' : ''), rinN(x.deb), rinN(ter), rinN(pot), x.sal ? rinN(x.sal) : '0') + subs + '</div>';
     }).join('') + I('', 'TOTAL', rinN(T[0]), rinN(T[1]), rinN(T[2]), rinN(T[3]), 'tt-tot rin-b');
-    body += '</div><div class="rin-note">' + (T[3] > 1 ? 'Sisa tagihan per ' + D(B.today) + ': Rp ' + rinN(T[3]) + ' (' + nOpen + ' invoice belum lunas).' : 'Seluruh invoice di atas sudah lunas per ' + D(B.today) + '.');
+    body += '</div><div class="rin-note">' + (T[3] > 1 ? 'Sisa tagihan per ' + D(A0) + ': Rp ' + rinN(T[3]) + ' (' + nOpen + ' invoice belum lunas).' : 'Seluruh invoice di atas sudah lunas per ' + D(A0) + '.');
   }
-  return '<div class="page rin-pg"><div class="tt-c rin-c"><div class="tt-h"><b>RINCIAN PENERIMAAN INVOICE</b><span>' + (aku ? 'Untuk Akuntansi' : (one ? '' : 'Per proyek · ') + esc(kota) + ', ' + D(B.today)) + '</span></div>' +
-    '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' + rinSig() +
-    '<div class="tt-f">Kode cetak: {{KODE}}<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
+  return '<div class="page rin-pg"><div class="tt-c rin-c"><div class="tt-h"><b>RINCIAN PENERIMAAN INVOICE</b><span>' + (o.sub ? esc(o.sub) : aku ? 'Untuk Akuntansi' : (one ? '' : 'Per proyek · ') + esc(kota) + ', ' + D(B.today)) + '</span></div>' +
+    '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' + (o.sig === false ? '' : rinSig()) +
+    '<div class="tt-f">' + (o.foot ? esc(o.foot) : 'Kode cetak: {{KODE}}') + '<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
 }
 /** v2.14 Kartu Piutang dalam Excel: A4 lanskap, 1 halaman lebar, judul kolom mutasi berulang, angka tetap angka (SUM), blok TTD */
 function kpXlsx(k) {
