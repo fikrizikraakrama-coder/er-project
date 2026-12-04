@@ -7304,12 +7304,12 @@ function rinRows(x, aku) {
 }
 /** kode cetak: dibuat saat klik cetak, sama untuk seluruh halaman dokumen yang dicetak */
 function rinKode() { var n = new Date(), z = function (v) { return ('0' + v).slice(-2); }; return 'RPI-' + String(n.getFullYear()).slice(2) + z(n.getMonth() + 1) + z(n.getDate()) + '-' + z(n.getHours()) + z(n.getMinutes()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
-/** v2.26 paket penerimaan (PAY): pengganti kartu piutang penuh — hanya invoice yang dialokasikan, versi Akuntansi, posisi per tanggal penerimaan, tanpa TTD (sudah di lembar pengesahan) */
+/** v2.26 paket penerimaan (PAY): pengganti kartu piutang penuh — hanya invoice yang dialokasikan, versi Akuntansi, posisi per tanggal penerimaan, dengan TTD SH & AR */
 function rinPayPages(pkg) {
   var R = pkg.rows || [], C = R.map(function (r) { return String(r.tgl || '').slice(0, 10); }).sort().pop() || '';
   return (pkg.kartu || []).map(function (k) { var idx = {}, seen = {}; (k.groups || []).forEach(function (g, ix) { idx[g.nomor] = ix; });
     var L = R.filter(function (r) { if (r.npp !== k.npp || seen[r.nomor] || idx[r.nomor] === undefined) return false; seen[r.nomor] = 1; return true; }).map(function (r) { return rinInv(k, idx[r.nomor], C); });
-    return L.length ? rinPage(k, L, true, { asOf: C, sig: false, sub: 'Lampiran penerimaan ' + (pkg.key || pkg.ref || ''), foot: 'Lampiran lembar pengesahan penerimaan ' + (pkg.key || pkg.ref || '') }) : pgKartu(k, pkg); }).join('');
+    return L.length ? rinPage(k, L, true, { asOf: C, sub: 'Lampiran penerimaan ' + (pkg.key || pkg.ref || ''), foot: 'Lampiran lembar pengesahan penerimaan ' + (pkg.key || pkg.ref || '') }) : pgKartu(k, pkg); }).join('');
 }
 function rinSig() {
   var R0 = (B && B.roles) || {}, mk = R0.PEMBUAT || { nama: 'Fikri Zikra Akrama', jabatan: 'AR Officer' }, sh = R0.PENYETUJU || { nama: 'Anas Afifudin', jabatan: 'Section Head of Finance & HR' };
