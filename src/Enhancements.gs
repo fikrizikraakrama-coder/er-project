@@ -1755,10 +1755,13 @@ function arTtNew_(sh, rows, inv, invRows, lamp, note, by) {
   return { id: id, row: row };
 }
 /** dipanggil apiFileDoc (di dalam kunci AR) setelah berkas tersimpan: invoice bertanda tangan + faktur pajak lengkap, belum ada tanda terima → buat DRAF */
+/** v2.25 tanggal invoice pertama yang memakai Tanda Terima Dokumen (Parameter TANDA_TERIMA_MULAI, default 2026-12-01) */
+function arTtMulai_() { var v = ''; try { v = arTtIsoOf_(arParameters_().TANDA_TERIMA_MULAI); } catch (e) { } return v || '2026-12-01'; }
 function arTtAuto_(inv, linkInv, linkFp) {
   var perluFp = Number(inv._a && inv._a.ppn) > 0; // invoice tanpa PPN tidak punya faktur pajak
   if (!String(linkInv || '').trim() || (perluFp && !String(linkFp || '').trim())) return null;
   if (arTtIsoOf_(inv.tt)) return null; // sudah tercatat diterima pelanggan sebelumnya
+  if ((arTtIsoOf_(inv.tgl) || '9999') < arTtMulai_()) return null; // v2.25 tanda terima berlaku untuk invoice bertanggal >= TANDA_TERIMA_MULAI (default 1 Des 2026)
   var sh = arTtSheet_(true), rows = arTtRows_(sh);
   var ada = rows.filter(function (r) { return r.status !== 'BATAL' && arTtHas_(r, inv.nomor); })[0];
   if (ada) return { id: ada.id, nomor: ada.nomor, status: ada.status, baru: false };

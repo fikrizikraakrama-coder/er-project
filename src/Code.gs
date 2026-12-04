@@ -613,6 +613,7 @@ function docTtFile_(inv, kind, P) {
   if (kind === 'TT') {
     var ss = arSpreadsheet_(), L = arTtRows_(ss.getSheetByName(AR_TTD_.sheet)).filter(function (r) { return r.status === 'DITERIMA' && r.scan && arTtHas_(r, inv.nomor); }), x = L[L.length - 1];
     if (!x) return { none: true };
+    var pages = (x.d.rows || []).length > 5 ? 2 : 1; // lembar tanda terima: 1 halaman (2 bila > 5 invoice); halaman berikutnya di scan = salinan dokumen, tidak dicetak ulang
     var id = (/[-\w]{25,}/.exec(String(x.scan).replace(/^https?:\/\/[^\/]+/, '')) || [])[0];
     if (!id) return { none: true, reason: 'Tautan scan tanda terima ' + x.nomor + ' tidak valid.' };
     try { f = DriveApp.getFileById(id); } catch (e) { throw new Error('Scan tanda terima ' + x.nomor + ' tidak bisa dibuka akun ini (belum dibagikan atau sudah dihapus).'); }
@@ -624,7 +625,34 @@ function docTtFile_(inv, kind, P) {
   var b = f.getBlob(), mime = b.getContentType() || '';
   if (!/^(application\/pdf|image\/)/.test(mime)) throw new Error('Scan tanda terima bukan PDF atau gambar.');
   if (f.getSize() > 15 * 1024 * 1024) throw new Error('Scan tanda terima lebih dari 15 MB.');
-  return { b64: Utilities.base64Encode(b.getBytes()), mime: mime, name: f.getName(), url: f.getUrl(), via: 'arsip' };
+  return { b64: Utilities.base64Encode(b.getBytes()), mime: mime, name: f.getName(), url: f.getUrl(), via: 'arsip', pages: kind === 'TT' ? pages : 0 };
+}
+/** v2.25 bukti transfer penerimaan (opsional): satu berkas per paket penerimaan (kunci "REF …" / ID penerimaan) di Drive › Arsip › Dokumen (bulan tanggal valuta),
+ *  nama "BT <kunci> - Bukti Transfer". Tidak ada kolom baru: berkas dicari menurut nama; unggah ulang → berkas lama ke "Revisi lama". */
+function btPrefix_(key) { return ('BT ' + String(key || '').trim()).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').slice(0, 120) + ' - '; }
+function btMonth_(tgl) { tgl = String(tgl || ''); if (!/^\d{4}-\d{2}/.test(tgl)) throw new Error('Tanggal penerimaan tidak valid.'); return tgl.substring(0, 7); }
+function apiPayBukti(key, tgl, sc) {
+  arRequireMaker_(); sc = sc || {}; key = String(key || '').trim(); if (!key) throw new Error('Penerimaan belum tersimpan.');
+  var mime = String(sc.mime || ''), ext = mime === 'application/pdf' ? 'pdf' : mime === 'image/jpeg' ? 'jpg' : mime === 'image/png' ? 'png' : '';
+  if (!ext) throw new Error('Bukti transfer harus PDF, JPG atau PNG.');
+  var bytes = Utilities.base64Decode(String(sc.b64 || '')); if (!bytes.length) throw new Error('File bukti transfer kosong.');
+  if (bytes.length > 10 * 1024 * 1024) throw new Error('File lebih dari 10 MB. Scan dengan 150–200 dpi atau kompres PDF, lalu coba lagi.');
+  var lock = arLock_(); lock.waitLock(28000);
+  try {
+    var folder = archiveFolder_(arParameters_(), 'DOK', btMonth_(tgl)), pre = btPrefix_(key), it = folder.getFiles(), old = null;
+    while (it.hasNext()) { var f0 = it.next(); if (String(f0.getName()).indexOf(pre) === 0) { if (!old) { var o = folder.getFoldersByName('Revisi lama'); old = o.hasNext() ? o.next() : folder.createFolder('Revisi lama'); } f0.moveTo(old); } }
+    var f = folder.createFile(Utilities.newBlob(bytes, mime, pre + 'Bukti Transfer.' + ext));
+    return { ok: true, url: f.getUrl(), name: f.getName() };
+  } finally { lock.releaseLock(); }
+}
+function apiPayBuktiFile(key, tgl) {
+  arRequireAccess_(); var pre = btPrefix_(key), it = archiveFolder_(arParameters_(), 'DOK', btMonth_(tgl)).getFiles(), f = null;
+  while (it.hasNext()) { var g = it.next(); if (String(g.getName()).indexOf(pre) === 0 && (!f || g.getDateCreated() > f.getDateCreated())) f = g; }
+  if (!f) return { none: true };
+  var b = f.getBlob(), mime = b.getContentType() || '';
+  if (!/^(application\/pdf|image\/)/.test(mime)) throw new Error('Bukti transfer bukan PDF atau gambar.');
+  if (f.getSize() > 15 * 1024 * 1024) throw new Error('Bukti transfer lebih dari 15 MB.');
+  return { b64: Utilities.base64Encode(b.getBytes()), mime: mime, name: f.getName(), url: f.getUrl() };
 }
 /** kekurangan bayar ditagih via BA / memo */
 function apiSetBA(nomor, no, tgl, ket) { arRequireMaker_();
