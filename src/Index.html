@@ -7275,7 +7275,7 @@ function rinGo(S, aku) {
       var L = G[n].filter(function (no) { if (idx[no] === undefined) { miss.push(short(no)); return false; } return true; }).map(function (no) { return rinInv(k, idx[no]); });
       return L.length ? rinPage(k, L, aku) : ''; }).join('');
     if (miss.length) toast('Tidak ada di kartu piutang: ' + miss.join(', '));
-    if (h) printHtml(h);
+    if (h) printHtml(h.split('{{KODE}}').join(rinKode()));
   };
   toast('Menyiapkan rincian penerimaan…');
   ord.forEach(function (n) { var key = n + '|' + B.today, hit = KP.cache[key];
@@ -7301,13 +7301,15 @@ function rinRows(x, aku) {
   if (!aku) O.forEach(function (o) { o.sub = o.n && o.p ? 'netto ' + nfDot(o.n) + ' + PPN ' + nfDot(o.p) : o.p && !o.n && o.kind === 'pay' ? 'PPN' : ''; });
   return O;
 }
+/** kode cetak: dibuat saat klik cetak, sama untuk seluruh halaman dokumen yang dicetak */
+function rinKode() { var n = new Date(), z = function (v) { return ('0' + v).slice(-2); }; return 'RPI-' + String(n.getFullYear()).slice(2) + z(n.getMonth() + 1) + z(n.getDate()) + '-' + z(n.getHours()) + z(n.getMinutes()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
 function rinSig() {
   var R0 = (B && B.roles) || {}, mk = R0.PEMBUAT || { nama: 'Fikri Zikra Akrama', jabatan: 'AR Officer' }, sh = R0.PENYETUJU || { nama: 'Anas Afifudin', jabatan: 'Section Head of Finance & HR' };
   var c = function (t, p) { return '<div>' + t + '<small>PT Wijaya Karya Beton Tbk</small><div class="tt-ln">' + esc(String(p.nama || '').toUpperCase()) + '</div><small>' + esc(p.jabatan || '') + '</small></div>'; };
   return '<div class="tt-s rin-s">' + c('Mengetahui,', sh) + c('Accounts Receivable,', mk) + '</div>';
 }
 function rinPage(k, L, aku) {
-  var kv = function (a, b) { return '<span>' + a + '</span><span>:</span><span>' + b + '</span>'; }, now = new Date(), hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+  var kv = function (a, b) { return '<span>' + a + '</span><span>:</span><span>' + b + '</span>'; };
   var kota = (B.params && B.params.KOTA) || 'Jakarta', one = L.length === 1, x0 = L[0];
   var left = kv('Kepada', '<b>' + esc(String(k.pelanggan || '').toUpperCase()) + '</b>' + (k.kode_bp ? '<br>(' + esc(k.kode_bp) + ')' : '')) + kv('Proyek', esc(k.npp || '') + '<br>' + esc(String(k.pekerjaan || k.proyek || '').toUpperCase()));
   var right, body;
@@ -7336,7 +7338,7 @@ function rinPage(k, L, aku) {
   }
   return '<div class="page rin-pg"><div class="tt-c rin-c"><div class="tt-h"><b>RINCIAN PENERIMAAN INVOICE</b><span>' + (aku ? 'Untuk Akuntansi' : (one ? '' : 'Per proyek · ') + esc(kota) + ', ' + D(B.today)) + '</span></div>' +
     '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' + rinSig() +
-    '<div class="tt-f">Dicetak dari Accounts Receivable Hub · ' + D(B.today) + ' ' + hm + '<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
+    '<div class="tt-f">Kode cetak: {{KODE}}<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
 }
 /** v2.14 Kartu Piutang dalam Excel: A4 lanskap, 1 halaman lebar, judul kolom mutasi berulang, angka tetap angka (SUM), blok TTD */
 function kpXlsx(k) {
