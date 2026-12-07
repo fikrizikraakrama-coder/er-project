@@ -8079,7 +8079,7 @@ function ttAct(k, arg) {
       function (e) { TT.busy = false; ttRender(); ttMsg(esc(e.message || e), true); });
   }
   if (k === 'terima') return confirmDlg('Scan tanda terima ber-TTD · ' + r.nomor, '<p class="s">Lembar yang sudah ditandatangani pelanggan. Tersimpan di Drive › Arsip › Dokumen' + (ttBasisTT(r) ? '; <b>TGL SUBMIT</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (bila masih kosong). ' + esc(bgPelS(r.pelanggan)) + ' menerbitkan tanda terima sendiri — jatuh tempo dihitung setelah tanggal tanda terima pelanggan diisi di Daftar Invoice.' : '; <b>TGL TANDA TERIMA</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (TGL SUBMIT juga, bila masih kosong).') + '</p>' +
-    '<div class="g2"><div><label>Tanggal diterima pelanggan</label><input type="date" id="dlgT1" value="' + B.today + '" max="' + B.today + '" min="' + esc(r.tgl || '') + '"></div><div><label>Nama penerima <small>opsional</small></label><input id="dlgC" maxlength="60"></div></div>' +
+    '<div class="g2"><div><label>Tanggal diterima pelanggan</label><input type="date" id="dlgT1" value="' + B.today + '" max="' + B.today + '" min="' + esc(ttTgl1(r)) + '"></div><div><label>Nama penerima <small>opsional</small></label><input id="dlgC" maxlength="60"></div></div>' +
     '<label style="margin-top:8px">File scan (PDF / JPG / PNG, maks. 10 MB)</label><input type="file" id="dlgF" accept="application/pdf,image/jpeg,image/png">', 'Simpan', function () {
       var f0 = $('dlgF').files[0], tg1 = bgV('dlgT1'), nm = bgV('dlgC'); ttMsg('<span class="spin"></span> mengunggah ' + esc(f0.name) + '…');
       fpReadFile(f0).then(function (sc) { return fpCallP('apiTtTerima', [r.id, { tgl: tg1, penerima: nm, file: sc }]); }).then(function (x) {
@@ -8089,6 +8089,7 @@ function ttAct(k, arg) {
   if (k === 'batal') return confirmDlg('Batalkan ' + (r.nomor || r.id) + '?', '<p class="s">Baris tidak dihapus dari tab Tanda Terima, hanya berstatus <b>BATAL</b>. Invoice-nya bisa dibuatkan tanda terima baru.</p><label>Alasan (wajib)</label><textarea id="dlgWhy" rows="2"></textarea>', 'Batalkan',
     function () { call('apiTtBatal', [r.id, bgV('dlgWhy')], function () { toast('Tanda terima dibatalkan.'); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); }); }, function () { if (bgV('dlgWhy').length < 5) { toast('Isi alasan (min. 5 karakter).'); return false; } });
 }
+function ttTgl1(r) { var h = ((r.d || {}).h || []).filter(function (e) { return e && e.a === 'CETAK' && /^\d{4}-\d{2}-\d{2}/.test(String(e.t || '')); }).map(function (e) { return String(e.t).slice(0, 10); }).sort(), t = String(r.tgl || ''); return h.length && (!t || h[0] < t) ? h[0] : t; }
 function ttBind() {
   var w = $('ttWrap');
   w.querySelectorAll('[data-tta]').forEach(function (b) { b.onclick = function (e) { if (b.tagName === 'A') e.preventDefault(); ttAct(b.dataset.tta); }; });

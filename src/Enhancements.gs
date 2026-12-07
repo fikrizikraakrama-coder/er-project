@@ -1834,6 +1834,8 @@ function apiTtPrint(id) {
 }
 /** scan bertanda tangan pelanggan: p = { tgl, penerima, file:{b64,mime,name} } → DITERIMA; Monitoring Invoice: TGL TANDA TERIMA = tgl (TGL SUBMIT DOKUMEN = tgl bila kosong).
  *  v2.23: invoice pelanggan berdasar jatuh tempo TGL TANDA TERIMA → hanya TGL SUBMIT (tanda terima pelanggan diisi kemudian lewat Daftar Invoice). */
+/** tanggal cetak pertama (riwayat CETAK) — cetak ulang memperbarui TGL tanda terima, tetapi penyerahan bisa terjadi sebelum cetak ulang */
+function arTtTgl1_(x) { var h = ((x.d || {}).h || []).filter(function (e) { return e && e.a === 'CETAK' && /^\d{4}-\d{2}-\d{2}/.test(String(e.t || '')); }).map(function (e) { return String(e.t).slice(0, 10); }).sort(); var t = String(x.tgl || ''); return h.length && (!t || h[0] < t) ? h[0] : t; }
 function apiTtTerima(id, p) {
   var acc = arRequireMaker_(); p = p || {};
   var tgl = String(p.tgl || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) throw new Error('Isi tanggal diterima pelanggan.');
@@ -1848,7 +1850,7 @@ function apiTtTerima(id, p) {
     var sh = arTtSheet_(true), rows = arTtRows_(sh), x = arTtGet_(rows, id);
     if (x.status === 'BATAL') throw new Error('Tanda terima ini sudah dibatalkan.');
     if (x.status === 'DRAF' || !String(x.nomor || '').trim()) throw new Error('Cetak tanda terima dulu (nomor diberikan saat cetak).');
-    if (x.tgl && tgl < x.tgl) throw new Error('Tanggal diterima (' + tgl + ') tidak boleh sebelum tanggal tanda terima (' + x.tgl + ').');
+    var t1 = arTtTgl1_(x); if (t1 && tgl < t1) throw new Error('Tanggal diterima (' + tgl + ') tidak boleh sebelum tanggal cetak pertama tanda terima (' + t1 + ').');
     var reg = sheet_('Monitoring Invoice'), map = colMap_(reg, ENGINE.REG, ENGINE.REG_ALIAS), tz = ssTz_(), plan = [];
     if (!map.tt && !map.submit) throw new Error('Kolom TGL TANDA TERIMA / TGL SUBMIT DOKUMEN belum ada di Monitoring Invoice.');
     x.d.rows.forEach(function (r) { var row = findRegisterRow_(reg, r.nomor, map); if (!row) throw new Error('Invoice ' + r.nomor + ' tidak ditemukan di Monitoring Invoice.');
