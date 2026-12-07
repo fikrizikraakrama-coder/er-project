@@ -12,7 +12,7 @@
 var REPORT_SHEETS = ['Dashboard Summary', 'Kartu Piutang', 'Rekap Tagihan Proyek', 'Pareto', 'RA-RI Termin', 'INKASO', 'Aging Piutang', 'Monitoring UM & Retensi', 'Monitoring Tagbrut',
   'Rekap Invoice Keluar', 'Usulan Jurnal SAP', 'CKPN', 'Rekon SAP', 'Cek Data', 'Kinerja & Peringatan Dini'];
 var SELECTOR_SHEETS = ['Pareto', 'Rekap Invoice Keluar', 'Kartu Piutang', 'INKASO', 'RA-RI Termin', 'Monitoring Tagbrut', 'CKPN', 'Usulan Jurnal SAP'];
-var INPUT_SHEETS = ['Monitoring Invoice', 'Log Penerimaan', 'Master Pelanggan', 'Master Proyek', 'Riwayat Adendum', 'Parameter', 'Input Tagbrut', 'Data LK (Tempel)'];
+var INPUT_SHEETS = ['Monitoring Invoice', 'Log Penerimaan', 'Master Pelanggan', 'Master Proyek', 'Riwayat Adendum', 'Parameter', 'Input Tagbrut', 'Data LK (Tempel)', 'Log Surat Penagihan']; // v2.26: hapus/ubah manual Log Surat Penagihan → cache aplikasi diperbarui (alert surat muncul lagi)
 var NUMF = { money: '#,##0;(#,##0);"-"', money0: '#,##0;(#,##0);0', date: 'dd-mmm-yyyy', pct: '0.00%', int: '0', num2: '#,##0.00' };
 var C = { navy: '#1F3864', tot: '#D9E1F2', kpi: '#FFF2CC', input: '#FFF2CC', auto: '#E2EFDA', band: '#EEF3FA', app: '#2F5597', manual: '#9C6500', autoHdr: '#1D6B73' };
 var TZ = 'Asia/Jakarta';
@@ -115,6 +115,7 @@ function onEditInstalled(e) {
     if (name === 'Monitoring Invoice' || name === 'Log Penerimaan') { try { arAuditEdit_(e, sh, name); } catch (err) { } }
     if (name === 'Riwayat Adendum' && row < ENGINE.ADD.firstRow) return;
     if (name === 'Input Tagbrut' && row < ENGINE.TAG.firstRow) return;
+    if (name === 'Log Surat Penagihan' && row < ENGINE.SURAT.firstRow) return;
     if (name === 'Data LK (Tempel)' && row < 8 && !(row === 4 && col === 3)) return;
     arEditRebuild_();
   }
