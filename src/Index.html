@@ -1084,7 +1084,7 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 .rin-pg{width:210mm;padding:12mm 13mm 10mm;box-sizing:border-box}
 .rin-c{height:auto!important;min-height:0}.rin-c .tt-f{margin-top:6mm}
 .rin-r{display:grid;gap:0 2mm;padding:1mm 0;break-inside:avoid}.rin-r .n{text-align:right}
-.rin-1{grid-template-columns:23mm minmax(0,1fr) 34mm 30mm 28mm}
+.rin-1{grid-template-columns:23mm minmax(0,1fr) 35mm 27mm 27mm}.rin-1 .rin-sub{font-size:8.2pt}
 .rin-m{grid-template-columns:46mm minmax(0,1fr) 26mm 26mm 22mm 27mm;font-size:9pt}.rin-m .sp{grid-column:2/4}.rin-m .sp2{grid-column:2/7}
 .rin-sub{color:#444;font-size:8.6pt}.rin-m.rin-sub{font-size:8.4pt;padding:.3mm 0}.rin-b{font-weight:bold}
 .rin-iv{border-top:1px dashed #bbb;break-inside:avoid}.tt-th+.rin-iv{border-top:0}
@@ -7329,9 +7329,9 @@ function rinPage(k, L, aku, o) {
     var R = function (a, b, c, d, e, cls) { return '<div class="rin-r rin-1' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span><span>' + c + '</span><span class="n">' + d + '</span><span class="n">' + e + '</span></div>'; };
     var run = x0.deb;
     body = R('TANGGAL', 'URAIAN', 'REFERENSI', 'JUMLAH', 'SALDO', 'tt-th') +
-      R(D(x0.tgl), 'TAGIHAN ' + esc(String(x0.label || '').toUpperCase()) + '<br><span class="rin-sub">DPP ' + nfDot(Math.round(x0.dpp)) + ' + PPN ' + nfDot(Math.round(x0.ppn)) + '</span>', esc(x0.fp ? 'FP ' + x0.fp : '') + (aku && x0.sap ? '<br><span class="rin-sub">SAP ' + esc(x0.sap) + '</span>' : ''), rinN(x0.deb), rinN(run)) +
+      R(D(x0.tgl), 'TAGIHAN ' + esc(String(x0.label || '').toUpperCase()) + '<br><span class="rin-sub">DPP ' + nfDot(Math.round(x0.dpp)) + ' + PPN ' + nfDot(Math.round(x0.ppn)) + '</span>', (x0.fp ? '<span class="rin-sub">Faktur pajak</span><br>' + esc(x0.fp) : '') + (aku && x0.sap ? '<br><span class="rin-sub">SAP ' + esc(x0.sap) + '</span>' : ''), rinN(x0.deb), rinN(run)) +
       rinRows(x0, aku).map(function (o) { run += o.amt; return R(D(o.tgl), esc(String(o.ur).toUpperCase()) + (o.sub ? '<br><span class="rin-sub">' + esc(o.sub) + '</span>' : ''), esc(o.ref) + (aku && o.sap ? '<br><span class="rin-sub">SAP ' + esc(o.sap) + '</span>' : ''), rinN(o.amt), rinN(run)); }).join('') +
-      R('', 'SISA TAGIHAN', '', '', x0.sal ? rinN(x0.sal) : '0 LUNAS', 'tt-tot rin-b');
+      R('', 'SISA TAGIHAN', '', '', x0.sal ? rinN(x0.sal) : '0 LUNAS', 'tt-tot rin-b') + (x0.sal > 0 ? '<div class="rin-r rin-1 rin-sub"><span></span><span style="grid-column:2/6">↳ ' + (x0.jt ? 'jatuh tempo ' + D(x0.jt) : 'jatuh tempo belum ditetapkan') + ' · ' + (x0.ev.some(function (r) { return (r.kind === 'pay' || r.kind === 'pb') && (r.kredit || 0) > 0; }) ? 'sisa belum dibayar' : 'belum ada pembayaran') + '</span></div>' : '');
   } else {
     right = kv(o.asOf ? 'Posisi per' : 'Tanggal', D(A0)) + kv('Jumlah invoice', String(L.length));
     var I = function (a, b, c, d, e, f, cls) { return '<div class="rin-r rin-m' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span><span class="n">' + c + '</span><span class="n">' + d + '</span><span class="n">' + e + '</span><span class="n">' + f + '</span></div>'; };
