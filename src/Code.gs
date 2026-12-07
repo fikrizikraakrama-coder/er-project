@@ -1823,7 +1823,8 @@ function apiSuratSimpan(m) {
   return plain_({ ok: true, url: ar.url, name: ar.name, folder: ar.folder, total: total, ke: ke, mode: mode, rev: rev, warnings: warn ? [warn] : [] });
 }
 /** ubah kolom tindak lanjut satu surat di Log Surat Penagihan (dicari dari nomor surat) */
-function suratUpdate_(nomor, fields) {
+function suratUpdate_(nomor, fields, opt) {
+  opt = opt || {};
   var lock = arLock_(); lock.waitLock(28000);
   try {
     var sh = sheet_(ENGINE.SURAT.sheet); if (!sh) throw new Error('Sheet Log Surat Penagihan belum ada.');
@@ -1832,7 +1833,12 @@ function suratUpdate_(nomor, fields) {
     var nos = last >= f0 ? sh.getRange(f0, map.nomor, last - f0 + 1, 1).getValues() : [], at = -1;
     nos.forEach(function (r, i) { if (String(r[0]).trim().toUpperCase() === String(nomor).trim().toUpperCase()) at = f0 + i; });
     if (at < 0) throw new Error('Surat ' + nomor + ' tidak ditemukan di sheet Log Surat Penagihan.');
-    if (String(sh.getRange(at, map.tutup).getValue()).trim()) throw new Error('Surat ' + nomor + ' sudah ditutup.');
+    var tut = String(sh.getRange(at, map.tutup).getValue()).trim(), isVoid = ENGINE.suratVoid({ tutup: tut });
+    // v2.27: buka = hanya surat yang ditutup (bukan dibatalkan) · batal = surat aktif atau yang ditutup (diubah jadi dibatalkan), belum ditanggapi pelanggan
+    if (opt.buka) { if (!tut) throw new Error('Surat ' + nomor + ' tidak sedang ditutup.'); if (isVoid) throw new Error('Surat ' + nomor + ' sudah dibatalkan (tidak jadi dikirim) — tidak bisa dibuka lagi. Buat surat baru.');
+      fields.tutup_oleh = ('DIBUKA LAGI ' + opt.buka + ' · sebelumnya ditutup: ' + tut + ' (' + String(map.tutup_oleh ? sh.getRange(at, map.tutup_oleh).getValue() : '').trim() + ')').slice(0, 500); }
+    else if (opt.batal) { if (isVoid) throw new Error('Surat ' + nomor + ' sudah dibatalkan.'); if (map.tanggap_tgl && String(sh.getRange(at, map.tanggap_tgl).getValue()).trim()) throw new Error('Surat ' + nomor + ' sudah ditanggapi pelanggan (berarti sudah dikirim) — tidak bisa dibatalkan. Pakai "Hentikan penagihan" atau "Ganti".'); }
+    else if (tut) throw new Error('Surat ' + nomor + ' sudah ditutup.');
     if (map.ganti && String(sh.getRange(at, map.ganti).getValue()).trim()) throw new Error('Surat ' + nomor + ' sudah diganti surat ' + sh.getRange(at, map.ganti).getValue() + '.');
     ENGINE.SURAT.cols.forEach(function (c) { if (fields[c[0]] !== undefined && map[c[0]]) sh.getRange(at, map[c[0]]).setNumberFormat(colFmt_(c) === 'date' ? NUMF.date : '@').setValue(arSafeCell_(toCell_(fields[c[0]], colFmt_(c)))); });
   } finally { lock.releaseLock(); }
@@ -1850,9 +1856,15 @@ function apiSuratTanggapan(nomor, t) {
   return suratUpdate_(nomor, { tanggap_tgl: tgl, tanggap_jenis: jenis, tanggap_isi: (isi + ' · dicatat ' + a.email).slice(0, 500), janji: janji });
 }
 /** hentikan penagihan lewat surat untuk invoice di surat ini (sengketa, rekonsiliasi, invoice dibatalkan/diganti) */
-function apiSuratTutup(nomor, alasan) {
-  var a = arRequireMaker_(); alasan = String(alasan || '').trim();
-  if (alasan.length < 10) throw new Error('Alasan menutup surat minimal 10 karakter.');
+function apiSuratTutup(nomor, alasan, mode) {
+  var a = arRequireMaker_(); alasan = String(alasan || '').trim(); mode = String(mode || '');
+  // v2.27: 'buka' = penagihan dilanjutkan lagi (kolom DITUTUP dikosongkan) · 'batal' = surat tidak jadi dikirim (tetap tercatat, tidak dihitung sebagai surat)
+  if (mode === 'buka') return suratUpdate_(nomor, { tutup: '' }, { buka: a.email + ' · ' + arNow_() });
+  if (alasan.length < 10) throw new Error((mode === 'batal' ? 'Alasan membatalkan' : 'Alasan menutup') + ' surat minimal 10 karakter.');
+  if (mode === 'batal') {
+    alasan = ENGINE.SURAT_BATAL_TAG + ' (tidak jadi dikirim): ' + alasan;
+    return suratUpdate_(nomor, { tutup: alasan.slice(0, 500), tutup_oleh: a.email + ' · ' + arNow_() }, { batal: 1 });
+  }
   return suratUpdate_(nomor, { tutup: alasan.slice(0, 500), tutup_oleh: a.email + ' · ' + arNow_() });
 }
 

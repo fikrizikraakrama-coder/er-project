@@ -150,6 +150,26 @@ test('surat penagihan: hanya invoice lewat jatuh tempo, dikelompokkan per proyek
   assert.strictEqual(x.a.perlu, false); assert.strictEqual(x.a.eskalasi, 1); assert.ok(x.ews.some(e => e.kat === 'ESKALASI PENAGIHAN'));
 });
 
+test('surat dibatalkan (tidak jadi dikirim): tetap tercatat DIBATALKAN, invoice kembali ke tahap sebelumnya; tahap per NPP', () => {
+  const input = fixture({ submit: '2026-09-01' });
+  const L = (o) => row(ENGINE.SURAT, Object.assign({ pelanggan: 'PT CONTOH', invoices: NOMOR }, o));
+  const at = (surat) => { input.surat = surat; const r = ENGINE.compute(JSON.parse(JSON.stringify(input))); return { a: ENGINE.suratAlerts(r.ctx)[0], ews: ENGINE.kinerjaData(r.ctx).ews, d: ENGINE.suratData(r.ctx, 'PT CONTOH'), n: ENGINE.suratNpp(r.ctx) }; };
+  const batal = ENGINE.SURAT_BATAL_TAG + ' (tidak jadi dikirim): salah invoice';
+  // satu-satunya surat dibatalkan → invoice kembali "kirim surat 1", surat terakhir kosong, tidak ada peringatan tenggat
+  let x = at([L({ nomor: 'S-1', tgl: '2026-10-01', tenggat: '2026-10-04', ke: 1, tutup: batal })]);
+  assert.strictEqual(x.a.perlu, true); assert.strictEqual(x.a.ke, 1); assert.strictEqual(x.a.terakhir, null);
+  assert.strictEqual(x.d.letters[0].status, 'DIBATALKAN'); assert.strictEqual(x.d.letters[0].aktif, false);
+  assert.ok(!x.ews.some(e => e.kat === 'TENGGAT SURAT TERLEWAT'));
+  assert.deepStrictEqual([x.n[NPP].due, x.n[NPP].ke, x.n[NPP].last], [1, 1, null]);
+  // surat ke-2 dibatalkan → kembali ke surat ke-1 (tenggat lewat) → kirim surat 2
+  x = at([L({ nomor: 'S-1', tgl: '2026-09-20', tenggat: '2026-09-25', ke: 1 }), L({ nomor: 'S-2', tgl: '2026-10-10', ke: 2, tutup: batal })]);
+  assert.strictEqual(x.a.perlu, true); assert.strictEqual(x.a.ke, 2); assert.strictEqual(x.a.terakhir.nomor, 'S-1');
+  assert.deepStrictEqual([x.n[NPP].ke, x.n[NPP].last.nomor], [2, 'S-1']);
+  // ditutup biasa tetap menghentikan penagihan; tercatat di peta NPP sebagai tutup
+  x = at([L({ nomor: 'S-1', tgl: '2026-10-01', ke: 1, tutup: 'Sengketa volume, rekonsiliasi dengan PIC' })]);
+  assert.strictEqual(x.a, undefined); assert.deepStrictEqual([x.n[NPP].n, x.n[NPP].tutup, x.n[NPP].due], [1, 1, 0]);
+});
+
 test('surat penagihan: lunas lewat penerimaan → SELESAI – LUNAS otomatis', () => {
   const input = fixture({ submit: '2026-09-01' });
   input.surat = [row(ENGINE.SURAT, { nomor: 'S-1', tgl: '2026-10-05', pelanggan: 'PT CONTOH', invoices: NOMOR, sisa: 111e6, ke: 1, tenggat: '2026-10-08' })];

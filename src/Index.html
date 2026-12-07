@@ -1379,7 +1379,7 @@ body.orx .md-side,body.orx .md-list{border-radius:4px}
 .kpl-q{margin-left:auto;width:280px;padding:7px 10px;border:1px solid #B9C3C3;border-radius:3px;font-size:13px}
 .kpl-t{width:100%;border-collapse:collapse;font-size:13px}.kpl-t th{background:#F5F7F7;text-align:left;padding:8px 12px;border-bottom:1px solid #C9D2D2;font-weight:700;color:#333;white-space:nowrap}.kpl-t td{padding:9px 12px;border-bottom:1px solid #E6EBEB;vertical-align:middle}.kpl-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpl-t tr.g td{background:#FAFBFB;font-weight:700;color:#1F3D3A;font-size:12.5px}.kpl-t tr.g .kp-av{width:20px;height:20px;font-size:9px;margin-right:8px;vertical-align:middle;display:inline-grid}.kpl-t tr.r{cursor:pointer}.kpl-t tr.r:hover td{background:#E7F4F2}.kpl-t a{color:#0B7B77;font-weight:600;text-decoration:none}.kpl-t small{color:#889;font-weight:400}
-.kpl-t .red{color:#C8102E}.kpl-t .mut{color:#99A}.kpl-t td{text-align:left}.kpl-t td.n{text-align:right}.kpl-t .kpl-mb{width:110px;display:inline-flex;margin:0;vertical-align:middle;height:6px}#kpWrap .kp.kp-tvon>.kp-side{display:none!important}
+.kpl-t td.cb{width:22px;padding-right:0}.kpl-t td.cb input{margin:0;cursor:pointer}.kpl-t .sr small{display:block;margin-top:2px}.kpl-t .sr .am{color:#8A5A00}.kpl-t tr.g .kpl-srb{float:right;font-weight:600}.kpl-t .red{color:#C8102E}.kpl-t .mut{color:#99A}.kpl-t td{text-align:left}.kpl-t td.n{text-align:right}.kpl-t .kpl-mb{width:110px;display:inline-flex;margin:0;vertical-align:middle;height:6px}#kpWrap .kp.kp-tvon>.kp-side{display:none!important}
 /* v2.23 Catat Penerimaan gaya Oracle */
 @media screen and (min-width:1000px){
 body.orx.pwox.payw:not(.stack) #mode-bayar{padding:16px 26px 30px}
@@ -3192,15 +3192,17 @@ function renderSuratList() {
       (a.eskalasi ? '<br>' + a.eskalasi + ' invoice melewati surat ke-3 tanpa penyelesaian' : '') + '</div></div>';
   }).join('') : '<div class="note ok">Tidak ada invoice lewat jatuh tempo. Invoice tanpa jatuh tempo (belum diserahkan / belum ada tanda terima) tidak dihitung.</div>';
 }
-function openSurat(pel) {
+function openSurat(pel, npps) {
   $('srStatus').textContent = 'Memuat invoice lewat jatuh tempo…';
   call('apiSuratData', [pel], function (d) {
     var kontak = ''; try { kontak = localStorage.getItem('ar_sr_kontak') || ''; } catch (e) { }
     var mk = (B.roles || {}).PEMBUAT;
     SR = { d: d, pick: {}, rek: {}, mode: null }; $('srNo').disabled = false; $('srModeBox').hidden = true;
     // bawaan: hanya invoice yang sudah waktunya disurati (bila tidak ada, semua — pengguna memutuskan)
-    var anyDue = false; d.projects.forEach(function (p) { p.invoices.forEach(function (i) { if (i.stage.due && i.stage.ke <= 3) anyDue = true; }); });
-    d.projects.forEach(function (p) { p.invoices.forEach(function (i) { SR.pick[i.nomor] = !anyDue || (i.stage.due && i.stage.ke <= 3); }); });
+    // v2.27 dari Kartu Piutang dengan proyek dicentang: hanya invoice proyek itu yang tercentang
+    var inS = function (p) { return !npps || !npps.length || npps.indexOf(p.npp) >= 0; };
+    var anyDue = false; d.projects.forEach(function (p) { if (inS(p)) p.invoices.forEach(function (i) { if (i.stage.due && i.stage.ke <= 3) anyDue = true; }); });
+    d.projects.forEach(function (p) { p.invoices.forEach(function (i) { SR.pick[i.nomor] = inS(p) && (!anyDue || (i.stage.due && i.stage.ke <= 3)); }); });
     $('srNo').value = ''; $('srTgl').value = B.today; $('srTg').value = ''; $('srTgD').value = ''; $('srTgD').disabled = true;
     var plc = (B.pelanggan || []).filter(function (x) { return x.nama === d.pelanggan || x.nama === SR.d.pelanggan; })[0] || {};
     $('srKepada').value = ['Direksi', titleCase(d.nama)].concat((d.alamat || []).map(alamatRapi)).concat(plc.pic_nama ? ['Up. ' + plc.pic_nama + (plc.pic_jab ? ' – ' + plc.pic_jab : '')] : []).join('\n');
@@ -3218,14 +3220,15 @@ function openSurat(pel) {
     $('srForm').hidden = false; $('srStatus').textContent = ''; renderSuratList(); srPreview();
   }, function (e) { $('srStatus').innerHTML = '<span style="color:var(--red)">' + esc(e.message || e) + '</span>'; });
 }
-var SR_PILL = { 'SELESAI – LUNAS': 'l', 'DITUTUP': '', 'DIGANTI': '', 'SEBAGIAN DIBAYAR': 'c', 'DITANGGAPI': 'c', 'MENUNGGU TANGGAPAN': 'o' };
+var SR_PILL = { 'SELESAI – LUNAS': 'l', 'DITUTUP': '', 'DIGANTI': '', 'DIBATALKAN': '', 'SEBAGIAN DIBAYAR': 'c', 'DITANGGAPI': 'c', 'MENUNGGU TANGGAPAN': 'o' };
 function srLetterCard(l) {
   return '<div class="sr-card" style="cursor:default"><h4>Surat ke-' + l.ke + ' · ' + esc(l.nomor) + (l.rev ? ' Rev.' + l.rev : '') + ' <span class="pill ' + (SR_PILL[l.status] || '') + '">' + esc(l.status) + '</span></h4><div class="meta">' +
-    esc(tg(l.tgl)) + (l.tenggat ? ' · batas waktu ' + esc(tg(l.tenggat)) : ' · tanpa batas waktu') + ' · Rp ' + nfDot(l.sisa) + (l.sisaKini !== l.sisa && l.status !== 'DITUTUP' ? ' → sisa kini Rp ' + nfDot(l.sisaKini) : '') + (l.link ? ' · <a target="_blank" href="' + esc(l.link) + '">PDF</a>' : '') +
+    esc(tg(l.tgl)) + (l.tenggat ? ' · batas waktu ' + esc(tg(l.tenggat)) : ' · tanpa batas waktu') + ' · Rp ' + nfDot(l.sisa) + (l.sisaKini !== l.sisa && l.status !== 'DITUTUP' && l.status !== 'DIBATALKAN' ? ' → sisa kini Rp ' + nfDot(l.sisaKini) : '') + (l.link ? ' · <a target="_blank" href="' + esc(l.link) + '">PDF</a>' : '') +
     (l.tanggap_tgl ? '<br>Tanggapan ' + esc(tg(l.tanggap_tgl)) + ' (' + esc(l.tanggap_jenis) + '): ' + esc(l.tanggap_isi) + (l.janji ? ' · <b>janji bayar ' + esc(tg(l.janji)) + '</b>' : '') : '') +
-    (l.tutup ? '<br>Ditutup: ' + esc(l.tutup) + ' · ' + esc(l.tutup_oleh) : '') +
+    (l.tutup ? (l.status === 'DIBATALKAN' ? '<br>Dibatalkan: ' + esc(String(l.tutup).replace(/^SURAT BATAL \(tidak jadi dikirim\):\s*/i, '')) : '<br>Ditutup: ' + esc(l.tutup)) + ' · ' + esc(l.tutup_oleh) : (orxOn() && /^DIBUKA LAGI/.test(l.tutup_oleh || '') ? '<br>' + esc(l.tutup_oleh) : '')) +
     (l.ganti ? '<br>Diganti dengan surat <b>' + esc(l.ganti) + '</b>' : '') + (l.menggantikan ? '<br>Menggantikan ' + esc(l.menggantikan) : '') + (l.rev_ket ? '<br>Revisi: ' + esc(l.rev_ket) : '') + '</div>' +
-    (l.aktif ? '<div class="inline" style="gap:12px;margin-top:4px;flex-wrap:wrap"><button class="linkbtn" type="button" data-srtgp="' + esc(l.nomor) + '">Catat tanggapan…</button><button class="linkbtn" type="button" data-srrev="' + esc(l.nomor) + '">Revisi (belum dikirim)</button><button class="linkbtn" type="button" data-srgnt="' + esc(l.nomor) + '">Ganti (sudah diterima pelanggan)</button><button class="linkbtn" type="button" data-srttp="' + esc(l.nomor) + '">Tutup surat…</button></div>' : '') + '</div>';
+    (l.aktif ? '<div class="inline" style="gap:12px;margin-top:4px;flex-wrap:wrap"><button class="linkbtn" type="button" data-srtgp="' + esc(l.nomor) + '">Catat tanggapan…</button><button class="linkbtn" type="button" data-srrev="' + esc(l.nomor) + '">Revisi (belum dikirim)</button><button class="linkbtn" type="button" data-srgnt="' + esc(l.nomor) + '">Ganti (sudah diterima pelanggan)</button>' + (orxOn() ? '<button class="linkbtn" type="button" data-srbtl="' + esc(l.nomor) + '">Batalkan (tidak jadi dikirim)…</button><button class="linkbtn" type="button" data-srttp="' + esc(l.nomor) + '">Hentikan penagihan…</button>' : '<button class="linkbtn" type="button" data-srttp="' + esc(l.nomor) + '">Tutup surat…</button>') + '</div>' :
+      orxOn() && l.status === 'DITUTUP' ? '<div class="inline" style="gap:12px;margin-top:4px;flex-wrap:wrap"><button class="linkbtn" type="button" data-srbuka="' + esc(l.nomor) + '">Lanjutkan penagihan lagi</button>' + (l.tanggap_tgl ? '' : '<button class="linkbtn" type="button" data-srbtl="' + esc(l.nomor) + '">Ubah jadi dibatalkan (tidak jadi dikirim)…</button>') + '</div>' : '') + '</div>';
 }
 function srTanggapan(nomor) {
   confirmDlg('Catat tanggapan — ' + nomor, 'Surat berikutnya ditahan sampai tanggal janji bayar (atau ' + esc(B.params.SURAT_JEDA_HARI || 7) + ' hari setelah tanggapan bila tidak ada janji). Pembayaran tidak perlu dicatat di sini — penerimaan yang diinput di menu Penerimaan memperbarui status surat secara otomatis.' +
@@ -3235,7 +3238,23 @@ function srTanggapan(nomor) {
     call('apiSuratTanggapan', [nomor, { tgl: $('dlgTgT').value, jenis: $('dlgTgJ').value, isi: $('dlgTgI').value, janji: $('dlgTgP').value }], function () { toast('Tanggapan dicatat.'); srReload(); }, function (e) { toast(e.message || e); });
   });
 }
+/* v2.27 batalkan surat (tidak jadi dikirim): tetap tercatat sebagai DIBATALKAN, invoice kembali ke tahap sebelumnya · lanjutkan penagihan surat yang ditutup */
+function srBatal(nomor) {
+  confirmDlg('Batalkan surat — ' + nomor, 'Untuk surat yang <b>tidak jadi dikirim</b> ke pelanggan (salah isi, salah invoice, akan dibuat ulang). Surat tetap tercatat di log dengan status DIBATALKAN, tetapi tidak dihitung: invoice di dalamnya kembali ke tahap sebelumnya dan bisa langsung dibuatkan surat baru.<br><small>Surat yang sudah diterima pelanggan jangan dibatalkan — pakai <b>Ganti</b> (perbaiki isi) atau <b>Hentikan penagihan</b>.</small>' +
+    '<textarea id="dlgBtA" style="margin-top:8px" placeholder="alasan dibatalkan (min. 10 karakter)"></textarea>', 'Batalkan surat', function () {
+    call('apiSuratTutup', [nomor, $('dlgBtA').value, 'batal'], function () { toast('Surat dibatalkan — invoice kembali ke daftar penagihan.'); srReload(); }, function (e) { toast(e.message || e); });
+  });
+}
+function srBuka(nomor) {
+  confirmDlg('Lanjutkan penagihan — ' + nomor, 'Penagihan untuk invoice di surat ini dilanjutkan lagi: invoice yang masih lewat jatuh tempo muncul kembali di Surat Penagihan sebagai surat berikutnya. Alasan penutupan sebelumnya tetap tercatat di log.', 'Lanjutkan penagihan', function () {
+    call('apiSuratTutup', [nomor, '', 'buka'], function () { toast('Penagihan dilanjutkan.'); srReload(); }, function (e) { toast(e.message || e); });
+  });
+}
 function srTutup(nomor) {
+  if (orxOn()) return confirmDlg('Hentikan penagihan — ' + nomor, 'Invoice dalam surat ini <b>tidak akan disurati lagi</b> dan tidak muncul di daftar Surat Penagihan — untuk sengketa, rekonsiliasi, dialihkan ke Legal, atau invoice dibatalkan. Bisa dilanjutkan lagi kapan saja lewat "Lanjutkan penagihan lagi".<br><small>Surat salah / tidak jadi dikirim? Pakai <b>Batalkan</b>. Pelanggan sudah bayar? Cukup catat penerimaannya — status otomatis SELESAI – LUNAS.</small>' +
+    '<textarea id="dlgTtA" style="margin-top:8px" placeholder="alasan (min. 10 karakter)"></textarea>', 'Hentikan penagihan', function () {
+    call('apiSuratTutup', [nomor, $('dlgTtA').value], function () { toast('Penagihan dihentikan.'); srReload(); }, function (e) { toast(e.message || e); });
+  });
   confirmDlg('Tutup surat — ' + nomor, 'Untuk penyelesaian <b>selain pembayaran</b> (sengketa / rekonsiliasi, invoice dibatalkan atau diganti). Invoice dalam surat ini tidak lagi muncul di peringatan surat penagihan. Bila pelanggan sudah membayar, cukup catat penerimaannya — status otomatis menjadi SELESAI – LUNAS.' +
     '<textarea id="dlgTtA" style="margin-top:8px" placeholder="alasan (min. 10 karakter)"></textarea>', 'Tutup surat', function () {
     call('apiSuratTutup', [nomor, $('dlgTtA').value], function () { toast('Surat ditutup.'); srReload(); }, function (e) { toast(e.message || e); });
@@ -3433,7 +3452,7 @@ function srSave(alasan) {
 }
 function bindSurat() {
   $('srList').onclick = function (e) { var c = e.target.closest('[data-srpel]'); if (c) openSurat(c.dataset.srpel); };
-  $('srHist').onclick = function (e) { var t = e.target; if (t.dataset.srtgp) srTanggapan(t.dataset.srtgp); if (t.dataset.srttp) srTutup(t.dataset.srttp); if (t.dataset.srrev) srStartMode('revisi', t.dataset.srrev); if (t.dataset.srgnt) srStartMode('ganti', t.dataset.srgnt); };
+  $('srHist').onclick = function (e) { var t = e.target; if (t.dataset.srtgp) srTanggapan(t.dataset.srtgp); if (t.dataset.srttp) srTutup(t.dataset.srttp); if (t.dataset.srbtl) srBatal(t.dataset.srbtl); if (t.dataset.srbuka) srBuka(t.dataset.srbuka); if (t.dataset.srrev) srStartMode('revisi', t.dataset.srrev); if (t.dataset.srgnt) srStartMode('ganti', t.dataset.srgnt); };
   $('btnSrSave').onclick = function () { srSave(); };
   $('srInv').onchange = function (e) { var t = e.target; if (t.dataset.srinv) { SR.pick[t.dataset.srinv] = t.checked; srPreview(); } };
   $('srRek').onchange = function (e) { var t = e.target; if (t.dataset.srrek) { SR.rek[t.dataset.srrek] = t.checked; srPreview(); } };
@@ -6967,13 +6986,14 @@ function kpAppr(npp) {
   return L.length ? L[L.length - 1] : null;
 }
 /** ringkasan per proyek dari data aplikasi yang sudah dimuat (cepat; kartu lengkap diambil saat proyek dibuka) */
+var KP_SOON = 14; /* v2.27 tab Kartu Piutang: invoice yang jatuh tempo dalam 14 hari */
 function kpRows() {
   var T = B.today, M = {};
-  B.proyek.forEach(function (p) { M[p.npp] = { npp: p.npp, pel: p.pelanggan, nm: p.singkat || p.npp, p: p, saldo: 0, kas: 0, terima: 0, n: 0, od: 0, odV: 0, selesai: !!p.selesai, aktif: p.aktif }; });
+  B.proyek.forEach(function (p) { M[p.npp] = { npp: p.npp, pel: p.pelanggan, nm: p.singkat || p.npp, p: p, saldo: 0, kas: 0, terima: 0, n: 0, od: 0, odV: 0, soon: 0, soonD: -1, sn: (B.suratNpp || {})[p.npp] || null, selesai: !!p.selesai, aktif: p.aktif }; });
   B.invoices.forEach(function (i) {
     if (i.status_inv === 'BATAL') return; var x = M[i.npp]; if (!x) return;
     var s = i.closed ? 0 : Math.max(0, (+i.netto || 0) + (+i.ppn || 0) - (+i.keN || 0) - (+i.keP || 0) - (+i.pot_pph || 0)); x.kas += i.closed ? 0 : Math.max(0, +i.sisa || 0); x.terima += Math.max(0, +i.diterima || 0);
-    if (s > 0.5) { x.saldo += s; x.n++; if (i.jt) { var d = dayDiff(i.jt, T); if (d > 0) { x.od = Math.max(x.od, d); x.odV += s; } } }
+    if (s > 0.5) { x.saldo += s; x.n++; if (i.jt) { var d = dayDiff(i.jt, T); if (d > 0) { x.od = Math.max(x.od, d); x.odV += s; } else if (d >= -KP_SOON) { x.soon += s; x.soonD = x.soonD < 0 ? -d : Math.min(x.soonD, -d); } } }
   });
   var eomPrev = kpPrevEom(T, 1);
   return Object.keys(M).map(function (k) {
@@ -6992,6 +7012,7 @@ function kpFilter(R) {
   return R.filter(function (x) {
     if (f === 'saldo' && !(x.saldo > 0.5)) return false;
     if (f === 'od' && !(x.odV > 0.5)) return false;
+    if (f === 'soon' && !(x.soon > 0.5)) return false;
     if (f === 'ttd' && !(x.saldo > 0.5 && !x.ttdBulan)) return false;
     if (f === 'all' && x.selesai && !(x.saldo > 0.5)) return false;
     return !q || (x.npp + ' ' + x.nm + ' ' + x.pel + ' ' + (x.p.pekerjaan || '')).toUpperCase().indexOf(q) >= 0;
@@ -7007,22 +7028,42 @@ function kpOxOrder(R) {
 function kpOxOpen(npp) { if (!npp) return; if (KP.npp !== npp) { KP.npp = npp; KP.asOf = ''; KP.open = {}; KP.lunas = false; KP.tab = 'mut'; KP.focus = ''; KP.tv = ''; } KP.view = 'card'; kpRender(); }
 function kpOxList(R) {
   var GL = kpOxOrder(R), all = R.filter(function (x) { return x.saldo > 0.5; }), tot = all.reduce(function (t, x) { return t + x.saldo; }, 0), od = all.reduce(function (t, x) { return t + x.odV; }, 0);
-  var cnt = { saldo: all.length, od: R.filter(function (x) { return x.odV > 0.5; }).length, ttd: R.filter(function (x) { return x.saldo > 0.5 && !x.ttdBulan; }).length, all: R.filter(function (x) { return !(x.selesai && !(x.saldo > 0.5)); }).length };
-  var f = function (v) { return nfDot(Math.round(v)); }, n = 0, T = { s: 0, o: 0 };
-  var rows = GL.map(function (g) { return '<tr class="g"><td colspan="3"><span class="kp-av" style="background:' + kpCol(g.pel) + '">' + esc(kpIni(g.pel)) + '</span>' + esc(g.pel) + '</td><td class="n">' + (g.v > 0.5 ? f(g.v) : '0') + '</td><td colspan="4"></td></tr>' +
+  var cnt = { saldo: all.length, od: R.filter(function (x) { return x.odV > 0.5; }).length, ttd: R.filter(function (x) { return x.saldo > 0.5 && !x.ttdBulan; }).length, all: R.filter(function (x) { return !(x.selesai && !(x.saldo > 0.5)); }).length, soon: R.filter(function (x) { return x.soon > 0.5; }).length };
+  var f = function (v) { return nfDot(Math.round(v)); }, n = 0, T = { s: 0, o: 0 }, sel = KP.srSel || (KP.srSel = {}), mk = !!(B.access && B.access.maker);
+  /* v2.27 surat penagihan dari Kartu Piutang: proyek yang invoicenya lewat JT dan masih ditagih (tidak ditutup) bisa dicentang */
+  var srOk = function (x) { return mk && x.sn && x.sn.n > x.sn.tutup; };
+  var srCell = function (x) { var o = x.sn;
+    if (o && o.n > o.tutup) return '<td class="sr">' + (o.due ? '<span class="pill o">kirim surat ' + o.ke + '</span>' : o.esk ? '<span class="pill o">eskalasi</span>' : '<span class="pill c">tunggu s.d. ' + esc(tg(o.tunggu)) + '</span>') + '<small>' + (o.last ? 'terakhir ke-' + o.last.ke + ' · ' + esc(tg(o.last.tgl)) : 'belum disurati') + (o.tutup ? ' · ' + o.tutup + ' dihentikan' : '') + '</small></td>';
+    if (o) return '<td class="sr"><span class="pill">penagihan dihentikan</span></td>';
+    if (x.soon > 0.5) return '<td class="sr"><span class="am">' + (x.soonD ? 'JT dalam ' + x.soonD + ' hari' : 'JT hari ini') + '</span><small>Rp ' + f(x.soon) + '</small></td>';
+    return '<td class="sr mut">—</td>'; };
+  var srBtn = function (g) { var L = g.L.filter(srOk); if (!L.length) return ''; var k = L.filter(function (x) { return sel[x.npp]; }).length;
+    return '<button type="button" class="btn sm' + (L.some(function (x) { return x.sn.due; }) ? ' primary' : '') + ' kpl-srb" data-kpsr="' + esc(g.pel) + '">Siapkan surat' + (k ? ' (' + k + ' proyek)' : '') + '</button>'; };
+  var rows = GL.map(function (g) { return '<tr class="g"><td colspan="4"><span class="kp-av" style="background:' + kpCol(g.pel) + '">' + esc(kpIni(g.pel)) + '</span>' + esc(g.pel) + '</td><td class="n">' + (g.v > 0.5 ? f(g.v) : '0') + '</td><td colspan="5">' + srBtn(g) + '</td></tr>' +
     g.L.map(function (x) { n++; T.s += x.saldo; T.o += x.odV;
-      return '<tr class="r" data-kpo="' + esc(x.npp) + '"><td><a href="#">' + esc(x.npp) + '</a></td><td>' + esc(x.nm) + (x.selesai ? ' <small>selesai</small>' : '') + '</td><td class="n">' + (x.n || '—') + '</td><td class="n"><b>' + (x.saldo > 0.5 ? f(x.saldo) : '0') + '</b></td><td class="n ' + (x.odV > 0.5 ? 'red' : 'mut') + '">' + (x.odV > 0.5 ? f(x.odV) : '—') + '</td><td class="n ' + (x.od ? 'red' : 'mut') + '">' + (x.od ? x.od + ' hari' : '—') + '</td>' +
+      return '<tr class="r" data-kpo="' + esc(x.npp) + '"><td class="cb">' + (srOk(x) ? '<input type="checkbox" data-kpsel="' + esc(x.npp) + '" title="pilih untuk surat penagihan"' + (sel[x.npp] ? ' checked' : '') + '>' : '') + '</td><td><a href="#">' + esc(x.npp) + '</a></td><td>' + esc(x.nm) + (x.selesai ? ' <small>selesai</small>' : '') + '</td><td class="n">' + (x.n || '—') + '</td><td class="n"><b>' + (x.saldo > 0.5 ? f(x.saldo) : '0') + '</b></td><td class="n ' + (x.odV > 0.5 ? 'red' : 'mut') + '">' + (x.odV > 0.5 ? f(x.odV) : '—') + '</td><td class="n ' + (x.od ? 'red' : 'mut') + '">' + (x.od ? x.od + ' hari' : '—') + '</td>' + srCell(x) +
         '<td><span class="kp-mini kpl-mb"><i style="width:' + x.mini[0].toFixed(1) + '%;background:#2F7D4F"></i><i style="width:' + x.mini[1].toFixed(1) + '%;background:#147F89"></i></span></td><td><span class="kp-st ' + x.st + '">' + esc(x.stTx) + '</span></td></tr>'; }).join(''); }).join('');
-  var tabs = [['saldo', 'Bersaldo'], ['od', 'Lewat JT'], ['ttd', 'Belum TTD'], ['all', 'Semua']].map(function (t) { return '<button type="button" data-kpf="' + t[0] + '" class="' + (KP.f === t[0] ? 'on' : '') + '">' + t[1] + '<i>' + cnt[t[0]] + '</i></button>'; }).join('');
+  var tabs = [['saldo', 'Bersaldo'], ['od', 'Lewat JT'], ['soon', 'Jatuh tempo ≤' + KP_SOON + ' hari'], ['ttd', 'Belum TTD'], ['all', 'Semua']].map(function (t) { return '<button type="button" data-kpf="' + t[0] + '" class="' + (KP.f === t[0] ? 'on' : '') + '">' + t[1] + '<i>' + cnt[t[0]] + '</i></button>'; }).join('');
   var w = $('kpWrap');
   w.innerHTML = '<div class="kpl"><div class="kpl-hd"><div><h2>Kartu Piutang</h2><p>Saldo kartu piutang per proyek (termasuk PPN &amp; PPh yang nanti dipotong) per ' + esc(kpTglL(B.today)) + ' · klik baris untuk membuka kartu proyek</p></div></div>' +
     '<div class="kpl-k"><div><small>Saldo kartu piutang</small><b>Rp ' + f(tot) + '</b></div><div><small>Lewat jatuh tempo</small><b class="red">Rp ' + f(od) + '</b></div><div><small>Proyek bersaldo</small><b>' + all.length + '</b></div><div><small>Kartu belum TTD bulan ini</small><b class="yl">' + cnt.ttd + '</b></div></div>' +
     '<div class="kpl-box"><div class="kpl-bar"><div class="kpl-tb">' + tabs + '</div><input id="kpQ" class="kpl-q" placeholder="Cari NPP, proyek, pelanggan…" value="' + esc(KP.q) + '"></div>' +
-    (n ? '<table class="kpl-t"><thead><tr><th>NPP</th><th>Proyek</th><th class="n">Invoice terbuka</th><th class="n">Saldo</th><th class="n">Lewat JT</th><th class="n">Umur terlama</th><th>Diterima / ditagih</th><th>Status TTD kartu</th></tr></thead><tbody>' + rows +
-      '<tr class="g tot"><td colspan="3">Total ' + plural(n, 'proyek') + '</td><td class="n">' + f(T.s) + '</td><td class="n red">' + (T.o > 0.5 ? f(T.o) : '—') + '</td><td colspan="3"></td></tr></tbody></table>' : '<div class="kp-empty">Tidak ada proyek pada filter ini.</div>') + '</div></div>';
+    (n ? '<table class="kpl-t"><thead><tr><th></th><th>NPP</th><th>Proyek</th><th class="n">Invoice terbuka</th><th class="n">Saldo</th><th class="n">Lewat JT</th><th class="n">Umur terlama</th><th>Surat penagihan</th><th>Diterima / ditagih</th><th>Status TTD kartu</th></tr></thead><tbody>' + rows +
+      '<tr class="g tot"><td colspan="4">Total ' + plural(n, 'proyek') + '</td><td class="n">' + f(T.s) + '</td><td class="n red">' + (T.o > 0.5 ? f(T.o) : '—') + '</td><td colspan="4"></td></tr></tbody></table>' : '<div class="kp-empty">Tidak ada proyek pada filter ini.</div>') + '</div></div>';
   $('kpQ').oninput = function () { KP.q = this.value; var p = this.selectionStart, sc = w.querySelector('.kpl').scrollTop; kpRender(); var q = $('kpQ'); q.focus(); q.setSelectionRange(p, p); w.querySelector('.kpl').scrollTop = sc; };
   w.querySelectorAll('[data-kpf]').forEach(function (b) { b.onclick = function () { KP.f = b.dataset.kpf; kpRender(); }; });
-  w.querySelectorAll('tr[data-kpo]').forEach(function (r) { r.onclick = function (e) { e.preventDefault(); kpOxOpen(r.dataset.kpo); }; });
+  w.querySelectorAll('tr[data-kpo]').forEach(function (r) { r.onclick = function (e) { if (e.target.closest('td.cb')) return; e.preventDefault(); kpOxOpen(r.dataset.kpo); }; });
+  w.querySelectorAll('[data-kpsel]').forEach(function (c) { c.onchange = function () { if (c.checked) sel[c.dataset.kpsel] = 1; else delete sel[c.dataset.kpsel];
+    var g = GL.filter(function (g) { return g.L.some(function (x) { return x.npp === c.dataset.kpsel; }); })[0], b = g && w.querySelector('[data-kpsr="' + CSS.escape(g.pel) + '"]'); if (b) b.outerHTML = srBtn(g); kpSrBind(w, GL); }; });
+  kpSrBind(w, GL);
+}
+function kpSrBind(w, GL) {
+  w.querySelectorAll('[data-kpsr]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation();
+    var g = GL.filter(function (g) { return g.pel === b.dataset.kpsr; })[0]; if (!g) return;
+    var L = g.L.filter(function (x) { return x.sn && x.sn.n > x.sn.tutup; }), pick = L.filter(function (x) { return (KP.srSel || {})[x.npp]; }), use = pick.length ? pick : L; if (!use.length) return;
+    var pel = use[0].sn.pel, npps = pick.length ? pick.map(function (x) { return x.npp; }) : null;
+    pick.forEach(function (x) { delete KP.srSel[x.npp]; });
+    setMode('surat'); setTimeout(function () { try { openSurat(pel, npps); } catch (er) { } }, 100); }; });
 }
 function kpOxCard(R) {
   var O = []; kpOxOrder(R).forEach(function (g) { g.L.forEach(function (x) { O.push(x.npp); }); });

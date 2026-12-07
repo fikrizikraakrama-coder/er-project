@@ -884,7 +884,7 @@ var ENGINE = (function () {
     var ctx = { params: params, today: today, M: M, invs: invs.filter(function (i) { return !i._skip; }), pays: pays.filter(function (p) { return !p._skip; }),
       surat: rowsToObjects(input.surat || [], SURAT.cols, SURAT.firstRow).filter(function (r) { return !r._empty && S(r.nomor); }).map(function (r) {
         r.tgl = D(r.tgl); r.tenggat = D(r.tenggat); r.tanggap_tgl = D(r.tanggap_tgl); r.janji = D(r.janji); r.pelanggan = U(r.pelanggan); r.ke = N(r.ke) || 1;
-        r._inv = S(r.invoices).split(/\s*;\s*/).filter(String).map(normInv); return r; }),
+        r._inv = S(r.invoices).split(/\s*;\s*/).filter(String).map(normInv); r._void = suratVoid(r); return r; }),
       _input: input, issues: issues, sel: input.selectors || {}, appr: appr, latest: latest, payGroups: payGroups, valMap: valMap, valDec: VI.byRef, valFirst: VI.first, tag: tagRows, tagSkip: tagSkip, notes: notes, lk: lk, rkl: rkl,
       arsipRefs: {}, paysRev: revRows };
     (input.arsipKeys || []).forEach(function (k) { if (k) ctx.arsipRefs[S(k)] = 1; }); // baris yang sudah dipindah ke sheet Arsip Data Lama
@@ -2819,7 +2819,7 @@ var ENGINE = (function () {
     var esk = {};
     (ctx.surat || []).forEach(function (r) {
       var st = suratStatus(ctx, r); if (!st.aktif) return;
-      var later = ctx.surat.some(function (x) { return x !== r && x.tgl >= r.tgl && x.ke > r.ke && x._inv.some(function (k) { return r._inv.indexOf(k) >= 0; }); });
+      var later = ctx.surat.some(function (x) { return x !== r && !x._void && x.tgl >= r.tgl && x.ke > r.ke && x._inv.some(function (k) { return r._inv.indexOf(k) >= 0; }); });
       if (later) return; // sudah ditindaklanjuti surat berikutnya
       var kas = sumBy(open.filter(function (i) { return st.open.indexOf(normInv(i.nomor)) >= 0; }), function (i) { return i._res.sisa; });
       if (r.janji && r.janji < today) add('MERAH', 'JANJI BAYAR TERLEWAT', r.pelanggan, S(r.nomor), 'Janji bayar ' + tglPanjang(r.janji) + ' (tanggapan ' + S(r.tanggap_jenis || '-') + ') belum dipenuhi · ' + st.open.length + ' invoice · sisa kas Rp ' + fmtRp(kas), r.ke >= 3 ? 'Eskalasi ke manajemen' : 'Buat surat ke-' + (r.ke + 1) + ' di aplikasi ▸ Surat Penagihan');
@@ -3018,7 +3018,7 @@ var ENGINE = (function () {
     var y = +ctx.today.substring(0, 4), m = +ctx.today.substring(5, 7), months = [];
     for (var k2 = -12; k2 <= 2; k2++) { var yy = y + Math.floor((m - 1 + k2) / 12), mm = ((m - 1 + k2) % 12 + 12) % 12 + 1; months.push({ ref: yy + '-' + pad(mm, 2), label: monthLabel(yy, mm) }); }
     var dl = delegasiFor(P, me.email, null, ctx.today);
-    return { version: VERSION, today: ctx.today, user: me, roles: roles(P), delegasi: dl, suratAlerts: suratAlerts(ctx), pelanggan: pel, proyek: pro, params: params, signers: P.signers, invoices: invoices, payments: payments,
+    return { version: VERSION, today: ctx.today, user: me, roles: roles(P), delegasi: dl, suratAlerts: suratAlerts(ctx), suratNpp: suratNpp(ctx), pelanggan: pel, proyek: pro, params: params, signers: P.signers, invoices: invoices, payments: payments,
       approvals: approvalsPlain(ctx).slice(-200), hoPending: handoverData(ctx).pending.length, lk: (function () { try { var R = rekon(ctx); if (!R) return null; var sel = function (L) { return rnd(sumBy(L, function (r) { return r.sel || 0; })); }; return { C: R.C, selPU: sel(R.pu), selPPN: sel(R.ppn), selRet: sel(R.ret), nBad: R.pu.concat(R.ppn).filter(function (r) { return !r.ok; }).length }; } catch (e) { return null; } })(), targets: P.targets || {}, raManual: ctx.raManual || {}, months: months, DOC: DOC, rek: P.rek, nextPB: 'PB-' + pad(pbMax + 1, 4), pendTutup: pendTutup, reversed: reversed };
   }
   function packageFor(ctx, kind, ref, opt) {
@@ -3309,6 +3309,9 @@ var ENGINE = (function () {
   }
   // ------------------------------------------------------------------ SURAT PERMOHONAN PERCEPATAN PEMBAYARAN
   /** invoice yang lewat jatuh tempo per hari ini dan masih bersisa (invoice tanpa jatuh tempo — belum submit / tanda terima — tidak ikut) */
+  /** v2.27: surat dibatalkan (tidak jadi dikirim) — tetap tercatat di log, tetapi tidak dihitung sebagai surat: invoice kembali ke tahap sebelumnya */
+  var SURAT_BATAL_TAG = 'SURAT BATAL';
+  function suratVoid(r) { return S(r.tutup).toUpperCase().indexOf(SURAT_BATAL_TAG) === 0; }
   function suratOverdue(i, today) {
     var r = i._res, a = i._a;
     return !i._batal && !r.closed && !!r.jt && r.jt < today && (a.netto + a.ppn - r.diterima) > 1;
@@ -3344,6 +3347,7 @@ var ENGINE = (function () {
     var open = r._inv.filter(function (k) { var i = by[k]; return i && !i._batal && !i._res.closed && (i._a.netto + i._a.ppn - i._res.diterima) > 1; });
     var sisa = rnd(sumBy(open, function (k) { var i = by[k]; return i._a.netto + i._a.ppn - i._res.diterima; }));
     if (S(r.ganti)) return { status: 'DIGANTI', aktif: false, open: open, sisaKini: sisa };
+    if (r._void) return { status: 'DIBATALKAN', aktif: false, open: open, sisaKini: sisa };
     var st = S(r.tutup) ? 'DITUTUP' : !open.length ? 'SELESAI – LUNAS' : sisa < N(r.sisa) - 1 ? 'SEBAGIAN DIBAYAR' : r.tanggap_tgl ? 'DITANGGAPI' : 'MENUNGGU TANGGAPAN';
     return { status: st, aktif: !S(r.tutup) && open.length > 0, open: open, sisaKini: sisa };
   }
@@ -3351,7 +3355,7 @@ var ENGINE = (function () {
    *  ke = surat berikutnya (1–3; 4 = eskalasi), due = surat berikutnya sudah boleh dibuat, tunggu = sampai tanggal berapa ditahan */
   function suratStage(ctx, nk, today) {
     var jeda = N(ctx.params.SURAT_JEDA_HARI) || 7;
-    var L = ctx.surat.filter(function (r) { return !S(r.ganti) && r._inv.indexOf(nk) >= 0; }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a.ke - b.ke; });
+    var L = ctx.surat.filter(function (r) { return !S(r.ganti) && !r._void && r._inv.indexOf(nk) >= 0; }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a.ke - b.ke; });
     var last = L[L.length - 1];
     if (!last) return { ke: 1, due: true, last: null, chain: [] };
     var chain = L.map(function (r) { return { nomor: S(r.nomor), tgl: r.tgl, ke: r.ke, tanggap: !!r.tanggap_tgl }; }), lk = { nomor: S(last.nomor), tgl: last.tgl, ke: last.ke, tenggat: last.tenggat, janji: last.janji, tanggap: last.tanggap_tgl };
@@ -3396,11 +3400,26 @@ var ENGINE = (function () {
       else if (st.tunggu && (!o.tunggu || st.tunggu < o.tunggu)) o.tunggu = st.tunggu;
     });
     return Object.keys(by).map(function (k) {
-      var o = by[k], L = ctx.surat.filter(function (r) { return r.pelanggan === k && !S(r.ganti); }).sort(function (a, b) { return a.tgl < b.tgl ? 1 : -1; })[0];
+      var o = by[k], L = ctx.surat.filter(function (r) { return r.pelanggan === k && !S(r.ganti) && !r._void; }).sort(function (a, b) { return a.tgl < b.tgl ? 1 : -1; })[0];
       o.proyek = Object.keys(o.proyek).length; o.sisa = rnd(o.sisa); o.perlu = o.baru > 0;
       o.terakhir = L ? { nomor: S(L.nomor), tgl: L.tgl, tenggat: L.tenggat, ke: L.ke, status: suratStatus(ctx, L).status } : null;
       return o;
     }).sort(function (a, b) { return ((b.perlu || b.eskalasi) ? 1 : 0) - ((a.perlu || a.eskalasi) ? 1 : 0) || b.sisa - a.sisa; });
+  }
+  /** v2.27: tahap surat penagihan per proyek (NPP) untuk Kartu Piutang — invoice lewat JT: due = sudah waktunya disurati (ke ≤ 3), esk = lewat surat ke-3, tutup = penagihan dihentikan */
+  function suratNpp(ctx) {
+    var today = ctx.today, out = {};
+    ctx.invs.forEach(function (i) {
+      if (!suratOverdue(i, today)) return;
+      var st = suratStage(ctx, normInv(i.nomor), today), o = out[i.npp] || (out[i.npp] = { pel: U(i.pelanggan), n: 0, due: 0, ke: 0, esk: 0, tutup: 0, tunggu: '', last: null });
+      o.n++;
+      if (st.ditutup) o.tutup++;
+      else if (st.due && st.ke <= 3) { o.due++; o.ke = Math.max(o.ke, st.ke); }
+      else if (st.due) o.esk++;
+      else if (st.tunggu && (!o.tunggu || st.tunggu < o.tunggu)) o.tunggu = st.tunggu;
+      if (st.last && !st.ditutup && (!o.last || st.last.tgl > o.last.tgl)) o.last = { ke: st.last.ke, tgl: st.last.tgl, nomor: st.last.nomor };
+    });
+    return out;
   }
   /** PPh yang sudah diakui pada pelunasan tetapi nomor bukti potong belum dicatat — tanpa bupot, PPh tidak bisa dikreditkan */
   function bupotPendingRows(ctx) {
@@ -3558,7 +3577,7 @@ var ENGINE = (function () {
   }
 
   return {
-    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, SURAT: SURAT, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
+    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
     MONTHS: MONTHS, CKPN_DEFAULT: CKPN_DEFAULT, kontrakAt: kontrakAt,
     compute: compute, calcInvoice: calcInvoice, kontrakStatus: kontrakStatus, addMonths: addMonths, umRetRows: umRetRows, kpFp: kpFp, rekOf: rekOf, kartuSignBlock: kartuSignBlock, invoiceAmounts: invoiceAmounts, kartuBlocks: kartuBlocks, kartuPlain: kartuPlain,
     jenisTampil: jenisTampil, labelTampil: labelTampil, HDR_LAMA: HDR_LAMA,
