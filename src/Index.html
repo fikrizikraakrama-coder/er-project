@@ -7929,6 +7929,51 @@ var TT = { rows: null, f: 'proses', sel: '', form: null, busy: false, sheetUrl: 
 function ttBasisTT(r) { return ((r.d && r.d.rows) || []).some(function (q) { var i = invBy(q.nomor); return i && i.basisTT; }); }
 var TT_ST = { 'DRAF': ['Draf · belum dicetak', 'pz'], 'DICETAK': ['Menunggu TTD pelanggan', 'py'], 'DITERIMA': ['Diterima pelanggan', 'pg'], 'BATAL': ['Batal', 'pz'] };
 var TT_LAMP = [['inv', 'Faktur/Invoice/Kuitansi(asli)'], ['fp', 'Faktur Pajak(Asli)'], ['po', 'PO(copy)'], ['ttb', 'Tanda Terima Barang(asli)']];
+/* v2.27 tanda terima Bank Garansi: DATA.jenis 'BG' (penyerahan ke bouwheer) / 'BGK' (pengembalian dari bouwheer) — tab Tanda Terima yang sama, nomor satu urutan */
+var TT_LAMP_BG = [['asli', 'Asli Bank Garansi / Surety Bond'], ['copy', 'Copy']];
+function ttIsBg(r) { var j = r && r.d && r.d.jenis; return j === 'BG' || j === 'BGK'; }
+function ttUnit(r, n) { return ttIsBg(r) ? n + ' BG' + (r.d.jenis === 'BGK' ? ' (pengembalian)' : '') : plural(n, 'invoice'); }
+function ttBgOk(b, jenis) {
+  if (!b.no_bg) return 'belum ada nomor BG'; var l = bgLok(b), k = l ? l.k : '';
+  if (jenis === 'BG') return b.status !== 'AKTIF' ? 'berstatus ' + String(b.status).toLowerCase() : k === 'BOUWHEER' ? 'BG asli sudah di bouwheer' : '';
+  return ['DRAF', 'DIKIRIM KE PUSAT', 'BATAL'].indexOf(b.status) >= 0 ? 'berstatus ' + String(b.status).toLowerCase() : (k === 'BOUWHEER' || k === 'DIMINTA') ? '' : 'BG asli tidak tercatat di bouwheer';
+}
+function ttBgKep(b) { return String((b && b.kepada) || '').toUpperCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim(); }
+/** tanda terima aktif (draf / dicetak) yang memuat BG ini */
+function ttOfBg(id, jenis, exceptId) { return (TT.rows || []).filter(function (r) { return r.status !== 'BATAL' && r.status !== 'DITERIMA' && r.id !== exceptId && r.d.jenis === jenis && (r.d.rows || []).some(function (q) { return q.bg === id; }); })[0] || null; }
+function ttNewBgForm(jenis, ids) { var b = (BG.rows || []).filter(function (x) { return x.id === (ids || [])[0]; })[0]; return { bg: 1, jenis: jenis || 'BG', id: '', kep: b ? ttBgKep(b) : '', ids: ids || [], lamp: { asli: 1 } }; }
+function ttBgReady(cb) { if (BG.rows) return cb(); call('apiBgList', [], function (r) { BG.rows = r.rows || []; BG.def = r.def || {}; BG.sheetUrl = r.sheetUrl || ''; cb(); }, function (e) { toast('Bank Garansi tidak bisa dimuat: ' + (e.message || e)); }); }
+function ttBgFormHtml(F) {
+  var J = F.jenis, cand = (BG.rows || []).filter(function (b) { return !ttBgOk(b, J) || F.ids.indexOf(b.id) >= 0; }), K = {};
+  cand.forEach(function (b) { var k = ttBgKep(b); (K[k] || (K[k] = { nama: b.kepada, n: 0 })).n++; });
+  var h = '<div class="bgx-card bgx-form fpx-form"><h3>' + (F.id ? 'Ubah ' + esc(F.id) : 'Tanda terima bank garansi') + '<span class="sp"></span><a href="#" data-tta="cancel" style="font-size:12px;font-weight:600">← kembali</a></h3>';
+  h += '<div class="bgx-tabs" style="margin:0 0 8px">' + [['BG', 'Penyerahan ke bouwheer'], ['BGK', 'Pengembalian dari bouwheer']].map(function (x) { return '<button type="button" class="' + (J === x[0] ? 'on' : '') + '" data-ttj="' + x[0] + '"' + (F.id ? ' disabled' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+  h += '<p class="s">' + (J === 'BG' ? 'BG asli diserahkan ke bouwheer. Setelah scan ber-TTD diunggah, <b>Lokasi BG asli</b> tercatat <b>di bouwheer</b>.' : 'Bouwheer mengembalikan BG asli (untuk roya / perpanjangan). Setelah scan ber-TTD diunggah, <b>Lokasi BG asli</b> tercatat <b>di kantor</b>.') + ' Satu tanda terima untuk satu bouwheer &amp; satu NPP.</p>';
+  h += '<label>Ditujukan kepada (bouwheer)</label><select id="ttKep"' + (F.id ? ' disabled' : '') + '><option value="">— pilih bouwheer —</option>' + Object.keys(K).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === F.kep ? ' selected' : '') + '>' + esc(titleCaseS(K[k].nama)) + ' · ' + K[k].n + ' BG</option>'; }).join('') + '</select>';
+  if (F.kep) { var L = cand.filter(function (b) { return ttBgKep(b) === F.kep; }).sort(function (a, b) { return String(a.npp + a.no_bg) < String(b.npp + b.no_bg) ? -1 : 1; });
+    h += '<label style="margin-top:10px">Bank garansi</label><div class="tt-prj on"><div class="tt-pick">' + (L.length ? L.map(function (b) { var o = ttOfBg(b.id, J, F.id), on = F.ids.indexOf(b.id) >= 0;
+      return '<label class="' + (o ? 'off' : '') + '"><input type="checkbox" data-ttbg="' + esc(b.id) + '"' + (on ? ' checked' : '') + (o ? ' disabled' : '') + '><span><b>' + esc(b.no_bg) + '</b> · ' + esc(titleCaseS(b.jenis)) + ' · ' + esc(b.npp || 'tanpa NPP') +
+        '<small>' + esc(b.bank || '') + ' · berlaku ' + esc(tg(b.mulai)) + ' s/d ' + esc(tg(b.sampai)) + (bgLokTxt(b) ? ' · ' + esc(bgLokTxt(b)) : '') + (o ? ' · ada di ' + esc(o.nomor || o.id) : '') + '</small></span><span class="n">Rp ' + nfDot(b.nilai) + '</span></label>'; }).join('') : '<div class="bgx-empty">Tidak ada BG yang bisa dipilih.</div>') + '</div></div>'; }
+  else if (!Object.keys(K).length) h += '<div class="bgx-empty">' + (J === 'BG' ? 'Tidak ada BG aktif yang belum diserahkan ke bouwheer.' : 'Tidak ada BG asli yang tercatat di bouwheer. Catat lokasinya dulu di Bank Garansi ▸ Lokasi BG asli.') + '</div>';
+  h += '<label style="margin-top:10px">Lampiran</label><div class="tt-lp">' + TT_LAMP_BG.map(function (x) { return '<label><input type="checkbox" data-ttl="' + x[0] + '"' + (F.lamp[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') +
+    '<label class="w">Lain-lain <input id="ttLain" maxlength="60" value="' + esc(F.lamp.lain || '') + '" placeholder="' + (J === 'BG' ? 'mis. surat pengantar' : 'mis. untuk proses roya') + '"></label></div>';
+  var tot = F.ids.reduce(function (t, id) { var b = (BG.rows || []).filter(function (x) { return x.id === id; })[0]; return t + (b ? +b.nilai || 0 : 0); }, 0);
+  return h + '<div class="bgx-act fpx-act"><span>' + F.ids.length + ' BG · <b>Rp ' + nfDot(tot) + '</b></span><span class="sp"></span><button class="btn" type="button" data-tta="cancel">Batal</button><button class="btn primary" type="button" data-tta="save"' + (TT.busy ? ' disabled' : '') + '>Simpan draf</button></div><div class="bgx-msg" id="ttMsg"></div></div>';
+}
+function ttCopyBg(r, lbr, draf) {
+  var d = r.d || {}, K = d.kepada || { nama: r.pelanggan }, R = d.rows || [], L = d.lamp || {}, x = function (b) { return '[' + (b ? 'X' : '&nbsp;') + ']'; }, bk = d.jenis === 'BGK';
+  var nomor = r.nomor ? esc(r.nomor) : '<i class="tt-auto">otomatis saat cetak</i>', tgl = draf ? '<i class="tt-auto">tanggal cetak</i>' : ttDmy(r.tgl), kode = String(K.kode || '').trim(), nm = esc(String(K.nama || '').toUpperCase()), wb = 'PT Wijaya Karya Beton Tbk';
+  var h = '<div class="tt-c"><div class="tt-h"><b>TANDA TERIMA DOKUMEN</b><span>' + (bk ? 'Pengembalian Bank Garansi · ' : '') + 'Cetakan ke- ' + (draf ? (+r.cetak || 0) + 1 : (+r.cetak || 1)) + '</span></div>';
+  h += '<div class="tt-g"><div class="tt-kv"><span>' + (bk ? 'Dari' : 'Kepada') + '</span><span>:</span><span><b>' + nm + '</b>' + (kode ? '<br>(' + esc(kode) + ')' : '') + '</span></div>' +
+    '<div class="tt-kv tt-kr"><span>Nomor</span><span>:</span><span>' + nomor + '</span><span>Tanggal</span><span>:</span><span>' + tgl + '</span>' + (r.npp ? '<span>NPP</span><span>:</span><span>' + esc(r.npp) + '</span>' : '') + '</div></div>';
+  h += '<div class="tt-t"><div class="tt-r tt-th"><span>NO. BG / JAMINAN</span><span class="c">KETERANGAN</span><span></span><span class="n">NILAI</span></div>' +
+    R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor) + '</span><span>' + esc(String(q.uraian || '').toUpperCase()) + (q.sub ? '<br>' + esc(String(q.sub).toUpperCase()) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +
+    (R.length > 1 ? '<div class="tt-r tt-tot"><span></span><span class="n">TOTAL</span><span>Rp.</span><span class="n">' + nfDot(ttTot(r)) + '</span></div>' : '') + '</div>';
+  h += '<div class="tt-l"><span>Lampiran : ' + x(L.asli) + ' ' + TT_LAMP_BG[0][1] + '</span><span>' + x(L.copy) + ' ' + TT_LAMP_BG[1][1] + '</span><span></span><span class="tt-lain">' + x(L.lain) + ' Lain-lain' + (L.lain ? ': ' + esc(L.lain) : '') + '</span></div>';
+  var S = bk ? [['Yang Menyerahkan,', esc(K.nama || ''), 'serah'], ['Yang Menerima,', wb, 'terima']] : [['Yang Menyerahkan,', wb, 'serah'], ['Yang Menerima,', esc(K.nama || ''), 'terima']];
+  h += '<div class="tt-s">' + S.map(function (q) { return '<div>' + q[0] + '<small>' + q[1] + '</small><div class="tt-ln">Nama &amp; tgl. ' + q[2] + '</div></div>'; }).join('') + '</div>';
+  return h + '<div class="tt-f">1.Putih#' + (bk ? 'WIKA Beton' : 'Rekanan') + ' 2.Merah#Lampiran Dokumen<span>' + lbr + '</span></div></div>';
+}
 function ttLoad(cb) {
   var w = $('ttWrap'); if (!TT.rows) w.innerHTML = '<div class="bgx"><div class="skel" style="margin:30px auto"><div class="pg"><span class="spin"></span>Memuat tanda terima…</div></div></div>';
   call('apiTtList', [], function (r) { TT.rows = r.rows || []; TT.sheetUrl = r.sheetUrl || ''; if (cb) cb(); ttRender(); navBadges(); }, function (e) { w.innerHTML = '<div class="bgx"><div class="note err" style="margin-top:20px">Tanda terima tidak bisa dimuat: ' + esc(e.message || e) + '</div></div>'; });
@@ -7962,6 +8007,7 @@ function ttKetOf(invke, jenis, npp, kontrak, dok, tgl) {
 function ttKet(q) { var i = invBy(q.nomor), pr = i ? (B.proyek || []).filter(function (x) { return x.npp === i.npp; })[0] || {} : null; if (!i) return q.uraian || '';
   return ttKetOf(i.invke, i.jenis, i.npp, pr.kontrak, pr.dok_dasar, String(pr.tgl_kontrak || '').slice(0, 10)); }
 function ttCopy(r, lbr, draf) {
+  if (ttIsBg(r)) return ttCopyBg(r, lbr, draf);
   var d = r.d || {}, K = d.kepada || { nama: r.pelanggan, alamat: [] }, R = d.rows || [], L = d.lamp || {}, x = function (b) { return '[' + (b ? 'X' : '&nbsp;') + ']'; };
   var sap = R.length === 1 ? (R[0].sap ? esc(R[0].sap) + ' / ' + ttDmy(R[0].tgl) : '-') : 'lihat per baris';
   var nomor = r.nomor ? esc(r.nomor) : '<i class="tt-auto">otomatis saat cetak</i>', tgl = draf ? '<i class="tt-auto">tanggal cetak</i>' : ttDmy(r.tgl);
@@ -7979,7 +8025,7 @@ function ttCopy(r, lbr, draf) {
 }
 /** satu A4: lembar 1 untuk pelanggan, lembar 2 kembali ke WB (dilampirkan ke dokumen) — banyak invoice: satu lembar per halaman */
 function ttPages(r, draf) {
-  var a = ttCopy(r, 'Lembar 1 · untuk pelanggan', draf), b = ttCopy(r, 'Lembar 2 · kembali ke WIKA Beton', draf);
+  var bk = ttIsBg(r) && r.d.jenis === 'BGK', a = ttCopy(r, bk ? 'Lembar 1 · untuk WIKA Beton' : 'Lembar 1 · untuk pelanggan', draf), b = ttCopy(r, bk ? 'Lembar 2 · untuk pelanggan' : 'Lembar 2 · kembali ke WIKA Beton', draf);
   return (r.d.rows || []).length > 5 ? '<div class="page pg-inv tt-pg tt-1">' + a + '</div><div class="page pg-inv tt-pg tt-1">' + b + '</div>' : '<div class="page pg-inv tt-pg">' + a + '<div class="tt-cut">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>' + b + '</div>';
 }
 /* ---------- layar */
@@ -7988,9 +8034,9 @@ function ttRender() {
   var R = TT.rows, maker = !!(B.access && B.access.maker), ym = B.today.slice(0, 7), siap = ttSiap();
   var nD = R.filter(function (r) { return r.status === 'DRAF'; }).length, nC = R.filter(function (r) { return r.status === 'DICETAK'; }), nT = R.filter(function (r) { return r.status === 'DITERIMA' && String(r.tgl_terima || '').slice(0, 7) === ym; }).length;
   var h = '<div class="bgx bgx2 fpx ttx"><div class="bgx-hd"><div><h2>Tanda Terima Dokumen</h2><p>Penyerahan invoice/kuitansi asli &amp; faktur pajak ke pelanggan · draf otomatis setelah berkas ber-TTD &amp; faktur pajak diunggah · nomor &amp; tanggal diberikan saat cetak</p></div><span class="sp"></span>' +
-    (TT.sheetUrl ? '<a class="btn" target="_blank" href="' + esc(TT.sheetUrl) + '">' + ico('grid') + 'Tab Tanda Terima</a>' : '') + (maker ? '<button class="btn primary" type="button" data-tta="new">+ Tanda terima baru</button>' : '') + '</div>';
+    (TT.sheetUrl ? '<a class="btn" target="_blank" href="' + esc(TT.sheetUrl) + '">' + ico('grid') + 'Tab Tanda Terima</a>' : '') + (maker && orxOn() ? '<button class="btn" type="button" data-tta="newbg">+ Tanda terima BG</button>' : '') + (maker ? '<button class="btn primary" type="button" data-tta="new">+ Tanda terima baru</button>' : '') + '</div>';
   h += '<div class="bgx-k3 fpx-k4"><div class="' + (nD ? 'kw' : '') + '" data-ttf="draf"><small>Draf · belum dicetak</small><b>' + nD + '</b><span>siap dicetak &amp; dibawa ke pelanggan</span></div>' +
-    '<div class="' + (nC.length ? 'kw' : '') + '" data-ttf="cetak"><small>Menunggu TTD pelanggan</small><b>' + nC.length + '</b><span>' + (nC.length ? 'Rp ' + nfDot(nC.reduce(function (t, r) { return t + ttTot(r); }, 0)) : 'sudah dicetak, scan belum diunggah') + '</span></div>' +
+    '<div class="' + (nC.length ? 'kw' : '') + '" data-ttf="cetak"><small>Menunggu TTD pelanggan</small><b>' + nC.length + '</b><span>' + (nC.length ? 'Rp ' + nfDot(nC.reduce(function (t, r) { return t + (ttIsBg(r) ? 0 : ttTot(r)); }, 0)) : 'sudah dicetak, scan belum diunggah') + '</span></div>' +
     '<div data-ttf="terima"><small>Diterima bulan ini</small><b>' + nT + '</b><span>scan bertanda tangan sudah diunggah</span></div>' +
     '<div class="' + (siap.length ? 'kr' : '') + '"><small>Berkas lengkap tanpa tanda terima</small><b>' + siap.length + '</b><span>invoice bertanggal mulai ' + esc(tg(ttMulai())) + '</span></div></div>';
   var F = TT.f, L = R.filter(function (r) { return F === 'draf' ? r.status === 'DRAF' : F === 'cetak' ? r.status === 'DICETAK' : F === 'terima' ? r.status === 'DITERIMA' : F === 'proses' ? r.status === 'DRAF' || r.status === 'DICETAK' : true; })
@@ -7998,7 +8044,7 @@ function ttRender() {
   h += '<div class="bgx-lay fpx-lay"><div class="bgx-main"><div class="bgx-tabs">' + [['proses', 'Proses', nD + nC.length], ['draf', 'Draf', nD], ['cetak', 'Menunggu TTD', nC.length], ['terima', 'Diterima', R.filter(function (r) { return r.status === 'DITERIMA'; }).length], ['semua', 'Semua', R.length]]
     .map(function (x) { return '<button type="button" class="' + (F === x[0] ? 'on' : '') + '" data-ttf="' + x[0] + '">' + x[1] + ' <span>' + x[2] + '</span></button>'; }).join('') + '</div>';
   h += L.length ? '<div class="bgl">' + L.map(function (r) { var st = TT_ST[r.status] || [r.status, 'pz'], n = (r.d.rows || []).length;
-    return '<div class="bgl-it' + (TT.sel === r.id && !TT.form ? ' on' : '') + '" data-tts="' + esc(r.id) + '"><div><b>' + esc(titleCaseS(r.pelanggan)) + '</b><div class="m">' + esc(r.nomor || r.id) + ' · ' + esc(r.npp) + ' · ' + plural(n, 'invoice') + ' · ' + esc((r.d.rows || []).map(function (x) { return short(x.nomor); }).join(', ')) + '</div></div>' +
+    return '<div class="bgl-it' + (TT.sel === r.id && !TT.form ? ' on' : '') + '" data-tts="' + esc(r.id) + '"><div><b>' + esc(titleCaseS(r.pelanggan)) + '</b><div class="m">' + esc(r.nomor || r.id) + ' · ' + esc(r.npp || '-') + ' · ' + ttUnit(r, n) + ' · ' + esc((r.d.rows || []).map(function (x) { return ttIsBg(r) ? x.nomor : short(x.nomor); }).join(', ')) + '</div></div>' +
       '<div class="rt"><div class="v">Rp ' + nfDot(ttTot(r)) + '</div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div></div>'; }).join('') + '</div>' :
     '<div class="bgx-empty">' + (R.length ? 'Tidak ada tanda terima di tab ini.' : 'Belum ada tanda terima. Draf dibuat otomatis saat berkas tagihan ber-TTD dan faktur pajak sebuah invoice sudah diunggah (Daftar Invoice ▸ 📎).') + '</div>';
   if (siap.length && maker) h += '<div class="tt-siap"><b>Berkas lengkap, belum ada tanda terima</b><small>Klik untuk membuat draf satu invoice, atau gabungkan lewat “+ Tanda terima baru”: pilih pelanggan, lalu centang invoice di proyeknya.</small>' + siap.slice(0, 12).map(function (i) {
@@ -8009,31 +8055,33 @@ function ttRender() {
 }
 function ttDetailHtml(r) {
   var d = r.d || {}, maker = !!(B.access && B.access.maker), st = TT_ST[r.status] || [r.status, 'pz'];
-  var h = '<div class="bgx-card bgd2 fpx-d tt-d"><h3>' + esc(r.nomor || 'Draf ' + r.id) + ' <span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></h3><div class="sub">' + esc(titleCaseS(r.pelanggan)) + ' · ' + esc(r.npp) + ' · ' + plural((d.rows || []).length, 'invoice') + ' · Rp ' + nfDot(ttTot(r)) + (r.tgl ? ' · dicetak ' + esc(tg(r.tgl)) : '') + '</div>';
-  var steps = [['DRAF', 'Draf'], ['DICETAK', 'Dicetak & diserahkan'], ['DITERIMA', 'TTD pelanggan']], ix = steps.map(function (s) { return s[0]; }).indexOf(r.status);
+  var h = '<div class="bgx-card bgd2 fpx-d tt-d"><h3>' + esc(r.nomor || 'Draf ' + r.id) + ' <span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></h3><div class="sub">' + esc(titleCaseS(r.pelanggan)) + ' · ' + esc(r.npp || '-') + ' · ' + ttUnit(r, (d.rows || []).length) + ' · Rp ' + nfDot(ttTot(r)) + (r.tgl ? ' · dicetak ' + esc(tg(r.tgl)) : '') + '</div>';
+  var bgk = ttIsBg(r) && d.jenis === 'BGK', steps = [['DRAF', 'Draf'], ['DICETAK', bgk ? 'Dicetak' : 'Dicetak & diserahkan'], ['DITERIMA', bgk ? 'BG asli diterima' : 'TTD pelanggan']], ix = steps.map(function (s) { return s[0]; }).indexOf(r.status);
   if (r.status !== 'BATAL') h += '<div class="fpx-st">' + steps.map(function (s, i) { return '<span class="' + (i < ix || r.status === 'DITERIMA' ? 'd' : i === ix ? 'c' : '') + '">' + (i + 1) + ' · ' + s[1] + '</span>'; }).join('') + '</div>';
-  if (r.status === 'DITERIMA') h += '<div class="tt-ok">✓ Diterima ' + esc(tg(r.tgl_terima)) + (r.penerima ? ' oleh <b>' + esc(r.penerima) + '</b>' : '') + (r.scan ? ' · <a target="_blank" href="' + esc(r.scan) + '">Lihat scan</a>' : '') + '<br><small>' + (ttBasisTT(r) ? 'TGL SUBMIT invoice di Monitoring Invoice sudah terisi. Jatuh tempo ' + esc(bgPelS(r.pelanggan)) + ' menunggu tanda terima dari pelanggan — isi tanggal &amp; scannya di Daftar Invoice (＋ Tgl tanda terima).' : 'TGL TANDA TERIMA invoice di Monitoring Invoice sudah terisi.') + '</small></div>';
+  if (r.status === 'DITERIMA') h += '<div class="tt-ok">✓ Diterima ' + esc(tg(r.tgl_terima)) + (r.penerima ? ' oleh <b>' + esc(r.penerima) + '</b>' : '') + (r.scan ? ' · <a target="_blank" href="' + esc(r.scan) + '">Lihat scan</a>' : '') + '<br><small>' + (ttIsBg(r) ? 'Lokasi BG asli di Bank Garansi tercatat ' + (bgk ? 'di kantor' : 'di bouwheer') + '.' : ttBasisTT(r) ? 'TGL SUBMIT invoice di Monitoring Invoice sudah terisi. Jatuh tempo ' + esc(bgPelS(r.pelanggan)) + ' menunggu tanda terima dari pelanggan — isi tanggal &amp; scannya di Daftar Invoice (＋ Tgl tanda terima).' : 'TGL TANDA TERIMA invoice di Monitoring Invoice sudah terisi.') + '</small></div>';
   if (r.status === 'BATAL' && r.ket) h += '<div class="fpx-warn">Batal: ' + esc(r.ket) + '</div>';
   if (maker && r.status !== 'BATAL') {
     var b = function (k, t, c) { return '<button class="btn' + (c ? ' ' + c : '') + '" type="button" data-tta="' + k + '"' + (TT.busy ? ' disabled' : '') + '>' + t + '</button>'; }, A = [];
     if (r.status === 'DRAF') A.push(b('cetak', '🖨 Cetak (nomor &amp; tanggal otomatis)', 'primary'));
-    if (r.status === 'DICETAK') A.push(b('terima', '⇪ Unggah scan ber-TTD pelanggan', 'primary'), b('cetak', '🖨 Cetak ulang'));
+    if (r.status === 'DICETAK') A.push(b('terima', '⇪ Unggah scan ber-TTD ' + (bgk ? '(BG asli diterima)' : 'pelanggan'), 'primary'), b('cetak', '🖨 Cetak ulang'));
     if (r.status === 'DITERIMA') A.push(b('cetak', '🖨 Cetak ulang'));
-    h += '<div class="bgd-acts fpx-acts">' + A.join('') + '<span class="sp"></span>' + (r.status !== 'DITERIMA' ? b('edit', 'Atur invoice &amp; lampiran') + b('batal', 'Batalkan', 'red') : '') + '</div>';
+    h += '<div class="bgd-acts fpx-acts">' + A.join('') + '<span class="sp"></span>' + (r.status !== 'DITERIMA' ? b('edit', ttIsBg(r) ? 'Atur BG &amp; lampiran' : 'Atur invoice &amp; lampiran') + b('batal', 'Batalkan', 'red') : '') + '</div>';
   }
-  h += '<div class="tt-pv"><div class="tt-zoom">' + ttCopy(r, 'Lembar 1 · untuk pelanggan', r.status === 'DRAF') + '</div></div>';
+  h += '<div class="tt-pv"><div class="tt-zoom">' + ttCopy(r, bgk ? 'Lembar 1 · untuk WIKA Beton' : 'Lembar 1 · untuk pelanggan', r.status === 'DRAF') + '</div></div>';
   if (r.status === 'DRAF') h += '<p class="tt-note">Nomor dan tanggal terisi saat <b>Cetak</b>. Satu A4 berisi 2 lembar: lembar 1 untuk pelanggan, lembar 2 ditandatangani pelanggan lalu dibawa kembali dan di-scan.</p>';
   var H = (d.h || []).slice().reverse();
   h += '<details class="bgd-h"><summary>Riwayat (' + H.length + ')</summary>' + H.map(function (x) { return '<div><i>' + esc(tg(String(x.t).slice(0, 10)) + ' ' + String(x.t).slice(11, 16)) + '</i> ' + esc(x.n) + ' <em>' + esc(String(x.by || '').split('@')[0]) + '</em></div>'; }).join('') + '</details>';
   return h + '<div class="bgx-msg" id="ttMsg"></div></div>';
 }
 /** form: pilih NPP lalu invoice-nya (satu NPP per tanda terima) + lampiran */
-function ttNewForm(r) { var d = r ? r.d : {}, nm = r ? (d.rows || []).map(function (x) { return x.nomor; }) : []; return { id: r ? r.id : '', npp: r ? r.npp : '', pel: r ? (r.pelanggan || (invBy(nm[0]) || {}).pelanggan || '') : '', nomors: nm, lamp: JSON.parse(JSON.stringify((d && d.lamp) || { inv: 1, fp: 1 })) }; }
+function ttNewForm(r) { if (r && ttIsBg(r)) return { bg: 1, jenis: r.d.jenis, id: r.id, kep: ttBgKep({ kepada: (r.d.kepada || {}).nama || r.pelanggan }), ids: (r.d.rows || []).map(function (q) { return q.bg; }).filter(String), lamp: JSON.parse(JSON.stringify(r.d.lamp || { asli: 1 })) };
+  var d = r ? r.d : {}, nm = r ? (d.rows || []).map(function (x) { return x.nomor; }) : []; return { id: r ? r.id : '', npp: r ? r.npp : '', pel: r ? (r.pelanggan || (invBy(nm[0]) || {}).pelanggan || '') : '', nomors: nm, lamp: JSON.parse(JSON.stringify((d && d.lamp) || { inv: 1, fp: 1 })) }; }
 function ttInvFor(npp, F) { return B.invoices.filter(function (i) { return i.npp === npp && i.status_inv !== 'BATAL' && (F.nomors.indexOf(i.nomor) >= 0 || (!i.closed && !i.tt)); }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : 1; }); }
 /** v2.24 invoice yang bisa dipilih (tidak terkunci di tanda terima lain yang sudah dicetak / diterima) */
 function ttPickable(i, F) { var o = ttOf(i.nomor, F.id); return !(o && o.status !== 'DRAF'); }
 /** v2.24 form: pilih pelanggan dulu → proyek-proyeknya tampil dengan invoice masing-masing. Satu tanda terima per proyek (nomor TT memuat NPP), jadi invoice dari beberapa proyek menjadi beberapa tanda terima sekaligus. */
 function ttFormHtml(F) {
+  if (F.bg) return ttBgFormHtml(F);
   var pels = {}; B.invoices.forEach(function (i) { if (i.status_inv !== 'BATAL' && !i.closed && !i.tt && i.pelanggan) { var x = pels[i.pelanggan] || (pels[i.pelanggan] = { n: 0, npp: {} }); x.n++; x.npp[i.npp] = 1; } });
   if (F.pel && !pels[F.pel]) pels[F.pel] = { n: 0, npp: {} };
   var h = '<div class="bgx-card bgx-form fpx-form"><h3>' + (F.id ? 'Ubah ' + esc(F.id) : 'Tanda terima baru') + '<span class="sp"></span><a href="#" data-tta="cancel" style="font-size:12px;font-weight:600">← kembali</a></h3><p class="s">' + (F.id ? 'Tanda terima ini untuk proyek ' + esc(F.npp) + '.' : 'Pilih pelanggan, lalu centang invoice di proyek yang akan diserahkan. Satu tanda terima dibuat <b>per proyek</b> (nomor tanda terima memuat NPP).') + ' Invoice yang masih ada di draf lain akan dipindahkan ke sini.</p>';
@@ -8076,22 +8124,25 @@ function ttSave(d, done) {
 function ttAct(k, arg) {
   var r = (TT.rows || []).filter(function (x) { return x.id === TT.sel; })[0], F = TT.form;
   if (k === 'new') { TT.form = ttNewForm(null); TT.sel = ''; return ttRender(); }
+  if (k === 'newbg') return ttBgReady(function () { TT.form = ttNewBgForm('BG'); TT.sel = ''; ttRender(); });
   if (k === 'cancel') { TT.form = null; return ttRender(); }
+  if (k === 'save' && F && F.bg) { if (!F.ids.length) return ttMsg('Pilih minimal satu bank garansi.', true); F.lamp.lain = bgV('ttLain'); return ttSave({ bg: 1, jenis: F.jenis, id: F.id, ids: F.ids, lamp: F.lamp }); }
   if (k === 'save') { if (!F.nomors.length) return ttMsg('Pilih minimal satu invoice.', true); F.lamp.lain = bgV('ttLain'); var G = ttGroups(F.nomors); if (!F.id && G.length > 1) return ttSaveMany(G, F.lamp); return ttSave({ id: F.id, nomors: F.nomors, lamp: F.lamp }); }
   if (k === 'quick') return ttSave({ nomors: [arg], lamp: { inv: 1, fp: (invBy(arg) || {}).ppn > 0 ? 1 : 0 } });
   if (!r) return;
-  if (k === 'edit') { var go = function () { TT.form = ttNewForm(r); ttRender(); }; if (r.status === 'DICETAK') return confirmDlg('Atur invoice & lampiran ' + (r.nomor || r.id), '<p>Lembar sudah dicetak dan diserahkan. Setelah diubah, cetak ulang dan serahkan lembar baru ke pelanggan.</p><p class="hint">Nomor tanda terima <b>' + esc(r.nomor || r.id) + '</b> tetap sama.</p>', 'Lanjut ubah', go); return go(); }
+  if (k === 'edit') { var go = function () { var f0 = ttNewForm(r); if (f0.bg) return ttBgReady(function () { TT.form = f0; ttRender(); }); TT.form = f0; ttRender(); }; if (r.status === 'DICETAK') return confirmDlg('Atur invoice & lampiran ' + (r.nomor || r.id), '<p>Lembar sudah dicetak dan diserahkan. Setelah diubah, cetak ulang dan serahkan lembar baru ke pelanggan.</p><p class="hint">Nomor tanda terima <b>' + esc(r.nomor || r.id) + '</b> tetap sama.</p>', 'Lanjut ubah', go); return go(); }
   if (k === 'cetak') {
     TT.busy = true; ttRender(); ttMsg('<span class="spin"></span> menyiapkan nomor &amp; tanggal…');
     return call('apiTtPrint', [r.id], function (x) { TT.busy = false; var t = x.tt; TT.rows = TT.rows.map(function (y) { return y.id === t.id ? t : y; }); ttRender(); printHtml(ttPages(t, false)); toast(t.nomor + ' · cetakan ke-' + t.cetak + '.'); },
       function (e) { TT.busy = false; ttRender(); ttMsg(esc(e.message || e), true); });
   }
-  if (k === 'terima') return confirmDlg('Scan tanda terima ber-TTD · ' + r.nomor, '<p class="s">Lembar yang sudah ditandatangani pelanggan. Tersimpan di Drive › Arsip › Dokumen' + (ttBasisTT(r) ? '; <b>TGL SUBMIT</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (bila masih kosong). ' + esc(bgPelS(r.pelanggan)) + ' menerbitkan tanda terima sendiri — jatuh tempo dihitung setelah tanggal tanda terima pelanggan diisi di Daftar Invoice.' : '; <b>TGL TANDA TERIMA</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (TGL SUBMIT juga, bila masih kosong).') + '</p>' +
-    '<div class="g2"><div><label>Tanggal diterima pelanggan</label><input type="date" id="dlgT1" value="' + B.today + '" max="' + B.today + '" min="' + esc(ttTgl1(r)) + '"></div><div><label>Nama penerima <small>opsional</small></label><input id="dlgC" maxlength="60"></div></div>' +
+  if (k === 'terima') return confirmDlg('Scan tanda terima ber-TTD · ' + r.nomor, '<p class="s">Lembar yang sudah ditandatangani ' + (ttIsBg(r) && r.d.jenis === 'BGK' ? 'saat BG asli diterima kembali' : 'pelanggan') + '. Tersimpan di Drive › Arsip › Dokumen' + (ttIsBg(r) ? '; <b>Lokasi BG asli</b> ' + (r.d.rows || []).length + ' BG di Monitoring BG dicatat <b>' + (r.d.jenis === 'BGK' ? 'di kantor' : 'di bouwheer') + '</b> per tanggal ini.' : ttBasisTT(r) ? '; <b>TGL SUBMIT</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (bila masih kosong). ' + esc(bgPelS(r.pelanggan)) + ' menerbitkan tanda terima sendiri — jatuh tempo dihitung setelah tanggal tanda terima pelanggan diisi di Daftar Invoice.' : '; <b>TGL TANDA TERIMA</b> ' + plural((r.d.rows || []).length, 'invoice') + ' di Monitoring Invoice diisi tanggal ini (TGL SUBMIT juga, bila masih kosong).') + '</p>' +
+    '<div class="g2"><div><label>Tanggal diterima' + (ttIsBg(r) && r.d.jenis === 'BGK' ? '' : ' pelanggan') + '</label><input type="date" id="dlgT1" value="' + B.today + '" max="' + B.today + '" min="' + esc(ttTgl1(r)) + '"></div><div><label>Nama penerima <small>opsional</small></label><input id="dlgC" maxlength="60"></div></div>' +
     '<label style="margin-top:8px">File scan (PDF / JPG / PNG, maks. 10 MB)</label><input type="file" id="dlgF" accept="application/pdf,image/jpeg,image/png">', 'Simpan', function () {
       var f0 = $('dlgF').files[0], tg1 = bgV('dlgT1'), nm = bgV('dlgC'); ttMsg('<span class="spin"></span> mengunggah ' + esc(f0.name) + '…');
       fpReadFile(f0).then(function (sc) { return fpCallP('apiTtTerima', [r.id, { tgl: tg1, penerima: nm, file: sc }]); }).then(function (x) {
         (r.d.rows || []).forEach(function (q) { var i = invBy(q.nomor); if (i) { if (!i.basisTT) i.tt = tg1; if (!i.submit) i.submit = tg1; } });
+        if (x.lok) { BG.rows = null; toast('Tanda terima ' + (x.lok === 'KANTOR' ? 'pengembalian BG' : 'BG') + ' diterima · lokasi BG asli ' + x.bg.length + ' BG: ' + (x.lok === 'KANTOR' ? 'di kantor' : 'di bouwheer') + (x.lokGagal && x.lokGagal.length ? ' · gagal dicatat: ' + x.lokGagal.join('; ') : '') + '.'); return ttLoad(); }
         toast('Tanda terima diterima pelanggan · ' + plural(x.n, 'invoice') + ' diperbarui' + (x.ttp ? ' · ' + plural(x.ttp, 'invoice') + ' menunggu tanda terima dari pelanggan' : '') + '.'); if (x.background) bgReports(); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); });
     }, function () { var f0 = $('dlgF').files[0]; if (!bgV('dlgT1')) { toast('Isi tanggal diterima.'); return false; } if (!f0) { toast('Pilih file scan.'); return false; } if (f0.size > 10 * 1024 * 1024) { toast('File lebih dari 10 MB.'); return false; } });
   if (k === 'batal') return confirmDlg('Batalkan ' + (r.nomor || r.id) + '?', '<p class="s">Baris tidak dihapus dari tab Tanda Terima, hanya berstatus <b>BATAL</b>. Invoice-nya bisa dibuatkan tanda terima baru.</p><label>Alasan (wajib)</label><textarea id="dlgWhy" rows="2"></textarea>', 'Batalkan',
@@ -8105,6 +8156,14 @@ function ttBind() {
   w.querySelectorAll('[data-ttf]').forEach(function (b) { b.onclick = function () { TT.f = b.dataset.ttf; ttRender(); }; });
   w.querySelectorAll('[data-tts]').forEach(function (b) { b.onclick = function () { if (TT.form && !confirm('Tutup form yang sedang diisi?')) return; TT.form = null; TT.sel = b.dataset.tts; ttRender(); }; });
   var F = TT.form; if (!F) return;
+  if (F.bg) {
+    var keep = function () { F.lamp.lain = bgV('ttLain'); var s = w.querySelector('.bgx-side'), y = s ? s.scrollTop : 0; ttRender(); var s2 = w.querySelector('.bgx-side'); if (s2) s2.scrollTop = y; };
+    w.querySelectorAll('[data-ttj]').forEach(function (b) { b.onclick = function () { if (F.jenis === b.dataset.ttj) return; F.jenis = b.dataset.ttj; F.ids = []; F.kep = ''; keep(); }; });
+    if ($('ttKep')) $('ttKep').onchange = function () { F.kep = this.value; F.ids = []; keep(); };
+    w.querySelectorAll('[data-ttbg]').forEach(function (c) { c.onchange = function () { var id = c.dataset.ttbg; F.ids = F.ids.filter(function (x) { return x !== id; }); if (c.checked) F.ids.push(id); keep(); }; });
+    w.querySelectorAll('[data-ttl]').forEach(function (c) { c.onchange = function () { F.lamp[c.dataset.ttl] = c.checked ? 1 : 0; }; });
+    return;
+  }
   if ($('ttPel')) $('ttPel').onchange = function () { F.pel = this.value; F.nomors = []; F.lamp.lain = bgV('ttLain'); ttRender(); };
   w.querySelectorAll('[data-ttall]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var npp = a.dataset.ttall, L = ttInvFor(npp, F), on = L.some(function (i) { return F.nomors.indexOf(i.nomor) >= 0; });
     F.nomors = F.nomors.filter(function (n) { return !L.some(function (i) { return i.nomor === n; }); });
@@ -8346,8 +8405,8 @@ function bgDetailHtml(r) {
     var mi = function (k, t, sub, cls) { M.push('<button type="button" class="' + (cls || '') + '" data-bga="' + k + '"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'); };
     if (s === 'DRAF') { prim = b('cetak', '🖨 Cetak memo') + b('pdf', ico('download') + 'Unduh PDF') + b('kirim', 'Tandai dikirim ke pusat →', 'primary'); mi('edit', 'Ubah draf memo'); }
     else if (s === 'DIKIRIM KE PUSAT') { prim = b('up', '⤒ Upload BG terbit', 'primary') + b('edit', 'Ubah memo'); mi('cetak', '🖨 Cetak memo'); mi('pdf', 'Unduh memo PDF'); mi('pusat', '↩ Dikembalikan pusat', 'memo perlu diperbaiki → Rev.' + ('0' + ((+dd.memoRev || 0) + 1)).slice(-2)); mi('terbit', 'Catat terbit manual', 'tanpa membaca scan'); }
-    else if (s === 'AKTIF') { prim = b('perpanjang', '⟳ Perpanjang', 'primary') + b('ubah', '✎ Perubahan') + b('selesai', '✓ Dikembalikan / roya'); mi('amend', '✎ Amandemen', 'surat perubahan · tanggal / nilai baru, nomor sama'); mi('klaim', '⚠ Diklaim / dicairkan', 'bouwheer mencairkan jaminan'); mi('lokasi', '📍 Lokasi BG asli', 'di kantor · dikirim ke bouwheer · diminta kembali · ke bank'); mi('klaimbatas', '⏱ Batas klaim', r.batas_klaim ? 's/d ' + tg(r.batas_klaim) : 'masa klaim setelah BG berakhir'); M.push('<hr>'); mi('koreksi', 'Koreksi data', 'salah ketik / salah baca scan'); mi('scan', r.scan ? 'Ganti scan' : 'Upload scan'); }
-    else if (s !== 'BATAL') { mi('koreksi', 'Koreksi data', 'salah ketik / salah baca scan'); if (r.no_bg) mi('lokasi', '📍 Lokasi BG asli', 'posisi dokumen asli'); }
+    else if (s === 'AKTIF') { prim = b('perpanjang', '⟳ Perpanjang', 'primary') + b('ubah', '✎ Perubahan') + b('selesai', '✓ Dikembalikan / roya'); mi('amend', '✎ Amandemen', 'surat perubahan · tanggal / nilai baru, nomor sama'); mi('klaim', '⚠ Diklaim / dicairkan', 'bouwheer mencairkan jaminan'); mi('lokasi', '📍 Lokasi BG asli', 'di kantor · dikirim ke bouwheer · diminta kembali · ke bank'); bgTtMenu(r, mi); mi('klaimbatas', '⏱ Batas klaim', r.batas_klaim ? 's/d ' + tg(r.batas_klaim) : 'masa klaim setelah BG berakhir'); M.push('<hr>'); mi('koreksi', 'Koreksi data', 'salah ketik / salah baca scan'); mi('scan', r.scan ? 'Ganti scan' : 'Upload scan'); }
+    else if (s !== 'BATAL') { mi('koreksi', 'Koreksi data', 'salah ketik / salah baca scan'); if (r.no_bg) mi('lokasi', '📍 Lokasi BG asli', 'posisi dokumen asli'); bgTtMenu(r, mi); }
     if (!r.npp && s !== 'BATAL') mi('npp', 'Hubungkan NPP');
     if (pv) { if (M.length && M[M.length - 1] !== '<hr>') M.push('<hr>'); mi('undo', '↶ Batalkan langkah terakhir', 'kembali ke: ' + String(pv.status || '').toLowerCase()); }
     if (['DRAF', 'DIKIRIM KE PUSAT', 'AKTIF'].indexOf(s) >= 0) { M.push('<hr>'); mi('batal', 'Batalkan catatan', s === 'AKTIF' ? 'dobel / salah upload' : 'permohonan tidak jadi', 'red'); }
@@ -8363,6 +8422,14 @@ function bgDetailHtml(r) {
   var H = (dd.h || []).slice().reverse();
   h += '<details class="bgd-h"' + (BG.hOpen ? ' open' : '') + '><summary>Riwayat (' + H.length + ')</summary>' + (H.length ? H.map(function (x) { return '<div><i>' + esc(tg(String(x.t).slice(0, 10)) + ' ' + String(x.t).slice(11, 16)) + '</i> ' + esc(x.n) + ' <em>' + esc(String(x.by || '').split('@')[0]) + '</em></div>'; }).join('') : '<div><i>Riwayat tercatat mulai versi 2.9.10.</i></div>') + '</details>';
   return h + '<div class="bgx-msg" id="bgMsg"></div></div>';
+}
+/** v2.27 menu tanda terima BG (tema baru): penyerahan ke bouwheer / pengembalian dari bouwheer, atau buka tanda terima yang sedang berjalan */
+function bgTtMenu(r, mi) {
+  if (!orxOn() || !r.no_bg) return;
+  if (!TT.rows && !TT._ld) { TT._ld = 1; call('apiTtList', [], function (x) { TT.rows = x.rows || []; TT.sheetUrl = x.sheetUrl || ''; if (MODE === 'bg') bgRender(); }, function () { TT._ld = 0; }); }
+  ['BG', 'BGK'].forEach(function (j) { var o = TT.rows ? ttOfBg(r.id, j) : null;
+    if (o) mi('tto:' + o.id, '🧾 ' + esc(o.nomor || 'Draf ' + o.id), 'tanda terima ' + (j === 'BG' ? 'penyerahan' : 'pengembalian') + ' · ' + (TT_ST[o.status] || [o.status])[0].toLowerCase());
+    else if (!ttBgOk(r, j)) mi('tt:' + j, '🧾 Tanda terima ' + (j === 'BG' ? 'penyerahan ke bouwheer' : 'pengembalian dari bouwheer'), j === 'BG' ? 'BG asli diserahkan · lokasi tercatat di bouwheer' : 'BG asli kembali · lokasi tercatat di kantor'); });
 }
 /* dialog kendali BG */
 function bgFileOf(id, cb) { var el = $(id), f = el && el.files && el.files[0]; if (!f) return cb(null); if (f.size > 15 * 1024 * 1024) { toast('File terlalu besar (maks 15 MB).'); return; } var rd = new FileReader(); rd.onload = function () { cb({ b64: String(rd.result).split(',')[1], name: f.name, mime: f.type || 'application/pdf' }); }; rd.readAsDataURL(f); }
@@ -8887,6 +8954,8 @@ function bgPrevShow(L, title, onPdf, pdfLbl) {
 }
 function bgAct(k) {
   var r = (BG.rows || []).filter(function (x) { return x.id === BG.sel; })[0];
+  if (/^tt:/.test(k) && r) { BG.more = false; TT.form = ttNewBgForm(k.slice(3), [r.id]); TT.sel = ''; return setMode('tt'); }
+  if (/^tto:/.test(k)) { BG.more = false; return ttGo(k.slice(4)); }
   if (k === 'new') { BG.form = bgNewForm(); BG.sel = ''; BG.act = ''; BG.imp = null; BG.showList = false; BG.dTab = 0; return bgRender(); }
   if (k === 'cancel') { BG.form = null; BG.showList = false; return bgRender(); }
   if (k === 'list') { BG.showList = !BG.showList; return bgRender(); }

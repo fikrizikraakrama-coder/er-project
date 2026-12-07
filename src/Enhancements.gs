@@ -1705,6 +1705,59 @@ var AR_TTD_ = { sheet: 'Tanda Terima', headerRow: 5, firstRow: 6,
     ['invoice', 'NO. INVOICE', 'auto', 40], ['jumlah', 'JUMLAH (Rp)', 'auto', 16, 'money'], ['lampiran', 'LAMPIRAN', 'auto', 40], ['status', 'STATUS', 'auto', 12], ['cetak', 'CETAKAN KE', 'auto', 8, 'int'],
     ['tgl_terima', 'TGL DITERIMA PELANGGAN', 'auto', 12, 'date'], ['penerima', 'NAMA PENERIMA', 'auto', 24], ['scan', 'LINK SCAN BERTANDA TANGAN', 'auto', 24], ['ket', 'KETERANGAN', 'auto', 34],
     ['oleh', 'DIBUAT OLEH', 'auto', 22], ['ubah', 'DIUBAH', 'auto', 15], ['data', 'DATA (JANGAN DIUBAH)', 'auto', 12]] };
+/* v2.27 Tanda terima Bank Garansi — baris di tab Tanda Terima yang sama (DATA.jenis 'BG' = penyerahan ke bouwheer, 'BGK' = pengembalian dari bouwheer), nomor satu urutan dengan tanda terima invoice.
+ * Scan ber-TTD → Lokasi BG asli di Monitoring BG tercatat DI BOUWHEER / DI KANTOR. Monitoring Invoice tidak disentuh. */
+var AR_TTD_LAMP_BG_ = { asli: 'Asli Bank Garansi / Surety Bond', copy: 'Copy' };
+function arTtIsBg_(d) { return !!d && (d.jenis === 'BG' || d.jenis === 'BGK'); }
+function arTtDmy_(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 4) : ''; }
+/** baris BG: keterangan 'JAMINAN PELAKSANAAN ATAS SPK NO. … TGL …' + 'BANK … · BERLAKU … S/D …' */
+function arTtBgRow_(b, M) {
+  var p = (M && M.pro && b.npp && M.pro[b.npp]) || {}, k = String(b.kontrak || p.kontrak || '').trim(), d = String(p.dok_dasar || '').toUpperCase(), tg = arTtDmy_(arTtIsoOf_(p.tgl_kontrak));
+  var jd = /SPK/.test(d) || (!d && /\/SPK\//i.test(k)) ? 'SPK' : /^PO\b|PURCHASE/.test(d) ? 'PO' : /LOA|LETTER OF/.test(d) ? 'LOA' : 'KONTRAK';
+  var jn = String(b.jenis || '').replace(/^\s*jaminan\s+/i, '').trim(), ur = ('JAMINAN ' + (jn || 'BANK GARANSI') + (k ? ' ATAS ' + jd + ' NO. ' + k + (tg && k === String(p.kontrak || '').trim() ? ' TGL ' + tg : '') : b.npp ? ' ATAS NPP ' + b.npp : '')).toUpperCase();
+  var sub = (String(b.bank || '').trim() + (b.mulai || b.sampai ? ' · BERLAKU ' + (arTtDmy_(b.mulai) || '-') + ' S/D ' + (arTtDmy_(b.sampai) || '-') : '')).replace(/^ · /, '').toUpperCase();
+  return { nomor: String(b.no_bg || '').trim(), bg: String(b.id), uraian: ur, sub: sub, total: Math.round(Number(b.nilai) || 0) };
+}
+function arTtBgKepada_(b, M) {
+  var p = (M && M.pro && b.npp && M.pro[b.npp]) || null, pl = p && M.pel ? M.pel[p.pelanggan] : null;
+  if (!pl && M && M.pel) { var u = String(b.kepada || '').toUpperCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim(); Object.keys(M.pel).forEach(function (n) { var q = M.pel[n]; if (!pl && [q.nama, q.inv].some(function (x) { return String(x || '').toUpperCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim() === u; })) pl = q; }); }
+  return { nama: String(b.kepada || (pl && (pl.inv || pl.nama)) || ''), kode: pl ? String(pl.kode_bp || '').trim() : '', alamat: [], pel: pl ? String(pl.nama || '') : '' };
+}
+/** BG yang bisa masuk tanda terima: penyerahan = BG aktif bernomor yang belum di bouwheer; pengembalian = BG asli tercatat di bouwheer / diminta kembali */
+function arTtBgOk_(b, jenis) {
+  if (!String(b.no_bg || '').trim()) return 'belum ada nomor BG';
+  var L = (b.d && b.d.lok) || [], l = L.length ? L[L.length - 1].k : '';
+  if (jenis === 'BG') return b.status !== 'AKTIF' ? 'berstatus ' + String(b.status).toLowerCase() : l === 'BOUWHEER' ? 'BG asli sudah tercatat di bouwheer' : '';
+  return ['DRAF', 'DIKIRIM KE PUSAT', 'BATAL'].indexOf(String(b.status)) >= 0 ? 'berstatus ' + String(b.status).toLowerCase() : (l === 'BOUWHEER' || l === 'DIMINTA') ? '' : 'BG asli tidak tercatat di bouwheer';
+}
+function apiTtSaveBg_(d, acc) {
+  var jenis = d.jenis === 'BGK' ? 'BGK' : 'BG', ids = (d.ids || []).map(function (x) { return String(x || '').trim(); }).filter(String).slice(0, 20);
+  if (!ids.length) throw new Error('Pilih minimal satu bank garansi.');
+  var all = bgRows_(), M = computeLight_().ctx.M, bgs = [];
+  ids.forEach(function (id) { if (bgs.some(function (b) { return b.id === id; })) return; var b = all.filter(function (r) { return r.id === id; })[0]; if (!b) throw new Error('BG ' + id + ' tidak ditemukan — muat ulang.');
+    var why = arTtBgOk_(b, jenis); if (why) throw new Error((b.no_bg || b.id) + ': ' + why + '.'); bgs.push(b); });
+  var kp = function (b) { return String(b.kepada || '').toUpperCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim(); };
+  if (bgs.some(function (b) { return kp(b) !== kp(bgs[0]); })) throw new Error('Satu tanda terima hanya untuk BG dengan bouwheer (ditujukan kepada) yang sama.');
+  var nps = {}; bgs.forEach(function (b) { if (String(b.npp || '').trim()) nps[String(b.npp).trim()] = 1; }); nps = Object.keys(nps);
+  if (nps.length > 1) throw new Error('Satu tanda terima hanya untuk satu NPP (' + nps.join(', ') + ').');
+  var npp = nps[0] || '', L = d.lamp || {}, lamp = { asli: L.asli ? 1 : 0, copy: L.copy ? 1 : 0, lain: String(L.lain || '').trim().slice(0, 60) };
+  var lock = arLock_(), out; lock.waitLock(28000);
+  try {
+    var sh = arTtSheet_(true), rows = arTtRows_(sh), x = d.id ? arTtGet_(rows, d.id) : null;
+    if (x && (x.status === 'DITERIMA' || x.status === 'BATAL')) throw new Error('Tanda terima ' + (x.nomor || x.id) + ' sudah ' + x.status.toLowerCase() + ' dan tidak bisa diubah.');
+    if (x && x.d.jenis !== jenis) throw new Error('Jenis tanda terima tidak bisa diubah.');
+    bgs.forEach(function (b) { rows.forEach(function (r) { if (x && r.id === x.id) return; if (r.status === 'BATAL' || r.status === 'DITERIMA' || r.d.jenis !== jenis) return;
+      if ((r.d.rows || []).some(function (q) { return q.bg === b.id; })) throw new Error((b.no_bg || b.id) + ' sudah ada di tanda terima ' + (r.nomor || r.id) + ' (' + r.status.toLowerCase() + ').'); }); });
+    var R = bgs.map(function (b) { return arTtBgRow_(b, M); }), kep = arTtBgKepada_(bgs[0], M);
+    if (x) { var dd = x.d; dd.rows = R; dd.lamp = lamp; dd.kepada = kep; arFpxHist_(dd, 'UBAH', 'Isi diubah: ' + R.length + ' BG'); var o = arTtPack_(dd); o.npp = npp; o.pelanggan = kep.pel || kep.nama; arTtWrite_(sh, x._row, o); out = { ok: true, id: x.id }; }
+    else {
+      var id = arTtNewId_(rows), d2 = { jenis: jenis, rows: R, lamp: lamp, kepada: kep, h: [] }; arFpxHist_(d2, 'BUAT', 'Dibuat manual: ' + (jenis === 'BGK' ? 'pengembalian ' : 'penyerahan ') + R.length + ' BG');
+      var o2 = arTtPack_(d2); o2.id = id; o2.npp = npp; o2.pelanggan = kep.pel || kep.nama; o2.status = 'DRAF'; o2.cetak = 0; o2.oleh = acc.email;
+      var m = colMap_(sh, AR_TTD_), row = lastDataRow_(sh, AR_TTD_.firstRow, [m.id]) + 1; roomFor_(sh, row); arTtWrite_(sh, row, o2); out = { ok: true, id: id };
+    }
+  } finally { lock.releaseLock(); }
+  out.pindah = 0; return out;
+}
 var AR_TTD_LAMP_ = { inv: 'Faktur/Invoice/Kuitansi (asli)', fp: 'Faktur Pajak (asli)', po: 'PO (copy)', ttb: 'Tanda Terima Barang (asli)' };
 function arTtSheet_(create) {
   var ss = arSpreadsheet_(), sh = ss.getSheetByName(AR_TTD_.sheet);
@@ -1752,12 +1805,15 @@ function arTtNomor_(rows, npp, tgl) { var y = String(tgl).slice(0, 4), mx = 0, p
   return pre + ('000' + (mx + 1)).slice(-4) + '/' + npp + '/' + y; }
 /** kolom ringkas di sheet dari DATA */
 function arTtPack_(d) {
+  if (arTtIsBg_(d)) { var Lb = d.lamp || {}, lb = Object.keys(AR_TTD_LAMP_BG_).filter(function (k) { return Lb[k]; }).map(function (k) { return AR_TTD_LAMP_BG_[k]; });
+    if (String(Lb.lain || '').trim()) lb.push('Lain-lain: ' + String(Lb.lain).trim());
+    return { invoice: (d.jenis === 'BGK' ? 'PENGEMBALIAN BG: ' : 'BG: ') + d.rows.map(function (r) { return r.nomor; }).join('; '), jumlah: d.rows.reduce(function (t, r) { return t + (Number(r.total) || 0); }, 0), lampiran: lb.join('; '), data: d }; }
   var L = d.lamp || {}, lp = Object.keys(AR_TTD_LAMP_).filter(function (k) { return L[k]; }).map(function (k) { return AR_TTD_LAMP_[k]; });
   if (String(L.lain || '').trim()) lp.push('Lain-lain: ' + String(L.lain).trim());
   return { invoice: d.rows.map(function (r) { return r.nomor; }).join('; '), jumlah: d.rows.reduce(function (t, r) { return t + (Number(r.total) || 0); }, 0), lampiran: lp.join('; '), data: d };
 }
 function arTtCtxInv_(ctx, nomor) { var k = ENGINE.normInv(nomor); return ctx.invs.filter(function (i) { return ENGINE.normInv(i.nomor) === k && !i._batal; })[0] || null; }
-function arTtHas_(r, nomor) { var k = ENGINE.normInv(nomor); return (r.d.rows || []).some(function (x) { return ENGINE.normInv(x.nomor) === k; }); }
+function arTtHas_(r, nomor) { if (arTtIsBg_(r.d)) return false; var k = ENGINE.normInv(nomor); return (r.d.rows || []).some(function (x) { return ENGINE.normInv(x.nomor) === k; }); }
 function arTtNew_(sh, rows, inv, invRows, lamp, note, by) {
   var id = arTtNewId_(rows), d = { rows: invRows, lamp: lamp, kepada: arTtKepada_(inv), h: [] }; arFpxHist_(d, 'BUAT', note);
   var o = arTtPack_(d); o.id = id; o.npp = String(inv.npp || ''); o.pelanggan = String(inv.pelanggan || ''); o.status = 'DRAF'; o.cetak = 0; o.oleh = by || email_();
@@ -1786,6 +1842,7 @@ function apiTtList() {
 /** buat / ubah: d = { id?, nomors:[...], lamp:{inv,fp,po,ttb,lain}, ket }. Semua invoice harus satu NPP; invoice yang masih ada di DRAF lain dipindahkan (draf yang kosong → BATAL). */
 function apiTtSave(d) {
   var acc = arRequireMaker_(); d = d || {};
+  if (d.bg) return apiTtSaveBg_(d, acc);
   var nomors = (d.nomors || []).map(function (x) { return String(x || '').trim(); }).filter(String).slice(0, 30);
   if (!nomors.length) throw new Error('Pilih minimal satu invoice.');
   var ctx = computeLight_().ctx, invs = nomors.map(function (n) { var i = arTtCtxInv_(ctx, n); if (!i) throw new Error('Invoice ' + n + ' tidak ditemukan (atau sudah dibatalkan).'); return i; });
@@ -1796,6 +1853,7 @@ function apiTtSave(d) {
   try {
     var sh = arTtSheet_(true), rows = arTtRows_(sh), x = d.id ? arTtGet_(rows, d.id) : null;
     if (x && (x.status === 'DITERIMA' || x.status === 'BATAL')) throw new Error('Tanda terima ' + (x.nomor || x.id) + ' sudah ' + x.status.toLowerCase() + ' dan tidak bisa diubah.');
+    if (x && arTtIsBg_(x.d)) throw new Error('Tanda terima ' + (x.nomor || x.id) + ' adalah tanda terima bank garansi.');
     if (x && x.npp !== npp) throw new Error('Tanda terima ini untuk NPP ' + x.npp + '.');
     var pindah = [];
     invs.forEach(function (i) { rows.forEach(function (r) { if (x && r.id === x.id) return; if (r.status === 'BATAL' || !arTtHas_(r, i.nomor)) return;
@@ -1819,7 +1877,12 @@ function apiTtPrint(id) {
     var sh = arTtSheet_(true), rows = arTtRows_(sh), x = arTtGet_(rows, id);
     if (x.status === 'BATAL') throw new Error('Tanda terima ini sudah dibatalkan.');
     var dd = x.d, o = {};
-    if (x.status !== 'DITERIMA') {
+    if (x.status !== 'DITERIMA' && arTtIsBg_(dd)) { // v2.27 BG: isi diperbarui dari Monitoring BG
+      var BR = bgRows_(); dd.rows = dd.rows.map(function (r) { var b = BR.filter(function (q) { return q.id === r.bg; })[0]; return b ? arTtBgRow_(b, ctx.M) : r; });
+      var b0 = dd.rows[0] ? BR.filter(function (q) { return q.id === dd.rows[0].bg; })[0] : null; if (b0) dd.kepada = arTtBgKepada_(b0, ctx.M);
+      o.tgl = arToday_(); o.status = 'DICETAK';
+      if (!String(x.nomor || '').trim()) o.nomor = arTtNomor_(rows, String(x.npp || '').trim() || 'BG', o.tgl);
+    } else if (x.status !== 'DITERIMA') {
       dd.rows = dd.rows.map(function (r) { var i = arTtCtxInv_(ctx, r.nomor); return i ? arTtInvRow_(i) : r; });
       var i0 = dd.rows[0] ? arTtCtxInv_(ctx, dd.rows[0].nomor) : null; if (i0) dd.kepada = arTtKepada_(i0);
       o.tgl = arToday_(); o.status = 'DICETAK';
@@ -1851,6 +1914,14 @@ function apiTtTerima(id, p) {
     if (x.status === 'BATAL') throw new Error('Tanda terima ini sudah dibatalkan.');
     if (x.status === 'DRAF' || !String(x.nomor || '').trim()) throw new Error('Cetak tanda terima dulu (nomor diberikan saat cetak).');
     var t1 = arTtTgl1_(x); if (t1 && tgl < t1) throw new Error('Tanggal diterima (' + tgl + ') tidak boleh sebelum tanggal cetak pertama tanda terima (' + t1 + ').');
+    if (arTtIsBg_(x.d)) { // v2.27 BG: scan disimpan, lokasi BG asli dicatat setelah kunci dilepas
+      var extB = mime === 'application/pdf' ? 'pdf' : mime === 'image/png' ? 'png' : 'jpg';
+      var baseB = ('Tanda Terima BG_' + String(x.nomor).replace(/\//g, '.') + '_' + String(x.pelanggan || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
+      var fB = archiveFolder_(arParameters_(), 'DOK', String(x.tgl || tgl).slice(0, 7)).createFile(Utilities.newBlob(bytes, mime, baseB + '.' + extB));
+      var nmB = String(p.penerima || '').trim().slice(0, 60);
+      arTtWrite_(sh, x._row, { status: 'DITERIMA', tgl_terima: tgl, penerima: nmB, scan: fB.getUrl(), data: arFpxHist_(x.d, 'TERIMA', (x.d.jenis === 'BGK' ? 'BG asli diterima kembali ' : 'Diterima bouwheer ') + tgl + (nmB ? ' oleh ' + nmB : '') + ' · scan ' + fB.getName()) });
+      out = { ok: true, url: fB.getUrl(), n: x.d.rows.length, bg: x.d.rows.map(function (r) { return r.bg; }).filter(String), lok: x.d.jenis === 'BGK' ? 'KANTOR' : 'BOUWHEER', nomor: x.nomor };
+    } else {
     var reg = sheet_('Monitoring Invoice'), map = colMap_(reg, ENGINE.REG, ENGINE.REG_ALIAS), tz = ssTz_(), plan = [];
     if (!map.tt && !map.submit) throw new Error('Kolom TGL TANDA TERIMA / TGL SUBMIT DOKUMEN belum ada di Monitoring Invoice.');
     x.d.rows.forEach(function (r) { var row = findRegisterRow_(reg, r.nomor, map); if (!row) throw new Error('Invoice ' + r.nomor + ' tidak ditemukan di Monitoring Invoice.');
@@ -1866,7 +1937,9 @@ function apiTtTerima(id, p) {
     arTtWrite_(sh, x._row, { status: 'DITERIMA', tgl_terima: tgl, penerima: nm, scan: f.getUrl(), data: arFpxHist_(x.d, 'TERIMA', 'Diterima pelanggan ' + tgl + (nm ? ' oleh ' + nm : '') + ' · scan ' + f.getName()) });
     arMarkDirty_();
     out = { ok: true, url: f.getUrl(), n: plan.length, submit: isiSb, ttp: nTtp };
+    }
   } finally { lock.releaseLock(); }
+  if (out.lok) { var gagal = []; out.bg.forEach(function (id) { try { apiBgStatus(id, 'LOKASI', { lokasi: out.lok, tgl: tgl, ket: 'Tanda terima ' + out.nomor }); } catch (e) { gagal.push(id + ': ' + (e.message || e)); } }); out.lokGagal = gagal; out.background = false; return out; }
   out.background = arQueueAfterSave_().background;
   return out;
 }
