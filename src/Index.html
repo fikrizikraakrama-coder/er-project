@@ -3676,7 +3676,8 @@ function pgPengesahan(pkg, hasBap, migr) {
     '<li>Kartu piutang proyek per ' + tg(pkg.kartu ? pkg.kartu.asOf : '') + '</li><li>Usulan jurnal SAP (FBVB · DR)</li>' +
     (aF && aF.st === 'ok' ? '<li>Faktur pajak ' + (i.no_fp ? esc(i.no_fp) + ' ' : '') + '— dari berkas upload (terlampir' + (aF.imgs.length > 1 ? ', ' + aF.imgs.length + ' hal.' : '') + ')</li>' : '<li>Draft faktur pajak Coretax (kode 04)' + (aF && aF.st === 'miss' ? ' <span class="att-skip">— PDF faktur belum diupload</span>' : st(aF)) + '</li>') + '</ul>';
   var ck = pkg.cek || {};
-  if (ck.warn && ck.warn.list && ck.warn.list.length) h += '<h3>Catatan pemeriksaan saat input</h3><div class="warn" style="font-size:8.4pt">Disimpan dengan ' + ck.warn.list.length + ' peringatan:<br>' + ck.warn.list.map(function (t) { return '• ' + esc(t); }).join('<br>') + '<br><b>Alasan AR:</b> ' + esc(ck.warn.reason || '-') + '</div>';
+  var wl = cekWarnAktif(i, ck.warn && ck.warn.list);
+  if (wl.length) h += '<h3>Catatan pemeriksaan saat input</h3><div class="warn" style="font-size:8.4pt">Disimpan dengan ' + wl.length + ' peringatan:<br>' + wl.map(function (t) { return '• ' + esc(t); }).join('<br>') + '<br><b>Alasan AR:</b> ' + esc(ck.warn.reason || '-') + '</div>';
   if (ck.cq) h += '<div class="warn" style="font-size:8.4pt"><b>Konsistensi data:</b> ' + esc(ck.cq.why) + ' — PPN cocok dengan DPP ' + nd(ck.cq.dppOk) + ' (tercatat ' + nd(i.dpp) + ').</div>';
   if (a && a.status === 'DITOLAK') h += '<div class="warn"><b>Ditolak:</b> ' + esc(a.catatan) + '</div>';
   h += signBlock(pkg, false, true) + docFoot(pkg) + '</div>';
@@ -5092,6 +5093,13 @@ function ttFit(root) {
     var h = Array.prototype.map.call(C, function (c) { return '<div class="page pg-inv tt-pg tt-1">' + c.outerHTML + '</div>'; }).join(''), t = document.createElement('div'); t.innerHTML = h;
     while (t.firstChild) pg.parentNode.insertBefore(t.firstChild, pg); pg.parentNode.removeChild(pg); });
   root.style.cssText = st;
+}
+/** peringatan saat input yang sudah terselesaikan oleh data terkini tidak dicetak lagi — mis. 'melewati masa kontrak' setelah adendum waktu dicatat di Master Pelanggan */
+function cekWarnAktif(i, L) {
+  var pr = (B.proyek || []).filter(function (x) { return x.npp === i.npp; })[0];
+  return (L || []).filter(function (t) { t = String(t || '');
+    if (/^Tanggal invoice melewati masa kontrak/i.test(t) && pr && i.tgl) return !!(pr.akhir && String(i.tgl).slice(0, 10) > String(pr.akhir).slice(0, 10));
+    return true; });
 }
 function pkgFileName() { return archiveMeta(PKG).name; }
 /** nama file arsip: 4C0134_FAJARPUTERA DINASTI_Termin 3_Rev.00_<kode verifikasi>, folder per bulan */
