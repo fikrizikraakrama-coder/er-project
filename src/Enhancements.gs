@@ -1732,8 +1732,14 @@ function arTtWrite_(sh, row, o) {
 }
 function arTtIsoOf_(v) { if (isDate_(v)) return dstr_(v, ssTz_()); var s = String(v || '').trim(); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; }
 /** isi baris tanda terima dari data invoice terkini (uraian, nilai incl. PPN, no. dokumen SAP) */
+/** v2.26 keterangan tanda terima singkat: "<TAGIHAN KE-…> ATAS <SPK/PO/KONTRAK> NO. <nomor>" (tanpa nomor → NPP) */
+function arTtKet_(invke, jenis, npp, kontrak, dok) {
+  var t = String(invke || jenis || 'Tagihan').trim(), k = String(kontrak || '').trim(), d = String(dok || '').toUpperCase();
+  var jd = /SPK/.test(d) || (!d && /\/SPK\//i.test(k)) ? 'SPK' : /^PO\b|PURCHASE/.test(d) ? 'PO' : /LOA|LETTER OF/.test(d) ? 'LOA' : 'KONTRAK';
+  return (t + (k ? ' ATAS ' + jd + ' NO. ' + k : npp ? ' ATAS NPP ' + npp : '')).toUpperCase();
+}
 function arTtInvRow_(i) { var p = i._pro || {};
-  var ur = String(i.uraian || '').trim() || ((String(i.invke || '').trim() ? 'Tagihan ' + String(i.invke).trim() + ' ' : '') + String(p.deskripsi || '')).trim();
+  var ur = arTtKet_(i.invke, i.jenis, i.npp, p.kontrak, p.dok_dasar);
   return { nomor: String(i.nomor), uraian: ur, total: Math.round(Number(i._a && i._a.total) || 0), sap: String(i.sap_doc || '').trim(), tgl: arTtIsoOf_(i.tgl) }; }
 function arTtKepada_(i) { var p = i._pel || {}; return { nama: String(p.inv || p.nama || i.pelanggan || ''), kode: String(p.kode_bp || '').trim(), alamat: [p.a1, p.a2, p.a3].map(function (x) { return String(x || '').trim(); }).filter(String) }; }
 function arTtNewId_(rows) { var y = arNow_().slice(0, 4), mx = 0; rows.forEach(function (r) { var k = String(r.id).match(/^TT-(\d{4})-(\d+)$/); if (k && k[1] === y) mx = Math.max(mx, +k[2]); }); return 'TT-' + y + '-' + ('00' + (mx + 1)).slice(-3); }
@@ -1810,7 +1816,7 @@ function apiTtPrint(id) {
     if (x.status === 'BATAL') throw new Error('Tanda terima ini sudah dibatalkan.');
     var dd = x.d, o = {};
     if (x.status !== 'DITERIMA') {
-      dd.rows = dd.rows.map(function (r) { var i = arTtCtxInv_(ctx, r.nomor); return i ? arTtInvRow_(i) : r; });
+      dd.rows = dd.rows.map(function (r) { var i = arTtCtxInv_(ctx, r.nomor), n = i ? arTtInvRow_(i) : r; if (i && x.status === 'DICETAK' && r.uraian) n.uraian = r.uraian; return n; });
       var i0 = dd.rows[0] ? arTtCtxInv_(ctx, dd.rows[0].nomor) : null; if (i0) dd.kepada = arTtKepada_(i0);
       o.tgl = arToday_(); o.status = 'DICETAK';
       if (!String(x.nomor || '').trim()) o.nomor = arTtNomor_(rows, x.npp, o.tgl);

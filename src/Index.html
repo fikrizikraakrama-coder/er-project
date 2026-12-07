@@ -7928,6 +7928,11 @@ function ttAdr(L) {
     for (var k = 0; k < P.length - 1; k++) if (/^RT\b/i.test(P[k]) && /^RW\b/i.test(P[k + 1])) P.splice(k, 2, P[k] + ', ' + P[k + 1]); // RT & RW satu baris
     return P.map(function (x, i) { var t = esc(x) + (i < P.length - 1 ? ',' : end); return x.length <= 34 ? '<span class="tt-nw">' + t + '</span>' : t; }).join(' '); }).filter(String).map(function (h) { return '<br>' + h; }).join('');
 }
+/** v2.26 keterangan singkat (sama dengan arTtKet_ di server) untuk pratinjau draf */
+function ttKet(q) { var i = invBy(q.nomor), pr = i ? (B.proyek || []).filter(function (x) { return x.npp === i.npp; })[0] || {} : null; if (!i) return q.uraian || '';
+  var t = String(i.invke || i.jenis || 'Tagihan').trim(), k = String(pr.kontrak || '').trim(), d = String(pr.dok_dasar || '').toUpperCase();
+  var jd = /SPK/.test(d) || (!d && /\/SPK\//i.test(k)) ? 'SPK' : /^PO\b|PURCHASE/.test(d) ? 'PO' : /LOA|LETTER OF/.test(d) ? 'LOA' : 'KONTRAK';
+  return (t + (k ? ' ATAS ' + jd + ' NO. ' + k : i.npp ? ' ATAS NPP ' + i.npp : '')).toUpperCase(); }
 function ttCopy(r, lbr, draf) {
   var d = r.d || {}, K = d.kepada || { nama: r.pelanggan, alamat: [] }, R = d.rows || [], L = d.lamp || {}, x = function (b) { return '[' + (b ? 'X' : '&nbsp;') + ']'; };
   var sap = R.length === 1 ? (R[0].sap ? esc(R[0].sap) + ' / ' + ttDmy(R[0].tgl) : '-') : 'lihat per baris';
@@ -7937,11 +7942,11 @@ function ttCopy(r, lbr, draf) {
   h += '<div class="tt-g"><div class="tt-kv"><span>Kepada</span><span>:</span><span><b>' + esc(String(K.nama || '').toUpperCase()) + '</b>' + (kode ? '<br>(' + esc(kode) + ')' : '') + ttAdr(K.alamat) + '</span></div>' +
     '<div class="tt-kv tt-kr"><span>Nomor</span><span>:</span><span>' + nomor + '</span><span>Tanggal</span><span>:</span><span>' + tgl + '</span><span>No/Tgl. SAP</span><span>:</span><span>' + sap + '</span></div></div>';
   h += '<div class="tt-t"><div class="tt-r tt-th"><span>NO.FAKTUR/KUITANSI</span><span class="c">KETERANGAN</span><span></span><span class="n">JUMLAH</span></div>' +
-    R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor).replace(/\/(\d{4})$/, '/<wbr>$1') + '</span><span>' + esc(String(q.uraian || '').toUpperCase()) + (R.length > 1 && q.sap ? '<br>SAP ' + esc(q.sap) + ' / ' + ttDmy(q.tgl) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +
+    R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor).replace(/\/(\d{4})$/, '/<wbr>$1') + '</span><span>' + esc(String((r.status === 'DRAF' || !r.status) ? ttKet(q) : q.uraian || '').toUpperCase()) + (R.length > 1 && q.sap ? '<br>SAP ' + esc(q.sap) + ' / ' + ttDmy(q.tgl) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +
     (R.length > 1 ? '<div class="tt-r tt-tot"><span></span><span class="n">TOTAL</span><span>Rp.</span><span class="n">' + nfDot(ttTot(r)) + '</span></div>' : '') + '</div>';
   h += '<div class="tt-l"><span>Lampiran : ' + x(L.inv) + ' ' + TT_LAMP[0][1] + '</span><span>' + x(L.fp) + ' ' + TT_LAMP[1][1] + '</span><span>' + x(L.po) + ' ' + TT_LAMP[2][1] + '</span>' +
     '<span class="ind">' + x(L.ttb) + ' ' + TT_LAMP[3][1] + '</span><span>' + x(L.lain) + ' Lain-lain' + (L.lain ? ': ' + esc(L.lain) : '') + '</span><span></span></div>';
-  h += '<div class="tt-s"><div>Yang Menyerahkan,<small>PT Wijaya Karya Beton Tbk</small><div class="tt-ln">' + esc(String(me).toUpperCase()) + '</div></div><div>Yang Menerima,<small>' + esc(K.nama || '') + '</small><div class="tt-ln">Nama &amp; tgl. terima</div></div></div>';
+  h += '<div class="tt-s"><div>Yang Menyerahkan,<small>PT Wijaya Karya Beton Tbk</small><div class="tt-ln">Nama &amp; tgl. serah</div></div><div>Yang Menerima,<small>' + esc(K.nama || '') + '</small><div class="tt-ln">Nama &amp; tgl. terima</div></div></div>';
   return h + '<div class="tt-f">1.Putih#Rekanan 2.Merah#Lampiran Dokumen<span>' + lbr + '</span></div></div>';
 }
 /** satu A4: lembar 1 untuk pelanggan, lembar 2 kembali ke WB (dilampirkan ke dokumen) — banyak invoice: satu lembar per halaman */
