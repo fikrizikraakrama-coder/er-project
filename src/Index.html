@@ -1064,7 +1064,7 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 .tt-t{margin-top:4mm;border-top:1px solid #333;border-bottom:1px solid #333}
 .tt-r{display:grid;grid-template-columns:51mm 1fr 9mm 32mm;gap:0 2mm;padding:1mm 0;break-inside:avoid}.tt-r .n{text-align:right}.tt-r .c{text-align:center}
 .tt-th{border-bottom:1px solid #333}.tt-tot{border-top:1px dashed #555}
-.tt-l{display:grid;grid-template-columns:auto auto auto;justify-content:start;gap:.6mm 5mm;white-space:nowrap;margin-top:4mm}.tt-l .ind{padding-left:11ch}
+.tt-l{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:.6mm 5mm;white-space:nowrap;margin-top:4mm}.tt-l .ind{padding-left:11ch}.tt-l .tt-lain{grid-column:2/4;white-space:normal;padding-left:4ch;text-indent:-4ch}
 .tt-s{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:4mm}.tt-s small{display:block;font-size:8.4pt;color:#444}.tt-s .tt-ln{margin:15mm auto 0;width:58mm;border-top:1px solid #333;padding-top:.6mm;font-size:8.6pt}
 .tt-f{margin-top:auto;padding-top:3mm;font-style:italic;font-size:8.4pt;display:flex;justify-content:space-between}.tt-f span{font-style:normal;color:#555}
 .tt-cut{text-align:center;color:#9AA5B4;font:8pt Arial,sans-serif;margin:3mm 0 6mm;white-space:nowrap;overflow:hidden}
@@ -5079,7 +5079,17 @@ function pkgChrome(canSubmit, canDecide) {
 }
 /** tabel internal: baris judul menjadi <thead> agar berulang di setiap halaman cetak */
 function theadify(h) { return String(h).replace(/<table class="t"><tr>(<th[\s\S]*?<\/tr>)/g, '<table class="t"><thead><tr>$1</thead>'); }
-function printHtml(html) { html = String(html).replace(/<span class="prd">[^<]*<\/span>/g, esc(tglIndo(today()))); $('print-root').innerHTML = theadify(html); kwRotate($('print-root')); setTimeout(function () { window.print(); }, 80); }
+function printHtml(html) { html = String(html).replace(/<span class="prd">[^<]*<\/span>/g, esc(tglIndo(today()))); $('print-root').innerHTML = theadify(html); kwRotate($('print-root')); ttFit($('print-root')); setTimeout(function () { window.print(); }, 80); }
+/** v2.26 tanda terima 2 lembar per A4: bila isi satu lembar melebihi setengah halaman, tiap lembar dicetak di halaman sendiri (tidak terpotong) */
+function ttFit(root) {
+  var P = root.querySelectorAll('.tt-pg:not(.tt-1)'); if (!P.length) return;
+  var st = root.style.cssText; root.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;visibility:hidden';
+  Array.prototype.forEach.call(P, function (pg) { var C = pg.querySelectorAll('.tt-c');
+    if (!Array.prototype.some.call(C, function (c) { return c.scrollHeight > c.clientHeight + 2; })) return;
+    var h = Array.prototype.map.call(C, function (c) { return '<div class="page pg-inv tt-pg tt-1">' + c.outerHTML + '</div>'; }).join(''), t = document.createElement('div'); t.innerHTML = h;
+    while (t.firstChild) pg.parentNode.insertBefore(t.firstChild, pg); pg.parentNode.removeChild(pg); });
+  root.style.cssText = st;
+}
 function pkgFileName() { return archiveMeta(PKG).name; }
 /** nama file arsip: 4C0134_FAJARPUTERA DINASTI_Termin 3_Rev.00_<kode verifikasi>, folder per bulan */
 function cleanPel(s) { return String(s || '').toUpperCase().replace(/\bPT\.?\s+/g, '').replace(/\s*\(PERSERO\)/g, '').replace(/,?\s*TBK\.?/g, '').replace(/[,.]/g, ' ').replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim(); }
@@ -7928,11 +7938,18 @@ function ttAdr(L) {
     for (var k = 0; k < P.length - 1; k++) if (/^RT\b/i.test(P[k]) && /^RW\b/i.test(P[k + 1])) P.splice(k, 2, P[k] + ', ' + P[k + 1]); // RT & RW satu baris
     return P.map(function (x, i) { var t = esc(x) + (i < P.length - 1 ? ',' : end); return x.length <= 34 ? '<span class="tt-nw">' + t + '</span>' : t; }).join(' '); }).filter(String).map(function (h) { return '<br>' + h; }).join('');
 }
-/** v2.26 keterangan singkat (sama dengan arTtKet_ di server) untuk pratinjau draf */
-function ttKet(q) { var i = invBy(q.nomor), pr = i ? (B.proyek || []).filter(function (x) { return x.npp === i.npp; })[0] || {} : null; if (!i) return q.uraian || '';
-  var t = String(i.invke || i.jenis || 'Tagihan').trim(), k = String(pr.kontrak || '').trim(), d = String(pr.dok_dasar || '').toUpperCase();
+/** v2.26 keterangan singkat (sama dengan arTtKet_ di server) — tampil untuk tanda terima yang belum diterima pelanggan */
+function ttKetOf(invke, jenis, npp, kontrak, dok, tgl) {
+  var R = { I: 1, V: 5, X: 10, L: 50, C: 100 }, rom = function (s) { var n = 0; s = s.toUpperCase(); for (var j = 0; j < s.length; j++) { var a = R[s[j]], b = R[s[j + 1]] || 0; n += a < b ? -a : a; } return n; };
+  var t = String(invke || jenis || 'Tagihan').trim(), m = t.match(/^(termin|progres|tahap|angsuran)\s*(?:ke[-\s]*)?([ivxlc]+|\d+)\b(.*)$/i);
+  if (m) t = m[1] + ' KE-' + (/^\d+$/.test(m[2]) ? +m[2] : rom(m[2])) + m[3];
+  if (!/^tagihan\b/i.test(t)) t = 'Tagihan ' + t;
+  var k = String(kontrak || '').trim(), d = String(dok || '').toUpperCase(), tg = /^\d{4}-\d{2}-\d{2}/.test(String(tgl || '')) ? String(tgl).slice(8, 10) + '.' + String(tgl).slice(5, 7) + '.' + String(tgl).slice(0, 4) : '';
   var jd = /SPK/.test(d) || (!d && /\/SPK\//i.test(k)) ? 'SPK' : /^PO\b|PURCHASE/.test(d) ? 'PO' : /LOA|LETTER OF/.test(d) ? 'LOA' : 'KONTRAK';
-  return (t + (k ? ' ATAS ' + jd + ' NO. ' + k : i.npp ? ' ATAS NPP ' + i.npp : '')).toUpperCase(); }
+  return (t + (k ? ' ATAS ' + jd + ' NO. ' + k + (tg ? ' TGL ' + tg : '') : npp ? ' ATAS NPP ' + npp : '')).toUpperCase();
+}
+function ttKet(q) { var i = invBy(q.nomor), pr = i ? (B.proyek || []).filter(function (x) { return x.npp === i.npp; })[0] || {} : null; if (!i) return q.uraian || '';
+  return ttKetOf(i.invke, i.jenis, i.npp, pr.kontrak, pr.dok_dasar, String(pr.tgl_kontrak || '').slice(0, 10)); }
 function ttCopy(r, lbr, draf) {
   var d = r.d || {}, K = d.kepada || { nama: r.pelanggan, alamat: [] }, R = d.rows || [], L = d.lamp || {}, x = function (b) { return '[' + (b ? 'X' : '&nbsp;') + ']'; };
   var sap = R.length === 1 ? (R[0].sap ? esc(R[0].sap) + ' / ' + ttDmy(R[0].tgl) : '-') : 'lihat per baris';
@@ -7942,10 +7959,10 @@ function ttCopy(r, lbr, draf) {
   h += '<div class="tt-g"><div class="tt-kv"><span>Kepada</span><span>:</span><span><b>' + esc(String(K.nama || '').toUpperCase()) + '</b>' + (kode ? '<br>(' + esc(kode) + ')' : '') + ttAdr(K.alamat) + '</span></div>' +
     '<div class="tt-kv tt-kr"><span>Nomor</span><span>:</span><span>' + nomor + '</span><span>Tanggal</span><span>:</span><span>' + tgl + '</span><span>No/Tgl. SAP</span><span>:</span><span>' + sap + '</span></div></div>';
   h += '<div class="tt-t"><div class="tt-r tt-th"><span>NO.FAKTUR/KUITANSI</span><span class="c">KETERANGAN</span><span></span><span class="n">JUMLAH</span></div>' +
-    R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor).replace(/\/(\d{4})$/, '/<wbr>$1') + '</span><span>' + esc(String((r.status === 'DRAF' || !r.status) ? ttKet(q) : q.uraian || '').toUpperCase()) + (R.length > 1 && q.sap ? '<br>SAP ' + esc(q.sap) + ' / ' + ttDmy(q.tgl) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +
+    R.map(function (q) { return '<div class="tt-r"><span>' + esc(q.nomor).replace(/\/(\d{4})$/, '/<wbr>$1') + '</span><span>' + esc(String(r.status !== 'DITERIMA' ? ttKet(q) : q.uraian || '').toUpperCase()) + (R.length > 1 && q.sap ? '<br>SAP ' + esc(q.sap) + ' / ' + ttDmy(q.tgl) : '') + '</span><span>Rp.</span><span class="n">' + nfDot(+q.total || 0) + '</span></div>'; }).join('') +
     (R.length > 1 ? '<div class="tt-r tt-tot"><span></span><span class="n">TOTAL</span><span>Rp.</span><span class="n">' + nfDot(ttTot(r)) + '</span></div>' : '') + '</div>';
   h += '<div class="tt-l"><span>Lampiran : ' + x(L.inv) + ' ' + TT_LAMP[0][1] + '</span><span>' + x(L.fp) + ' ' + TT_LAMP[1][1] + '</span><span>' + x(L.po) + ' ' + TT_LAMP[2][1] + '</span>' +
-    '<span class="ind">' + x(L.ttb) + ' ' + TT_LAMP[3][1] + '</span><span>' + x(L.lain) + ' Lain-lain' + (L.lain ? ': ' + esc(L.lain) : '') + '</span><span></span></div>';
+    '<span class="ind">' + x(L.ttb) + ' ' + TT_LAMP[3][1] + '</span><span class="tt-lain">' + x(L.lain) + ' Lain-lain' + (L.lain ? ': ' + esc(L.lain) : '') + '</span></div>';
   h += '<div class="tt-s"><div>Yang Menyerahkan,<small>PT Wijaya Karya Beton Tbk</small><div class="tt-ln">Nama &amp; tgl. serah</div></div><div>Yang Menerima,<small>' + esc(K.nama || '') + '</small><div class="tt-ln">Nama &amp; tgl. terima</div></div></div>';
   return h + '<div class="tt-f">1.Putih#Rekanan 2.Merah#Lampiran Dokumen<span>' + lbr + '</span></div></div>';
 }
