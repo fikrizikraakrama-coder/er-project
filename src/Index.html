@@ -1080,6 +1080,8 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 .tt-pick>label>span:nth-child(2){flex:1;min-width:0}.tt-pick small{display:block;color:#6A7A8E}.tt-pick i{font-style:normal}.tt-pick i.y{color:#1E8A4C}.tt-pick i.n{color:#B45309}.tt-pick .n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .tt-lp{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px}.ttx .tt-lp input[type=checkbox],.ttx .tt-pick input[type=checkbox]{width:auto!important;height:auto;margin:2px 0 0!important;flex:none;padding:0}.ttx .tt-lp label{margin:0!important;font-weight:400;display:flex!important;flex-direction:row;align-items:center;gap:5px}.tt-lp label.w{flex-basis:100%}.tt-lp label.w input{flex:1}
 @media print{#print-root .tt-pg{page:po}#print-root .tt-zoom{zoom:1}}
+.tt-tight .tt-h{margin-bottom:2mm}.tt-tight .tt-t,.tt-tight .tt-l,.tt-tight .tt-s{margin-top:2.5mm}.tt-tight .tt-s .tt-ln{margin-top:11mm}.tt-tight .tt-f{padding-top:1.5mm}.tt-tight .tt-r{padding:.6mm 0}
+.tt-tight2 .tt-c{font-size:8.9pt;line-height:1.3}.tt-tight2 .tt-s .tt-ln{margin-top:9mm}
 /* v2.26 Rincian Penerimaan Invoice (lembar gaya tanda terima) + jendela pilih invoice */
 .rin-pg{width:210mm;padding:12mm 13mm 10mm;box-sizing:border-box}
 .rin-c{height:auto!important;min-height:0}.rin-c .tt-f{margin-top:6mm}
@@ -5084,8 +5086,9 @@ function printHtml(html) { html = String(html).replace(/<span class="prd">[^<]*<
 function ttFit(root) {
   var P = root.querySelectorAll('.tt-pg:not(.tt-1)'); if (!P.length) return;
   var st = root.style.cssText; root.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;visibility:hidden';
-  Array.prototype.forEach.call(P, function (pg) { var C = pg.querySelectorAll('.tt-c');
-    if (!Array.prototype.some.call(C, function (c) { return c.scrollHeight > c.clientHeight + 2; })) return;
+  Array.prototype.forEach.call(P, function (pg) { var C = pg.querySelectorAll('.tt-c'), ov = function () { return Array.prototype.some.call(C, function (c) { return c.scrollHeight > c.clientHeight + 2; }); };
+    if (!ov()) return;
+    pg.classList.add('tt-tight'); if (!ov()) return; pg.classList.add('tt-tight2'); if (!ov()) return; pg.classList.remove('tt-tight', 'tt-tight2');
     var h = Array.prototype.map.call(C, function (c) { return '<div class="page pg-inv tt-pg tt-1">' + c.outerHTML + '</div>'; }).join(''), t = document.createElement('div'); t.innerHTML = h;
     while (t.firstChild) pg.parentNode.insertBefore(t.firstChild, pg); pg.parentNode.removeChild(pg); });
   root.style.cssText = st;
