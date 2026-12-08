@@ -170,6 +170,22 @@ test('surat dibatalkan (tidak jadi dikirim): tetap tercatat DIBATALKAN, invoice 
   assert.strictEqual(x.a, undefined); assert.deepStrictEqual([x.n[NPP].n, x.n[NPP].tutup, x.n[NPP].due], [1, 1, 0]);
 });
 
+test('surat: tagihan akan jatuh tempo (informasi) tidak mengubah tahap; dicatat setelah pemisah', () => {
+  const input = fixture({ submit: '2026-09-01' });
+  const N2 = 'KU.02.02/WB-4C.0103/2026', N3 = 'KU.02.02/WB-4C.0104/2026';
+  input.register.push(row(ENGINE.REG, { tgl: '2026-09-15', nomor: N2, jenis: 'PROGRES', pelanggan: 'PT CONTOH', npp: NPP, dpp: 10e6, ppn: 1.1e6, tarif: 0.0265, top: 30, submit: '2026-09-20', status_inv: 'AKTIF' })); // JT 20-10 → 7 hari lagi
+  input.register.push(row(ENGINE.REG, { tgl: '2026-09-15', nomor: N3, jenis: 'PROGRES', pelanggan: 'PT CONTOH', npp: NPP, dpp: 10e6, ppn: 1.1e6, tarif: 0.0265, top: 30, submit: '2026-10-10', status_inv: 'AKTIF' })); // JT 09-11 → di luar 14 hari
+  let r = ENGINE.compute(JSON.parse(JSON.stringify(input))), d = ENGINE.suratData(r.ctx, 'PT CONTOH');
+  assert.deepStrictEqual(d.soon.map(i => [i.nomor, i.dalam]), [[N2, 7]]); assert.strictEqual(d.infoHari, 14);
+  assert.deepStrictEqual(ENGINE.suratInvParts(NOMOR + ENGINE.SURAT_INFO_SEP + N2), { inv: [NOMOR], info: [N2] });
+  input.surat = [row(ENGINE.SURAT, { nomor: 'S-1', tgl: '2026-10-12', pelanggan: 'PT CONTOH', invoices: NOMOR + ENGINE.SURAT_INFO_SEP + N2, ke: 1, tenggat: '2026-10-15' })];
+  r = ENGINE.compute(JSON.parse(JSON.stringify(input))); d = ENGINE.suratData(r.ctx, 'PT CONTOH');
+  assert.strictEqual(d.letters[0].invoices, NOMOR); assert.strictEqual(d.letters[0].info, N2);
+  // N2 hanya disebut sebagai informasi → belum punya tahap surat; NOMOR menunggu tenggat surat ke-1
+  r.ctx.today = '2026-10-25'; const st2 = ENGINE.suratData(r.ctx, 'PT CONTOH').projects[0].invoices.filter(i => i.nomor === N2)[0];
+  assert.strictEqual(st2.stage.last, null); assert.strictEqual(st2.stage.ke, 1);
+});
+
 test('surat penagihan: lunas lewat penerimaan → SELESAI – LUNAS otomatis', () => {
   const input = fixture({ submit: '2026-09-01' });
   input.surat = [row(ENGINE.SURAT, { nomor: 'S-1', tgl: '2026-10-05', pelanggan: 'PT CONTOH', invoices: NOMOR, sisa: 111e6, ke: 1, tenggat: '2026-10-08' })];

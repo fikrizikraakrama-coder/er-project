@@ -1213,6 +1213,37 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 #bgPrev{position:fixed;inset:0;z-index:60;background:rgba(20,30,50,.6);overflow:auto;padding:70px 20px 30px}#bgPrev[hidden]{display:none}
 #bgPrev .bgp-bar{position:fixed;left:0;right:0;top:0;height:56px;background:#14284B;color:#fff;display:flex;align-items:center;gap:12px;padding:0 20px;z-index:2}#bgPrev .bgp-bar span{opacity:.7;font-size:12px}#bgPrev .bgp-bar i{flex:1}#bgPrev .bgp-bar .btn{background:#fff;color:#14284B;border:0}#bgPrev .bgp-bar .btn.primary{background:#2EC4C4;color:#0B2D3A}
 #bgPrev .bgp-pg .page{margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#bgPrev .srx-pg .page{margin:0 auto 22px}
+/* v2.27 Surat Penagihan layar lebar (tema Oracle) */
+.srx{display:none}
+body.srox .srx{display:block;padding:18px 26px 30px;max-width:1500px}
+body.srox[data-m=surat] #app{grid-template-columns:minmax(0,1fr)!important}
+body.srox[data-m=surat] main,body.srox #act-surat,body.srox #srSel,body.srox #srForm>fieldset,body.srox #mode-surat>fieldset{display:none!important}
+body.srox aside{border-right:0}
+.srx-hd{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px}.srx-hd .sp{flex:1}
+.srx-t a{font-size:12px;color:#0F6E78;text-decoration:none}.srx-t h1{margin:4px 0 2px;font-size:21px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.srx-t p{margin:0;font-size:12.5px;color:#5B6B80}
+#srxBtns{display:contents}.srx-hd .btn{margin:0}
+.srx-sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid #0F6E78;margin:22px 0 10px;padding-bottom:5px}.srx-sec h2{margin:0;font-size:15px;color:#0B3B47}.srx-sec small{color:#6A7A8E;font-size:11.5px}.srx-sec .sp{flex:1}.srx-sec a{font-size:12px;color:#0F6E78}
+.srx-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+.srx-f{display:grid;grid-template-columns:150px 230px 150px 230px;gap:9px 14px;align-items:center}
+.srx-l{font-size:12.5px;color:#334155;font-weight:600;margin:0}.srx-l.top{align-self:start;padding-top:6px}
+.srx-c>label{display:none}.srx-c input,.srx-c select,.srx-c textarea{width:100%;margin:0}.srx-c input[type=checkbox]{width:auto;margin:0}.srx-c .sr-rek{display:flex;flex-wrap:wrap;gap:6px 18px}.srx-c .sr-rek label{display:flex!important;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:500;width:auto;text-align:left}.srx-c .sub{margin-top:2px}
+.srx-c.w3,.srx-hint.w3{grid-column:span 3}.srx-hint{font-size:11px;color:#6A7A8E;margin-top:-4px}
+.srx-c .sr-rek{margin:0}
+.srx-sum{background:#F6F8FB;border:1px solid #DFE6EE;border-radius:10px;padding:12px 14px}
+.srx-sum .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #E3E8EF;font-size:12.5px}.srx-sum .r:last-of-type{border:0}.srx-sum .r span{text-align:left}.srx-sum .r b{text-align:right;font-variant-numeric:tabular-nums}.srx-sum .r small{display:block;font-size:10.5px;color:#6A7A8E;font-weight:400}
+.srx-sum .r.am b{color:#B45309}.srx-sum .r.t b{color:#0F6E78}
+table.srx-t{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;border:1px solid #DFE6EE}
+table.srx-t th{background:#F1F5F9;text-align:left;font-size:11.5px;color:#475569;padding:7px 9px;border-bottom:1px solid #DFE6EE}
+table.srx-t td{padding:7px 9px;border-bottom:1px solid #EEF2F6;vertical-align:top}table.srx-t td small{display:block;color:#6A7A8E;font-size:11px;margin-top:2px}
+table.srx-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}table.srx-t .cb{width:30px;text-align:center}
+table.srx-t td.red{color:#B42318;font-weight:600}table.srx-t td.am{color:#B45309;font-weight:600}
+table.srx-t tr.g td{background:#E3F4F4;color:#0B4F56;font-weight:700;font-size:12px}
+table.srx-t tfoot td{font-weight:800;background:#F6F8FB;border-top:1px solid #DFE6EE}
+table.srx-t .inline{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.srx-meta{font-size:11.5px;color:#475569}
+.srx-none{padding:12px;border:1px dashed #CBD5E1;border-radius:8px;color:#6A7A8E;font-size:12.5px;background:#fff}
+#srxSt{margin-top:12px}#srxMode .note{margin:8px 0 0}
+@media(max-width:1200px){.srx-grid{grid-template-columns:1fr}.srx-f{grid-template-columns:140px minmax(0,1fr)}.srx-c.w3,.srx-hint.w3{grid-column:auto}}
 .pg-bgm .bgm-h td:nth-child(1){width:17mm}.pg-bgm .bgm-h td:nth-child(2){width:6mm}
 .pg-bgm .bgm-pr{margin:0 0 3.5mm 52mm}
 .pg-bgm .bgm-p{margin:2.2mm 0 0}
@@ -1487,6 +1518,23 @@ body.orx.buatw.ivone #mode-buat #grpProgres>.hint,body.orx.buatw.ivone #mode-bua
 body.orx.buatw.ivone #tabsBar{position:relative;padding-top:40px;background:#fff}
 body.orx.buatw.ivone #tabsBar:before{content:"Pratinjau Dokumen";position:absolute;left:16px;top:10px;font-size:16px;color:#0B7B77}
 body.orx.buatw.ivone main{border-left:1px solid #D6DCDC}
+/* v2.27 Buat Invoice: isian lebar penuh + ringkasan kanan; pratinjau dokumen = jendela besar */
+body.orx.buatw.ivone:not(.full):not(.stack) #app{grid-template-columns:minmax(0,1fr)}
+body.orx.buatw.ivone:not(.ivpv):not(.stack) main{display:none}
+body.orx.buatw.ivone #mode-buat{display:grid;grid-template-columns:minmax(0,1060px) 320px;column-gap:34px;align-content:start}
+body.orx.buatw.ivone #mode-buat>*{grid-column:1;min-width:0}
+body.orx.buatw.ivone #mode-buat>.iv-sum{grid-column:2;grid-row:1/span 60;align-self:start;position:sticky;top:0;display:block;margin:0;padding:12px 14px 14px;background:#F6F8F8;border:1px solid #D6DCDC;border-radius:4px;font-size:12.5px;color:#333}
+body.orx.buatw.ivone .iv-sum h4{margin:12px 0 4px;font-size:12.5px;color:#0B7B77;font-weight:700}body.orx.buatw.ivone .iv-sum h4:first-child{margin-top:0}
+body.orx.buatw.ivone .iv-sum .r{display:flex;justify-content:space-between;gap:10px;padding:4px 0}body.orx.buatw.ivone .iv-sum .r b{display:inline;font-size:12.5px;font-variant-numeric:tabular-nums;color:#1F2937}
+body.orx.buatw.ivone .iv-sum .r.b{border-top:1px solid #D6DCDC;margin-top:2px}body.orx.buatw.ivone .iv-sum .r.k{border-top:1px solid #D6DCDC;margin-top:2px;font-weight:700}body.orx.buatw.ivone .iv-sum .r.k b{color:#0B7B77;font-size:14px}
+body.orx.buatw.ivone .ivx-c{padding:3px 0;font-size:12px;cursor:pointer}.ivx-c.E{color:#B42318;font-weight:600}.ivx-c.W{color:#B45309}.ivx-c.I{color:#475569}.ivx-c.ok{color:#17733F;cursor:default}
+body.orx.buatw.ivone .ivx-e{font-size:11.5px;color:#6A7A8E}body.orx.buatw.ivone .ivx-e a{color:#0B7B77;font-weight:600}
+body.orx.buatw.ivone #mode-buat .row,body.orx.buatw.ivone #mode-buat .row3{max-width:1060px}
+body.orx.buatw.ivone.ivpv main{display:flex!important;position:fixed;inset:0;z-index:60;background:#E9EDEE;border:0}
+body.orx.buatw.ivone.ivpv #tabsBar{padding-top:8px}body.orx.buatw.ivone.ivpv #tabsBar:before{display:none}
+body.orx.buatw.ivone #act-buat .fxbar>.ivprev-tg{margin-right:0;order:-1}body.orx.buatw.ivone #act-buat .fxbar{gap:8px}
+#ivPvBar{display:none}body.ivpv #ivPvBar{display:flex;align-items:center;gap:12px;height:56px;flex:0 0 56px;padding:0 20px;background:#14284B;color:#fff}#ivPvBar span{opacity:.7;font-size:12px}#ivPvBar i{flex:1}#ivPvBar .btn{background:#fff;color:#14284B;border:0;margin:0}
+@media(max-width:1300px){body.orx.buatw.ivone #mode-buat{grid-template-columns:minmax(0,1fr) 280px;column-gap:20px}}
 }
 /* v2.23 Ringkasan: kolom "Pekerjaan tertunda" (kiri) & "Tugas" (kanan) */
 .ox3{display:grid;grid-template-columns:196px minmax(0,1fr) 210px;gap:18px;align-items:start}
@@ -2186,6 +2234,31 @@ function polaSave() {
   call('apiMasterSave', ['PRO', S.npp, { pola_uraian: S.pola || '', pola_kw: S.kwBeda && S.kwAuto === false ? '' : (S.polaKw || '') }, ''], function () { var p = pro(); if (p) p.pola_uraian = S.pola || ''; n.textContent = '✓ tersimpan — invoice berikutnya proyek ini memakainya'; toast('Pola uraian disimpan untuk ' + S.npp + '.'); }, function (e) { n.textContent = ''; toast(e.message || e); });
 }
 /** v2.23 tema Oracle (layar ≥ 1000 px): Buat Invoice satu halaman — semua bagian tampil sekaligus, tanpa langkah 1–4 */
+/** v2.27 panel ringkasan kanan Buat Invoice (tema Oracle): angka + pemeriksaan + dokumen */
+function ivxSum(c, p, nErr) {
+  var r = function (k, v, cls) { return '<div class="r' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
+  if (!c || !p) return '<h4>Ringkasan</h4><div class="ivx-e">Pilih pelanggan &amp; proyek, lalu isi nilai tagihan.</div>';
+  var L = INVCHK || [], h = '<h4>Ringkasan</h4>' + (c.progres !== undefined ? r('Nilai progres', nfDot(c.progres)) : '') + (c.umk ? r('− Uang muka', nfDot(c.umk)) : '') + r('DPP', nfDot(c.dpp)) + r('+ PPN', nfDot(c.ppn)) + r('Total invoice', nfDot((c.dpp || 0) + (c.ppn || 0)), 'b') +
+    (c.retensi && c.retPos === 'AKHIR' ? r('− Retensi ditahan', nfDot(c.retensi)) : '') + r('− PPh', '(' + nfDot(c.pph) + ')') + r('Kas diharapkan', nfDot((c.netto || 0) + (c.ppn || 0) - (c.pph || 0)), 'k');
+  h += '<h4>Pemeriksaan</h4>' + (L.length ? L.slice(0, 6).map(function (x) { return '<div class="ivx-c ' + x.lvl + '" data-ivxgo="' + esc(x.f || '') + '">' + (x.lvl === 'E' ? '⛔ ' : x.lvl === 'W' ? '⚠ ' : 'ⓘ ') + esc(x.t) + '</div>'; }).join('') + (L.length > 6 ? '<div class="ivx-e">+' + (L.length - 6) + ' lainnya — lihat bagian Pemeriksaan</div>' : '') : '<div class="ivx-c ok">✓ Semua pemeriksaan lolos</div>');
+  return h + '<h4>Dokumen</h4><div class="ivx-e">Invoice · Kwitansi' + ((p.template === 'FAJARPUTERA') ? ' · BAP' : '') + (isMip() ? ' · Payment Summary' : '') + ' · Draf faktur pajak — lihat lewat <a href="#" data-ivxpv="1">Pratinjau dokumen</a></div>';
+}
+function ivxPvBtn() { var b = $('btnPrevTg'); if (b) b.textContent = 'Pratinjau dokumen'; }
+/** buka/tutup jendela pratinjau dokumen (tab Invoice · Kwitansi · BAP · PS · Draf FP tetap yang lama) */
+function ivxPv(on) {
+  document.body.classList.toggle('ivpv', !!on);
+  var bar = $('ivPvBar');
+  if (on && !bar) { bar = document.createElement('div'); bar.id = 'ivPvBar'; $('tabsBar').parentNode.insertBefore(bar, $('tabsBar')); }
+  if (on) {
+    bar.innerHTML = '<b>Pratinjau dokumen</b><span>' + esc(nomorStr ? nomorStr() : '') + ' · tampilan sama dengan hasil cetak</span><i></i><button class="btn" type="button" id="ivPvX">Tutup</button><button class="btn" type="button" id="ivPvPr">Cetak dokumen ini</button>';
+    $('ivPvX').onclick = function () { ivxPv(false); };
+    $('ivPvPr').onclick = function () { var id = { inv: 'btnPInv', kw: 'btnPKw', bap: 'btnPBap', ps: 'btnPPs' }[DOC]; if (!id) return toast('Draf faktur pajak dicetak dari menu Pajak.'); var b = $(id); if (b) b.click(); };
+    $('ivPvPr').hidden = DOC === 'fp';
+    try { renderDocs(); fitZoom(); } catch (e) { }
+  }
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('ivpv')) ivxPv(false); });
+document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-ivxpv],[data-ivxgo]'); if (!t) return; e.preventDefault(); if (t.dataset.ivxpv) return ivxPv(true); var el = t.dataset.ivxgo && $(t.dataset.ivxgo); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } });
 function ivOne() { return typeof orxOn === 'function' && orxOn() && window.innerWidth >= 1000; }
 function ivGo(n) { IVSTEP = Math.max(1, Math.min(4, n)); update(); var sc = $('mode-buat'); if (sc) sc.scrollTop = 0; }
 function ivSteps(ok, nErr) {
@@ -2194,6 +2267,7 @@ function ivSteps(ok, nErr) {
   var one = ivOne(); document.body.classList.toggle('ivone', one);
   document.querySelectorAll('#mode-buat [data-ivstep]').forEach(function (f) { f.hidden = (!one && +f.dataset.ivstep !== IVSTEP) || (f.id === 'grpBap' && (p ? p.template : '') !== 'FAJARPUTERA') || (f.id === 'grpPs' && !(p && isMip())); });
   var c = CUR, sm = $('ivSum');
+  if (one) { sm.innerHTML = ivxSum(c, p, nErr); ivxPvBtn(); } else
   sm.innerHTML = c && p ? (c.progres !== undefined ? '<div>Progres<b>' + nfDot(c.progres) + '</b></div>' : '') + (c.umk ? '<div>− UM<b>' + nfDot(c.umk) + '</b></div>' : '') + '<div>DPP<b>' + nfDot(c.dpp) + '</b></div><div>+ PPN<b>' + nfDot(c.ppn) + '</b></div>' +
     (c.retensi && c.retPos === 'AKHIR' ? '<div>− Retensi ditahan<b>' + nfDot(c.retensi) + '</b></div>' : '') + '<div>− PPh<b>' + nfDot(c.pph) + '</b></div><div class="k">Kas diharapkan<b>' + nfDot((c.netto || 0) + (c.ppn || 0) - (c.pph || 0)) + '</b></div>' +
     (nErr ? '<div style="color:#B42318;font-weight:700;align-self:center">⛔ ' + plural(nErr, 'kesalahan') + '</div>' : '') : '';
@@ -2741,7 +2815,7 @@ function fitZoom() {
   var scale = z === 'fit' ? Math.min(1, (st.clientWidth - 44) / pg.offsetWidth) : +z;
   w.style.transform = 'scale(' + scale + ')'; w.style.height = (pg.offsetHeight * scale + 30) + 'px'; w.style.width = pg.offsetWidth + 'px';
 }
-function setDoc(doc) { DOC = doc; document.querySelectorAll('.tabs [data-doc]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.doc === doc); }); renderDocs(); }
+function setDoc(doc) { DOC = doc; if ($('ivPvPr')) $('ivPvPr').hidden = doc === 'fp'; document.querySelectorAll('.tabs [data-doc]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.doc === doc); }); renderDocs(); }
 
 /* ====================================================== cetak */
 function doPrint(which) {
@@ -3177,7 +3251,7 @@ function srBadge() { navBadges(); }
 function renderSuratList() {
   var L = (B && B.suratAlerts) || [];
   // v2.21 pelanggan terpilih: daftar diringkas jadi satu kotak + Ganti pelanggan; belum memilih: daftar lebar penuh (kolom kiri disembunyikan)
-  document.body.classList.toggle('sr-none', !SR);
+  document.body.classList.toggle('sr-none', !SR); document.body.classList.toggle('srox', srOx() && !!SR); if (srOx() && SR) srOxHead();
   var fs = $('srList').closest('fieldset'); if (fs) fs.hidden = !!SR;
   var sb = $('srSel'); if (!sb) { sb = document.createElement('div'); sb.id = 'srSel'; sb.className = 'sr-selbox'; $('srForm').parentNode.insertBefore(sb, $('srForm')); }
   var a0 = SR ? L.filter(function (a) { return a.pelanggan === SR.d.pelanggan; })[0] : null;
@@ -3197,7 +3271,7 @@ function openSurat(pel, npps) {
   call('apiSuratData', [pel], function (d) {
     var kontak = ''; try { kontak = localStorage.getItem('ar_sr_kontak') || ''; } catch (e) { }
     var mk = (B.roles || {}).PEMBUAT;
-    SR = { d: d, pick: {}, rek: {}, mode: null }; $('srNo').disabled = false; $('srModeBox').hidden = true;
+    SR = { d: d, pick: {}, rek: {}, info: {}, mode: null }; srOxBuild(); $('srNo').disabled = false; $('srModeBox').hidden = true;
     // bawaan: hanya invoice yang sudah waktunya disurati (bila tidak ada, semua — pengguna memutuskan)
     // v2.27 dari Kartu Piutang dengan proyek dicentang: hanya invoice proyek itu yang tercentang
     var inS = function (p) { return !npps || !npps.length || npps.indexOf(p.npp) >= 0; };
@@ -3209,16 +3283,111 @@ function openSurat(pel, npps) {
     var pb = $('srPic'); if (!pb) { pb = document.createElement('div'); pb.id = 'srPic'; pb.className = 'note'; pb.style.cssText = 'margin-top:6px;font-size:12px'; $('srKepada').parentNode.appendChild(pb); }
     pb.innerHTML = plc.pic_nama || plc.pic_email || plc.pic_telp ? '📇 PIC penagihan: <b>' + esc(plc.pic_nama || '—') + '</b>' + (plc.pic_jab ? ' (' + esc(plc.pic_jab) + ')' : '') + (plc.pic_email ? ' · ✉ <a href="mailto:' + esc(plc.pic_email) + '">' + esc(plc.pic_email) + '</a>' : '') + (plc.pic_telp ? ' · ☎ ' + esc(plc.pic_telp) : '') : '📇 PIC penagihan pelanggan ini belum diisi — lengkapi di Master Pelanggan › Kontak penagihan agar surat langsung ditujukan ke orang yang tepat.';
     $('srKontak').value = kontak || (mk ? mk.nama + ' (' + (mk.jabatan || 'AR Officer') + '), email … / telp …' : '');
-    $('srInv').innerHTML = d.projects.map(function (p) {
+    if (srOx()) srOxInv(); else $('srInv').innerHTML = d.projects.map(function (p) {
       return '<div style="margin:4px 0 2px;font-weight:600;font-size:12px">' + esc(p.npp) + ' · ' + esc(p.pekerjaan || p.singkat) + '</div>' + p.invoices.map(function (i) {
         var st = i.stage, info = !st.last ? 'belum ada surat → surat ke-1' : st.ke > 3 ? 'surat ke-3 sudah dikirim (' + st.last.nomor + ') → eskalasi' : (st.due ? '' : 'menunggu s.d. ' + tg(st.tunggu) + ' · ') + 'terakhir: surat ke-' + st.last.ke + ' ' + st.last.nomor + ' → surat ke-' + st.ke;
         return '<label><input type="checkbox" data-srinv="' + esc(i.nomor) + '"' + (SR.pick[i.nomor] ? ' checked' : '') + '><span>' + esc(short(i.nomor)) + ' · ' + esc(i.invke) + '<br><span style="color:var(--steel)">JT ' + esc(tg(i.jt)) + ' · lewat ' + i.lewat + ' hari · sisa Rp ' + nfDot(i.sisa) + '<br>' + esc(info) + '</span></span></label>';
       }).join('');
     }).join('');
     $('srRek').innerHTML = (B.rek || []).length ? B.rek.map(function (r) { return '<label><input type="checkbox" data-srrek="' + esc(r.label) + '"><span>' + esc(r.bank) + ' — ' + esc(r.no) + '</span></label>'; }).join('') : '<div class="note warn">Belum ada rekening bank penerima di sheet Parameter.</div>';
-    $('srHist').innerHTML = d.letters.length ? d.letters.slice().reverse().map(srLetterCard).join('') : '<div class="note">Belum ada.</div>';
+    $('srHist').innerHTML = srOx() ? srOxHist(d.letters) : d.letters.length ? d.letters.slice().reverse().map(srLetterCard).join('') : '<div class="note">Belum ada.</div>';
+    if (srOx()) srOxSoon();
     $('srForm').hidden = false; $('srStatus').textContent = ''; renderSuratList(); srPreview();
   }, function (e) { $('srStatus').innerHTML = '<span style="color:var(--red)">' + esc(e.message || e) + '</span>'; });
+}
+/* ===== v2.27 Surat Penagihan tampilan baru (tema Oracle, layar lebar): isian lebar penuh, ringkasan kanan, surat dibuka di jendela Pratinjau.
+   Elemen isian lama dipindah (bukan disalin) ke tata letak baru, jadi semua fungsi & id tetap sama. Tema LAMA tidak tersentuh. */
+function srOx() { return typeof orxOn === 'function' && orxOn() && !isPhone(); }
+function srOxBuild() {
+  if (!srOx() || $('srOxBox')) return;
+  var f = $('srForm'), box = document.createElement('div'); box.id = 'srOxBox'; box.className = 'srx';
+  var cell = function (id) { var d = document.createElement('div'); d.className = 'srx-c'; d.appendChild($(id)); return d; };
+  box.innerHTML = '<div class="srx-hd" id="srxHd"></div><div id="srxMode"></div>' +
+    '<div class="srx-sec"><h2>Informasi Surat</h2><small>nomor, tujuan, batas waktu</small></div>' +
+    '<div class="srx-grid"><div class="srx-f" id="srxF"></div><div class="srx-sum" id="srxSum"></div></div>' +
+    '<div class="srx-sec"><h2>Invoice Lewat Jatuh Tempo</h2><small>yang dicentang masuk tabel surat &amp; lampiran · bawaan: yang sudah waktunya disurati</small><span class="sp"></span><a href="#" data-srall="1">Pilih semua</a> · <a href="#" data-srall="0">Kosongkan</a></div><div id="srxInv"></div>' +
+    '<div class="srx-sec"><h2>Tagihan Akan Jatuh Tempo</h2><small id="srxSoonSub"></small></div><div id="srSoon"></div>' +
+    '<div class="srx-sec"><h2>Riwayat Surat</h2><small id="srxHistSub"></small></div><div id="srxHist"></div><div id="srxSt"></div>';
+  f.insertBefore(box, f.firstChild);
+  $('srxMode').appendChild($('srModeBox'));
+  var F = $('srxF'), L = function (t, top) { var l = document.createElement('label'); l.className = 'srx-l' + (top ? ' top' : ''); l.innerHTML = t; F.appendChild(l); };
+  var no = $('srNo').parentNode; no.classList.add('srx-c'); L('No. surat'); F.appendChild(no);
+  L('Tanggal surat'); F.appendChild(cell('srTgl'));
+  L('Batas waktu bayar'); F.appendChild(cell('srTg'));
+  L('Tanggal batas'); F.appendChild(cell('srTgD'));
+  L('Kepada', 1); var kp = cell('srKepada'); kp.classList.add('w3'); F.appendChild(kp);
+  var h = document.createElement('div'); h.className = 'srx-hint w3'; h.textContent = 'Satu baris per baris surat · jabatan & nama perusahaan otomatis tebal, alamat tidak'; F.appendChild(document.createElement('span')); F.appendChild(h);
+  L('Rekening'); var rk = cell('srRek'); rk.classList.add('w3'); F.appendChild(rk);
+  L('Kontak'); var kt = cell('srKontak'); kt.classList.add('w3'); F.appendChild(kt);
+  $('srxInv').appendChild($('srInv')); $('srxHist').appendChild($('srHist')); $('srxSt').appendChild($('srStatus'));
+  $('srxSum').appendChild($('srTgHint'));
+}
+function srOxHead() {
+  var hd = $('srxHd'); if (!hd || !SR) return;
+  var a0 = ((B && B.suratAlerts) || []).filter(function (a) { return a.pelanggan === SR.d.pelanggan; })[0];
+  var tag = a0 ? (a0.perlu ? '<span class="pill o">kirim surat ' + a0.ke + '</span>' : a0.eskalasi ? '<span class="pill o">eskalasi</span>' : '<span class="pill c">tunggu s.d. ' + esc(tg(a0.tunggu)) + '</span>') : '';
+  hd.innerHTML = '<div class="srx-t"><a href="#" id="srxBack">‹ Daftar Surat Penagihan</a><h1>Surat Penagihan · ' + esc(titleCase(SR.d.pelanggan)) + ' ' + tag + '</h1><p>' +
+    (a0 ? a0.n + ' invoice lewat jatuh tempo · sisa Rp ' + nfDot(a0.sisa) + ' · terlama ' + a0.maxLewat + ' hari' + (a0.terakhir ? ' · surat terakhir ke-' + a0.terakhir.ke + ' ' + esc(a0.terakhir.nomor) + ' (' + esc(tg(a0.terakhir.tgl)) + ')' : ' · belum pernah disurati') : 'Tidak ada invoice lewat jatuh tempo') + '</p></div>' +
+    '<span class="sp"></span><button type="button" class="btn" id="srxGanti">Ganti pelanggan</button><button type="button" class="btn" id="srxPrev">Pratinjau surat</button><span id="srxBtns"></span>';
+  var bt = $('srxBtns'); bt.appendChild($('btnSrPrint')); bt.appendChild($('btnSrSave'));
+  $('btnSrPrint').textContent = 'Cetak';
+  var back = function (e) { if (e) e.preventDefault(); SR = null; $('srForm').hidden = true; renderSuratList(); srPreview(); };
+  $('srxBack').onclick = back; $('srxGanti').onclick = back; $('srxPrev').onclick = srOxPrev;
+}
+/** tabel invoice lewat jatuh tempo (centang) per proyek */
+function srOxInv() {
+  var d = SR.d, tot = 0, n = 0;
+  var rows = d.projects.map(function (p) {
+    return '<tr class="g"><td></td><td colspan="5">' + esc(p.npp) + ' · ' + esc(p.pekerjaan || p.singkat) + '</td></tr>' + p.invoices.map(function (i) {
+      var st = i.stage, tah = !st.last ? '<span class="pill o">surat ke-1</span><small>belum pernah disurati</small>' : st.ke > 3 ? '<span class="pill o">eskalasi</span><small>surat ke-3 ' + esc(st.last.nomor) + ' sudah dikirim</small>' :
+        '<span class="pill ' + (st.due ? 'o' : 'c') + '">surat ke-' + st.ke + '</span><small>' + (st.due ? '' : 'menunggu s.d. ' + esc(tg(st.tunggu)) + ' · ') + 'terakhir ke-' + st.last.ke + ' · ' + esc(st.last.nomor) + ' · ' + esc(tg(st.last.tgl)) + '</small>';
+      return '<tr><td class="cb"><input type="checkbox" data-srinv="' + esc(i.nomor) + '"' + (SR.pick[i.nomor] ? ' checked' : '') + '></td><td>' + esc(short(i.nomor)) + ' · ' + esc(i.invke) + '</td><td>' + esc(tg(i.jt)) + '</td><td class="n red">' + i.lewat + ' hari</td><td class="n">' + nfDot(i.sisa) + '</td><td>' + tah + '</td></tr>';
+    }).join('');
+  }).join('');
+  $('srInv').innerHTML = '<table class="srx-t"><thead><tr><th class="cb"></th><th>Proyek / No. invoice</th><th>Jatuh tempo</th><th class="n">Lewat JT</th><th class="n">Sisa tagihan (Rp)</th><th>Tahap penagihan</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td></td><td colspan="3" id="srxInvTot">—</td><td class="n" id="srxInvSum">—</td><td></td></tr></tfoot></table>';
+}
+/** tabel tagihan akan jatuh tempo (informasi saja, bawaan tidak dicentang) */
+function srOxSoon() {
+  var L = SR.d.soon || [], hari = SR.d.infoHari || 14;
+  $('srxSoonSub').innerHTML = '≤ ' + hari + ' hari ke depan · <b>informasi saja</b> — tidak dihitung sebagai surat ke-1, tidak masuk total';
+  $('srSoon').innerHTML = L.length ? '<table class="srx-t"><thead><tr><th class="cb"></th><th>Proyek / No. invoice</th><th>Jatuh tempo</th><th class="n">Jatuh tempo dalam</th><th class="n">Sisa tagihan (Rp)</th></tr></thead><tbody>' + L.map(function (i) {
+    return '<tr><td class="cb"><input type="checkbox" data-srsoon="' + esc(i.nomor) + '"' + ((SR.info || {})[i.nomor] ? ' checked' : '') + '></td><td>' + esc(i.npp) + ' · ' + esc(i.pekerjaan || '') + '<small>' + esc(short(i.nomor)) + ' · ' + esc(i.invke) + '</small></td><td>' + esc(tg(i.jt)) + '</td><td class="n am">' + (i.dalam ? i.dalam + ' hari' : 'hari ini') + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; }).join('') + '</tbody></table>'
+    : '<div class="srx-none">Tidak ada tagihan pelanggan ini yang jatuh tempo dalam ' + hari + ' hari ke depan.</div>';
+}
+/** riwayat surat sebagai tabel; tombol tindakan sama dengan kartu lama */
+function srOxHist(L) {
+  $('srxHistSub').textContent = L.length ? L.length + ' surat' : '';
+  if (!L.length) return '<div class="srx-none">Belum ada surat ke pelanggan ini.</div>';
+  return '<table class="srx-t"><thead><tr><th>Surat</th><th>Tanggal</th><th class="n">Nilai (Rp)</th><th>Status</th><th>Keterangan &amp; tindakan</th></tr></thead><tbody>' + L.slice().reverse().map(function (l) {
+    var c = srLetterCard(l), act = (c.match(/<div class="inline"[\s\S]*<\/div>(?=<\/div>$)/) || [''])[0], meta = [];
+    if (l.tanggap_tgl) meta.push('Tanggapan ' + esc(tg(l.tanggap_tgl)) + ' (' + esc(l.tanggap_jenis) + '): ' + esc(l.tanggap_isi) + (l.janji ? ' · <b>janji bayar ' + esc(tg(l.janji)) + '</b>' : ''));
+    if (l.tutup) meta.push((l.status === 'DIBATALKAN' ? 'Dibatalkan: ' + esc(String(l.tutup).replace(/^SURAT BATAL \(tidak jadi dikirim\):\s*/i, '')) : 'Ditutup: ' + esc(l.tutup)) + ' · ' + esc(l.tutup_oleh));
+    else if (/^DIBUKA LAGI/.test(l.tutup_oleh || '')) meta.push(esc(l.tutup_oleh));
+    if (l.ganti) meta.push('Diganti dengan surat <b>' + esc(l.ganti) + '</b>'); if (l.menggantikan) meta.push('Menggantikan ' + esc(l.menggantikan)); if (l.rev_ket) meta.push('Revisi: ' + esc(l.rev_ket));
+    if (l.info) meta.push('Info akan jatuh tempo: ' + esc(l.info.split(/\s*;\s*/).map(short).join(', ')));
+    return '<tr><td><b>ke-' + l.ke + ' · ' + esc(l.nomor) + (l.rev ? ' Rev.' + l.rev : '') + '</b>' + (l.link ? ' · <a target="_blank" href="' + esc(l.link) + '">PDF</a>' : '') + '</td><td>' + esc(tg(l.tgl)) + (l.tenggat ? '<small>batas ' + esc(tg(l.tenggat)) + '</small>' : '') + '</td><td class="n">' + nfDot(l.sisa) + (l.sisaKini !== l.sisa && l.status !== 'DITUTUP' && l.status !== 'DIBATALKAN' ? '<small>sisa kini ' + nfDot(l.sisaKini) + '</small>' : '') + '</td><td><span class="pill ' + (SR_PILL[l.status] || '') + '">' + esc(String(l.status).toLowerCase()) + '</span></td><td>' + (meta.length ? '<div class="srx-meta">' + meta.join('<br>') + '</div>' : '') + act + '</td></tr>';
+  }).join('') + '</tbody></table>';
+}
+/** ringkasan kanan: surat ke-, invoice & sisa terpilih, akan JT, halaman, saran batas waktu */
+function srOxSum(o, mx) {
+  var s = $('srxSum'); if (!s) return; var hint = $('srTgHint');
+  var soon = o.soon || [], st = soon.reduce(function (t, i) { return t + i.sisa; }, 0), r = function (k, v, sm, cls) { return '<div class="r' + (cls ? ' ' + cls : '') + '"><span>' + k + (sm ? '<small>' + sm + '</small>' : '') + '</span><b>' + v + '</b></div>'; };
+  var html = r('Surat ke-', o.ke + (o.rujukan.length ? ' · merujuk ' + esc(o.rujukan.map(function (c) { return E.suratNoUrut(c.nomor, B.params.SURAT_NOMOR_FORMAT) || c.nomor; }).join(', ')) : ''), o.eskalasi ? 'sebagian invoice sudah lewat surat ke-3 — pertimbangkan eskalasi' : '') +
+    r('Invoice lewat JT dipilih', o.all.length) + r('Sisa tagihan lewat JT', nfDot(o.total)) + r('Akan jatuh tempo (info)', soon.length ? soon.length + ' · ' + nfDot(st) : '—', '', soon.length ? 'am' : '') +
+    r('Halaman', o.all.length ? SR.pages || '—' : '—', 'surat + lampiran rincian', 't') +
+    (o.all.length ? r('Saran batas waktu', mx >= 7 ? '3 hari' : '7 hari', mx >= 7 ? 'ada invoice lewat ' + mx + ' hari' : 'invoice baru jatuh tempo') : '') + r('Batas waktu dipakai', o.tenggat ? esc(tglIndo(o.tenggat)) : 'tanpa batas waktu');
+  s.innerHTML = html; if (hint) { hint.hidden = true; s.appendChild(hint); }
+  var tt = $('srxInvTot'), ts = $('srxInvSum'); if (tt) tt.textContent = 'Total ' + o.all.length + ' invoice dipilih (termasuk PPN)'; if (ts) ts.textContent = nfDot(o.total);
+}
+/** jendela pratinjau surat (sama dengan PDF yang disimpan) */
+function srOxPrev() {
+  var o = srState(); if (!o || !o.all.length) return toast('Centang minimal satu invoice.');
+  if (!SR.html) srPreview();
+  var ov = $('bgPrev'); if (!ov) { ov = document.createElement('div'); ov.id = 'bgPrev'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="bgp-bar"><b>Pratinjau surat · ke-' + o.ke + ' · ' + (SR.pages || 1) + ' halaman (surat + lampiran)</b><span>' + (o.nomor ? esc(o.nomor) : 'nomor diisi di Informasi Surat') + ' · tampilan sama dengan PDF yang disimpan</span><i></i><button class="btn" type="button" id="bgPrevX">Tutup</button><button class="btn" type="button" id="srxPvPr">Cetak</button><button class="btn primary" type="button" id="srxPvSv">Simpan PDF ke Drive &amp; catat surat</button></div><div class="bgp-pg srx-pg">' + SR.html + '</div>';
+  ov.hidden = false; ov.scrollTop = 0;
+  $('bgPrevX').onclick = function () { ov.hidden = true; }; ov.onclick = function (e) { if (e.target === ov) ov.hidden = true; };
+  $('srxPvPr').onclick = function () { ov.hidden = true; srPrint(); }; $('srxPvSv').onclick = function () { ov.hidden = true; srSave(); };
 }
 var SR_PILL = { 'SELESAI – LUNAS': 'l', 'DITUTUP': '', 'DIGANTI': '', 'DIBATALKAN': '', 'SEBAGIAN DIBAYAR': 'c', 'DITANGGAPI': 'c', 'MENUNGGU TANGGAPAN': 'o' };
 /** v2.27 baris "Kepada" yang dicetak tebal: sampai baris nama perusahaan (jabatan + nama); alamat tidak pernah tebal. Bila nama perusahaan tidak dikenali → dua baris pertama seperti sebelumnya */
@@ -3282,6 +3451,8 @@ function srStartMode(type, nomor) {
   var keys = String(l.invoices || '').split(/\s*;\s*/).map(E.normInv);
   Object.keys(SR.pick).forEach(function (k) { SR.pick[k] = keys.indexOf(E.normInv(k)) >= 0; });
   document.querySelectorAll('#srInv [data-srinv]').forEach(function (c) { c.checked = !!SR.pick[c.dataset.srinv]; });
+  var ik = String(l.info || '').split(/\s*;\s*/).filter(String).map(E.normInv); SR.info = {}; (SR.d.soon || []).forEach(function (i) { if (ik.indexOf(E.normInv(i.nomor)) >= 0) SR.info[i.nomor] = true; });
+  document.querySelectorAll('#srSoon [data-srsoon]').forEach(function (c) { c.checked = !!SR.info[c.dataset.srsoon]; });
   $('srModeBox').hidden = false;
   $('srModeBox').innerHTML = (type === 'revisi' ? '<b>Merevisi surat ' + esc(l.nomor) + '</b> (belum dikirim) — nomor tetap, dicatat sebagai Rev.' + ((l.rev || 0) + 1) + '; PDF lama pindah ke "Revisi lama".'
     : '<b>Surat pengganti untuk ' + esc(l.nomor) + '</b> (sudah diterima pelanggan) — nomor baru ' + esc(srNomor(urut, $('srTgl').value)) + '; surat lama ditandai DIGANTI, invoice tetap tertagih.') +
@@ -3308,7 +3479,9 @@ function srState() {
     rek: (B.rek || []).filter(function (r) { return SR.rek[r.label]; }), kontak: $('srKontak').value.trim(), projects: projects, all: all,
     total: all.reduce(function (t, i) { return t + i.sisa; }, 0), kas: all.reduce(function (t, i) { return t + i.kas; }, 0), nama: titleCase(SR.d.nama),
     ke: ke, rujukan: rujukan, campur: all.some(function (i) { return (i.stage.ke || 1) < ke; }), ditanggapi: rujukan.some(function (c) { return c.tanggap; }), eskalasi: all.some(function (i) { return i.stage.ke > 3; }),
-    maxLewat: all.reduce(function (m, i) { return Math.max(m, i.lewat); }, 0) };
+    maxLewat: all.reduce(function (m, i) { return Math.max(m, i.lewat); }, 0),
+    // v2.27 tagihan akan jatuh tempo yang dicentang (informasi saja, tidak masuk total)
+    soon: (SR.d.soon || []).filter(function (i) { return (SR.info || {})[i.nomor]; }).map(function (i) { var x = Object.assign({}, i); x.dalam = Math.max(0, srDays(i.jt, tgl)); return x; }) };
 }
 var SR_ANGKA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'];
 /** nomor surat lengkap dari angka yang diketik: format Parameter SURAT_NOMOR_FORMAT (bawaan KU.03.03/WB-4C.{no}/{tahun}) */
@@ -3338,6 +3511,14 @@ function srBlocksSurat(o) {
       return '<tr><td class="c">' + n + '.</td><td><b>' + esc(p.npp) + ' · ' + esc(p.pekerjaan || p.singkat) + '</b>' + (p.kontrak ? '<br><span class="sm">' + esc(p.kontrak) + (p.tgl_kontrak ? ' tgl ' + esc(tglIndo(p.tgl_kontrak)) : '') + '</span>' : '') + '</td><td class="c">' + p.invoices.length + '</td><td class="c red">' + mx + '</td><td class="n">' + nfDot(sub) + '</td></tr>'; })
       .concat(['<tr class="tot"><td colspan="4">Total sisa tagihan — ' + o.all.length + ' invoice (termasuk PPN)</td><td class="n">' + nfDot(o.total) + '</td></tr>']) } });
   P('<p>Terbilang: <i><b>' + esc(E.terbilang(Math.round(o.total))) + ' Rupiah</b></i>. Rincian per invoice (nomor invoice dan faktur pajak, DPP, PPN, pembayaran yang sudah diterima, tanggal ' + (o.all.some(function (i) { return i.basisTT; }) ? 'tanda terima' : 'penerimaan dokumen') + ', dan jatuh tempo) terdapat pada lampiran.</p>');
+  if (o.soon && o.soon.length) {
+    var sn = 0, sTot = o.soon.reduce(function (t, i) { return t + i.sisa; }, 0);
+    P('<p>Selain itu, sebagai informasi, terdapat tagihan yang akan jatuh tempo dalam waktu dekat sebagai berikut:</p>', true);
+    L.push({ t: { cls: 'st', head: '<tr><th style="width:8mm">No</th><th>Proyek / Nomor Invoice</th><th style="width:22mm">Jatuh Tempo</th><th style="width:30mm">Sisa Tagihan (Rp)</th></tr>',
+      rows: o.soon.map(function (i) { sn++; return '<tr><td class="c">' + sn + '.</td><td><b>' + esc(i.npp) + ' · ' + esc(i.pekerjaan || i.invke) + '</b><br><span class="sm">' + esc(i.nomor) + ' · ' + esc(i.invke) + '</span></td><td class="c">' + tg(i.jt) + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; })
+        .concat(o.soon.length > 1 ? ['<tr class="tot"><td colspan="3">Jumlah tagihan yang akan jatuh tempo (termasuk PPN)</td><td class="n">' + nfDot(sTot) + '</td></tr>'] : []) } });
+    P('<p>Mohon tagihan tersebut juga dapat dijadwalkan pembayarannya pada tanggal jatuh tempo.</p>');
+  }
   var kepadaRek = o.rek.length ? ' ke ' + (o.rek.length > 1 ? 'salah satu rekening' : 'rekening') + ' berikut:' : '.', batas = o.tenggat ? ' <b>selambat-lambatnya tanggal ' + esc(tglIndo(o.tenggat)) + '</b>' : '';
   if (o.ke === 2) P('<p>Kami kembali memohon pembayaran tersebut dapat ' + (o.tenggat ? 'direalisasikan' + batas : 'segera direalisasikan') + kepadaRek + '</p>', !!o.rek.length);
   else if (o.ke === 3) P('<p>Mengingat tagihan tersebut telah melewati jatuh tempo hingga <b>' + o.maxLewat + ' hari</b>, kami memohon penyelesaian pembayaran' + (batas || ' dalam waktu sesegera mungkin') + kepadaRek + '</p>', !!o.rek.length);
@@ -3372,7 +3553,14 @@ function srBlocksLampiran(o) {
   L.push({ h: '<p class="nt">Nilai tagihan = DPP + PPN' + (o.all.some(function (i) { return i.ret > 0; }) ? ' − retensi yang ditahan' : '') + ', sesuai invoice dan faktur pajak. Sisa tagihan = nilai tagihan − pembayaran yang sudah kami terima.</p>' });
   L.push({ h: '<p class="sec">B. Riwayat dokumen &amp; jatuh tempo</p>', next: true });
   L.push({ t: { cls: 'st lt', head: '<tr><th style="width:8mm">No</th><th style="width:36mm">Nomor Invoice</th><th>Tgl Invoice</th><th>Tgl ' + (o.all.some(function (i) { return i.basisTT; }) ? 'Tanda Terima' : 'Diterima Pelanggan') + '</th><th>TOP (hari)</th><th>Jatuh Tempo</th><th>Lewat JT (hari)</th></tr>', rows: Bt } });
-  L.push({ h: '<p class="sec">C. Dokumen pendukung yang telah kami sampaikan</p><ol class="sm"><li>Invoice dan kuitansi (nomor sesuai tabel di atas);</li><li>Faktur Pajak Keluaran (nomor sesuai tabel A);</li><li>Berita Acara Kemajuan Pekerjaan / Berita Acara Pembayaran;</li><li>Tanda terima dokumen tagihan (tanggal sesuai tabel B).</li></ol>' +
+  var sx = o.soon && o.soon.length;
+  if (sx) {
+    var q = 0;
+    L.push({ h: '<p class="sec">C. Tagihan yang akan jatuh tempo (informasi)</p>', next: true });
+    L.push({ t: { cls: 'st lt', head: '<tr><th style="width:8mm">No</th><th style="width:36mm">Nomor Invoice</th><th style="width:26mm">No. Faktur Pajak</th><th>Tgl Invoice</th><th>Jatuh Tempo</th><th style="width:22mm">Nilai Tagihan</th><th style="width:22mm">Sisa Tagihan</th></tr>',
+      rows: o.soon.map(function (i) { q++; return '<tr><td class="c">' + q + '.</td><td>' + esc(i.nomor) + '<br><span class="sm">' + esc(i.npp) + '</span></td><td class="c fp">' + esc(i.no_fp ? E.fpFmt(i.no_fp) || i.no_fp : '-') + '</td><td class="c">' + tg(i.tgl) + '</td><td class="c">' + tg(i.jt) + '</td><td class="n">' + nfDot(i.tagihan) + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; }) } });
+  }
+  L.push({ h: '<p class="sec">' + (sx ? 'D' : 'C') + '. Dokumen pendukung yang telah kami sampaikan</p><ol class="sm"><li>Invoice dan kuitansi (nomor sesuai tabel di atas);</li><li>Faktur Pajak Keluaran (nomor sesuai tabel A);</li><li>Berita Acara Kemajuan Pekerjaan / Berita Acara Pembayaran;</li><li>Tanda terima dokumen tagihan (tanggal sesuai tabel B).</li></ol>' +
     '<p class="nt" style="margin-top:3mm">Apabila terdapat perbedaan data dengan catatan Saudara, mohon dapat dikonfirmasi kepada kami agar dapat segera direkonsiliasi.</p>' });
   return L;
 }
@@ -3426,11 +3614,12 @@ function srPreview() {
   $('btnSrSave').disabled = $('btnSrPrint').disabled = !(o && o.all.length);
   if ($('srNoFull')) $('srNoFull').textContent = o && o.nomor ? 'Nomor lengkap: ' + o.nomor : 'Ketik nomor urut saja, mis. 032';
   if (!o) { srEmpty(); return; }
-  if (!o.all.length) { w.style.transform = ''; w.innerHTML = '<div class="empty">Centang minimal satu invoice.</div>'; return; }
+  if (!o.all.length) { if (srOx() && document.body.classList.contains('srox')) { if ($('srxPrev')) $('srxPrev').disabled = true; srOxSum(o, 0); $('srStatus').innerHTML = '<span style="color:var(--red)">Centang minimal satu invoice lewat jatuh tempo.</span>'; return; } w.style.transform = ''; w.innerHTML = '<div class="empty">Centang minimal satu invoice.</div>'; return; }
   // saran tenggat (tidak otomatis dipakai): ≥ 7 hari lewat JT → 3 hari, baru jatuh tempo → 7 hari
   var mx = Math.max.apply(null, o.all.map(function (i) { return i.lewat; }));
   $('srTgHint').textContent = 'Surat ke-' + o.ke + (o.eskalasi ? ' (sebagian invoice sudah melewati surat ke-3 — pertimbangkan eskalasi ke manajemen)' : '') + ' · Saran batas waktu: ' + (mx >= 7 ? '3 hari (ada invoice lewat ' + mx + ' hari)' : '7 hari (invoice baru jatuh tempo)') + (o.tenggat ? ' · dipakai: ' + tglIndo(o.tenggat) : ' · saat ini tanpa batas waktu');
   var r = srLayout(o);
+  if (srOx() && document.body.classList.contains('srox')) { SR.html = r.html; SR.pages = r.n; srOxSum(o, mx); $('srStatus').textContent = ''; if ($('srxPrev')) $('srxPrev').disabled = false; return; }
   w.innerHTML = '<div class="stackwrap">' + r.html + '</div>'; fitZoom();
   $('srStatus').textContent = r.n + ' halaman (surat + lampiran).';
 }
@@ -3450,7 +3639,7 @@ function srSave(alasan) {
   makePdf(srHtml(), name, { plain: true }).then(function (b64) {
     $('srStatus').textContent = 'Menyimpan ke Google Drive dan mencatat surat…';
     call('apiSuratSimpan', [{ pelanggan: SR.d.pelanggan, mode: o.mode, asal: SR.mode ? SR.mode.asal.nomor : '', alasan: alasan || '', ke: o.ke, nomor: o.nomor, tgl: o.tgl, tenggat: o.tenggat, kepada: o.kepada.join(' / '), rekening: o.rek.map(function (r) { return r.label; }), kontak: o.kontak,
-      invoices: o.all.map(function (i) { return i.nomor; }), b64: b64 }], function (r) {
+      invoices: o.all.map(function (i) { return i.nomor; }), info: (o.soon || []).map(function (i) { return i.nomor; }), b64: b64 }], function (r) {
       $('srStatus').innerHTML = 'Surat tersimpan di folder <b>' + esc(r.folder) + '</b>: <a target="_blank" href="' + esc(r.url) + '">' + esc(r.name) + '</a>';
       toast(r.mode === 'revisi' ? 'Revisi Rev.' + r.rev + ' surat ' + o.nomor + ' tersimpan.' : r.mode === 'ganti' ? 'Surat pengganti ' + o.nomor + ' tercatat.' : 'Surat ke-' + r.ke + ' ' + o.nomor + ' tercatat.'); var pel = SR.d.pelanggan;
       refreshAll(function () { renderSuratList(); openSurat(pel); });
@@ -3462,6 +3651,9 @@ function bindSurat() {
   $('srHist').onclick = function (e) { var t = e.target; if (t.dataset.srtgp) srTanggapan(t.dataset.srtgp); if (t.dataset.srttp) srTutup(t.dataset.srttp); if (t.dataset.srbtl) srBatal(t.dataset.srbtl); if (t.dataset.srbuka) srBuka(t.dataset.srbuka); if (t.dataset.srrev) srStartMode('revisi', t.dataset.srrev); if (t.dataset.srgnt) srStartMode('ganti', t.dataset.srgnt); };
   $('btnSrSave').onclick = function () { srSave(); };
   $('srInv').onchange = function (e) { var t = e.target; if (t.dataset.srinv) { SR.pick[t.dataset.srinv] = t.checked; srPreview(); } };
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.dataset && t.dataset.srsoon && SR) { SR.info = SR.info || {}; SR.info[t.dataset.srsoon] = t.checked; srPreview(); } });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-srall]'); if (!t || !SR) return; e.preventDefault(); var on = t.dataset.srall === '1';
+    document.querySelectorAll('#srInv [data-srinv]').forEach(function (c) { c.checked = on; SR.pick[c.dataset.srinv] = on; }); srPreview(); });
   $('srRek').onchange = function (e) { var t = e.target; if (t.dataset.srrek) { SR.rek[t.dataset.srrek] = t.checked; srPreview(); } };
   $('srTg').onchange = function () { $('srTgD').disabled = this.value !== 'tgl'; if (this.value === 'tgl' && !$('srTgD').value) $('srTgD').value = E.addDays($('srTgl').value || B.today, 3); srPreview(); };
   var t = null, deb = function () { clearTimeout(t); t = setTimeout(srPreview, 300); };
@@ -3477,7 +3669,7 @@ function setMode(m) {
   if (m === 'tbayar' && MODE !== 'tbayar' && typeof LP !== 'undefined') LP.pay.tv = '';
   if (m === 'bal' && MODE !== 'bal' && typeof CU !== 'undefined') CU.tv = '';
   if (m === 'kp' && MODE !== 'kp' && typeof KP !== 'undefined') { if (!KP.toCard) { KP.view = 'list'; KP.tv = ''; } KP.toCard = false; }
-  MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar'); document.body.classList.toggle('buatw', m === 'buat');
+  MODE = m; document.body.setAttribute('data-m', m); document.body.classList.remove('m-view', 'm-doc'); document.body.classList.toggle('payw', m === 'bayar'); document.body.classList.toggle('buatw', m === 'buat'); document.body.classList.toggle('srox', m === 'surat' && !!SR && srOx()); if (m !== 'buat') document.body.classList.remove('ivpv');
   document.body.classList.toggle('full', m === 'dok' || m === 'dashboard' || m === 'plan' || m === 'exec' || m === 'close' || m === 'md' || m === 'bal' || m === 'lim' || m === 'kp' || m === 'bg' || m === 'fp' || m === 'fpm' || m === 'tt' || m === 'buka' || m === 'tbayar' || m === 'ho'); $('fpWrap').hidden = m !== 'fp'; $('fpmWrap').hidden = m !== 'fpm'; $('ttWrap').hidden = m !== 'tt'; $('lstWrap').hidden = ['buka', 'tbayar', 'ho'].indexOf(m) < 0; $('custWrap').hidden = m !== 'bal' && m !== 'lim'; $('kpWrap').hidden = m !== 'kp'; $('bgWrap').hidden = m !== 'bg'; $('ovWrap').hidden = m !== 'dashboard'; $('planWrap').hidden = m !== 'plan'; $('execWrap').hidden = m !== 'exec'; $('closeWrap').hidden = m !== 'close'; $('dokWrap').hidden = m !== 'dok'; $('mdWrap').hidden = m !== 'md';
   if (m === 'setuju' && orxOn()) document.body.classList.add('full'); $('apWrap').hidden = !(m === 'setuju' && orxOn()); // v2.25 Persetujuan gaya Oracle: satu halaman daftar
   $('kpiBar').hidden = m !== 'setuju' || orxOn();
@@ -9396,9 +9588,10 @@ function oxTasks() {
     h += '<h5>' + esc(n.t) + '</h5>' + n.items.map(function (it) { return '<a data-oxgo="' + esc(it[0]) + '">' + esc(it[2]) + '</a>'; }).join(''); });
   return h + (lain.length ? '<h5>Lainnya</h5>' + lain.map(function (x) { return '<a data-oxgo="' + esc(x[0]) + '">' + esc(x[1]) + '</a>'; }).join('') : '') + '</div>';
 }
-/* v2.23 Buat Invoice satu halaman: tombol sembunyikan/tampilkan pratinjau, & ganti tata letak bila lebar layar melewati batas */
+/* v2.23 Buat Invoice satu halaman: tombol sembunyikan/tampilkan pratinjau, & ganti tata letak bila lebar layar melewati batas
+   v2.27 (tema Oracle): isian lebar penuh + ringkasan kanan; pratinjau dokumen dibuka sebagai jendela besar (main ditampilkan menutupi layar) */
 (function () {
-  var b = $('btnPrevTg'); if (b) b.onclick = function () { var on = document.body.classList.toggle('ivnoprev'); b.textContent = on ? 'Tampilkan pratinjau' : 'Sembunyikan pratinjau'; if (!on) try { fitZoom(); } catch (e) { } };
+  var b = $('btnPrevTg'); if (b) b.onclick = function () { if (document.body.classList.contains('ivone')) { ivxPv(true); return; } var on = document.body.classList.toggle('ivnoprev'); b.textContent = on ? 'Tampilkan pratinjau' : 'Sembunyikan pratinjau'; if (!on) try { fitZoom(); } catch (e) { } };
   window.addEventListener('resize', function () { if (document.body.classList.contains('buatw') && ivOne() !== document.body.classList.contains('ivone')) try { update(); } catch (e) { } });
 })();
 /** v2.23 Catat Penerimaan gaya Oracle (layar ≥ 1000 px): tombol Simpan pindah ke kanan atas judul, jenis penerimaan jadi tab */

@@ -1792,6 +1792,10 @@ function apiSuratSimpan(m) {
     total += ok[n].sisa; ke = Math.max(ke, Math.min(3, ok[n].stage.ke || 1));
     (ok[n].stage.chain || []).forEach(function (c) { ruj[c.nomor] = c; });
   });
+  // v2.27 tagihan akan jatuh tempo yang ikut disebut (informasi) — diperiksa ulang, dicatat setelah pemisah di kolom INVOICE, tidak mengubah tahap surat
+  var soonOk = {}; (d.soon || []).forEach(function (i) { soonOk[ENGINE.normInv(i.nomor)] = i; });
+  var info = (m.info || []).map(function (x) { return ENGINE.normInv(x); }).filter(function (n, ix, A) { return A.indexOf(n) === ix && list.indexOf(n) < 0; });
+  info.forEach(function (n) { if (!soonOk[n]) throw new Error('Invoice ' + n + ' tidak termasuk tagihan yang akan jatuh tempo milik ' + d.nama + '. Muat ulang aplikasi.'); });
   var rujukan = Object.keys(ruj).map(function (k) { return ruj[k]; }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : 1; }).map(function (c) { return c.nomor + ' (' + c.tgl + ')'; }).join('; ');
   // revisi / pengganti tetap di tingkat surat asal (tidak naik ke surat berikutnya) dan merujuk surat yang sama
   if (asal) { ke = asal.ke; rujukan = asal.rujukan; }
@@ -1799,7 +1803,7 @@ function apiSuratSimpan(m) {
   var base = 'Surat Penagihan_' + d.nama + '_' + nomor, rev = mode === 'revisi' ? (asal.rev || 0) + 1 : 0;
   // revisi: PDF lama (awalan nama sama) dipindah ke subfolder "Revisi lama"
   var ar = apiArchive('SURAT', nomor, { b64: m.b64, name: base + (rev ? ' Rev.' + rev : ''), month: tgl.slice(0, 7), prefix: mode === 'revisi' ? base.replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim() : '' });
-  var rec = { nomor: nomor, tgl: tgl, pelanggan: d.pelanggan, invoices: list.join('; '), sisa: Math.round(total), tenggat: tenggat, kepada: String(m.kepada || '').slice(0, 500),
+  var rec = { nomor: nomor, tgl: tgl, pelanggan: d.pelanggan, invoices: list.join('; ') + (info.length ? ENGINE.SURAT_INFO_SEP + info.join('; ') : ''), sisa: Math.round(total), tenggat: tenggat, kepada: String(m.kepada || '').slice(0, 500),
     rekening: (m.rekening || []).join('; '), kontak: String(m.kontak || '').slice(0, 300), oleh: a.email, waktu: arNow_(), link: ar.url, ke: ke, rujukan: rujukan };
   if (mode === 'revisi') {
     rec.rev = rev; rec.rev_ket = ((asal.rev_ket ? asal.rev_ket + ' · ' : '') + 'Rev.' + rev + ' ' + arNow_() + ' ' + a.email + ': ' + alasan).slice(0, 2000);

@@ -885,7 +885,7 @@ var ENGINE = (function () {
     var ctx = { params: params, today: today, M: M, invs: invs.filter(function (i) { return !i._skip; }), pays: pays.filter(function (p) { return !p._skip; }),
       surat: rowsToObjects(input.surat || [], SURAT.cols, SURAT.firstRow).filter(function (r) { return !r._empty && S(r.nomor); }).map(function (r) {
         r.tgl = D(r.tgl); r.tenggat = D(r.tenggat); r.tanggap_tgl = D(r.tanggap_tgl); r.janji = D(r.janji); r.pelanggan = U(r.pelanggan); r.ke = N(r.ke) || 1;
-        r._inv = S(r.invoices).split(/\s*;\s*/).filter(String).map(normInv); r._void = suratVoid(r); return r; }),
+        var ip = suratInvParts(r.invoices); r._inv = ip.inv.map(normInv); r._info = ip.info; r._void = suratVoid(r); return r; }),
       _input: input, issues: issues, sel: input.selectors || {}, appr: appr, latest: latest, payGroups: payGroups, valMap: valMap, valDec: VI.byRef, valFirst: VI.first, tag: tagRows, tagSkip: tagSkip, notes: notes, lk: lk, rkl: rkl,
       arsipRefs: {}, paysRev: revRows };
     (input.arsipKeys || []).forEach(function (k) { if (k) ctx.arsipRefs[S(k)] = 1; }); // baris yang sudah dipindah ke sheet Arsip Data Lama
@@ -3312,6 +3312,11 @@ var ENGINE = (function () {
   /** invoice yang lewat jatuh tempo per hari ini dan masih bersisa (invoice tanpa jatuh tempo — belum submit / tanda terima — tidak ikut) */
   /** v2.27: surat dibatalkan (tidak jadi dikirim) — tetap tercatat di log, tetapi tidak dihitung sebagai surat: invoice kembali ke tahap sebelumnya */
   var SURAT_BATAL_TAG = 'SURAT BATAL';
+  /** v2.27: invoice akan jatuh tempo yang ikut disebut di surat (informasi saja) dicatat di kolom INVOICE setelah pemisah ini — tidak dihitung sebagai tahap surat */
+  var SURAT_INFO_SEP = ' || INFO AKAN JATUH TEMPO: ';
+  function suratInvParts(x) { var t = S(x), k = t.indexOf('||'), sp = function (v) { return v.split(/\s*;\s*/).map(S).filter(String); };
+    return { inv: sp(k < 0 ? t : t.slice(0, k)), info: k < 0 ? [] : sp(t.slice(k + 2).replace(/^\s*INFO AKAN JATUH TEMPO\s*:\s*/i, '')) }; }
+  function suratInfoHari(ctx) { var n = N(ctx.params.SURAT_INFO_HARI); return n > 0 ? n : 14; }
   function suratVoid(r) { return S(r.tutup).toUpperCase().indexOf(SURAT_BATAL_TAG) === 0; }
   function suratOverdue(i, today) {
     var r = i._res, a = i._a;
@@ -3378,14 +3383,22 @@ var ENGINE = (function () {
       }
       var it = suratItem(i, today); it.stage = st; groups[i.npp].invoices.push(it);
     });
+    // v2.27 tagihan yang akan jatuh tempo (≤ SURAT_INFO_HARI hari) — informasi di surat, dipilih manual
+    var hari = suratInfoHari(ctx), soon = [];
+    ctx.invs.forEach(function (i) {
+      var r = i._res, a = i._a; if (U(i.pelanggan) !== key || i._batal || r.closed || !r.jt || r.jt < today || (a.netto + a.ppn - r.diterima) <= 1) return;
+      var dd = diffDays(r.jt, today); if (dd > hari) return;
+      var pro = ctx.M.pro[i.npp] || {}, it = suratItem(i, today); it.dalam = dd; it.pekerjaan = S(pro.pekerjaan) || S(pro.nama_pe) || S(pro.singkat); soon.push(it);
+    });
+    soon.sort(function (a, b) { return a.jt < b.jt ? -1 : a.jt > b.jt ? 1 : (a.nomor < b.nomor ? -1 : 1); });
     var projects = order.sort().map(function (n) { var g = groups[n]; g.invoices.sort(function (a, b) { return a.jt < b.jt ? -1 : a.jt > b.jt ? 1 : (a.nomor < b.nomor ? -1 : 1); }); return g; });
     var letters = ctx.surat.filter(function (r) { return r.pelanggan === key; }).map(function (r) {
       var st = suratStatus(ctx, r);
-      return { nomor: S(r.nomor), tgl: r.tgl, ke: r.ke, tenggat: r.tenggat, invoices: S(r.invoices), sisa: N(r.sisa), sisaKini: st.sisaKini, status: st.status, aktif: st.aktif, link: S(r.link),
+      return { nomor: S(r.nomor), tgl: r.tgl, ke: r.ke, tenggat: r.tenggat, invoices: suratInvParts(r.invoices).inv.join('; '), info: r._info.join('; '), sisa: N(r.sisa), sisaKini: st.sisaKini, status: st.status, aktif: st.aktif, link: S(r.link),
         tanggap_tgl: r.tanggap_tgl, tanggap_jenis: S(r.tanggap_jenis), tanggap_isi: S(r.tanggap_isi), janji: r.janji, tutup: S(r.tutup), tutup_oleh: S(r.tutup_oleh), rujukan: S(r.rujukan),
         kepada: S(r.kepada), kontak: S(r.kontak), rekening: S(r.rekening), rev: N(r.rev), rev_ket: S(r.rev_ket), menggantikan: S(r.menggantikan), ganti: S(r.ganti) };
     });
-    return { today: today, pelanggan: key, nama: P ? (S(P.inv) || P.nama) : key, alamat: P ? [P.a1, P.a2, P.a3].map(S).filter(String) : [], projects: projects, letters: letters };
+    return { today: today, pelanggan: key, nama: P ? (S(P.inv) || P.nama) : key, alamat: P ? [P.a1, P.a2, P.a3].map(S).filter(String) : [], projects: projects, soon: soon, infoHari: hari, letters: letters };
   }
   /** alert per pelanggan: invoice lewat JT yang sudah waktunya disurati (surat ke-1, ke-2, ke-3) atau perlu eskalasi setelah surat ke-3 */
   function suratAlerts(ctx) {
@@ -3578,7 +3591,7 @@ var ENGINE = (function () {
   }
 
   return {
-    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
+    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, SURAT_INFO_SEP: SURAT_INFO_SEP, suratInvParts: suratInvParts, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
     MONTHS: MONTHS, CKPN_DEFAULT: CKPN_DEFAULT, kontrakAt: kontrakAt,
     compute: compute, calcInvoice: calcInvoice, kontrakStatus: kontrakStatus, addMonths: addMonths, umRetRows: umRetRows, kpFp: kpFp, rekOf: rekOf, kartuSignBlock: kartuSignBlock, invoiceAmounts: invoiceAmounts, kartuBlocks: kartuBlocks, kartuPlain: kartuPlain,
     jenisTampil: jenisTampil, labelTampil: labelTampil, HDR_LAMA: HDR_LAMA,
