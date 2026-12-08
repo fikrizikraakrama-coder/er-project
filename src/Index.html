@@ -1716,7 +1716,7 @@ body.orx.buatw.ivone main{border-left:1px solid #D6DCDC}
         <div class="note warn" id="srModeBox" hidden></div>
         <fieldset><legend>Surat</legend>
           <div class="row"><div><label for="srNo">No. surat (angka setelah WB-4C.)</label><input id="srNo" inputmode="numeric" placeholder="mis. 032"><div class="sub" id="srNoFull" style="font-size:11px;color:var(--steel);margin-top:2px"></div></div><div><label for="srTgl">Tanggal surat</label><input id="srTgl" type="date"></div></div>
-          <label for="srKepada">Kepada (satu baris per baris surat; dua baris pertama dicetak tebal)</label><textarea id="srKepada" rows="5"></textarea>
+          <label for="srKepada">Kepada (satu baris per baris surat; jabatan &amp; nama perusahaan dicetak tebal, alamat tidak)</label><textarea id="srKepada" rows="5"></textarea>
           <div class="row"><div><label for="srTg">Batas waktu pembayaran</label><select id="srTg"><option value="">Tanpa batas waktu</option><option value="3">3 hari kalender</option><option value="7">7 hari kalender</option><option value="tgl">Pilih tanggal…</option></select></div><div><label for="srTgD">Tanggal batas waktu</label><input id="srTgD" type="date" disabled></div></div>
           <div class="note" id="srTgHint"></div>
         </fieldset>
@@ -3221,6 +3221,13 @@ function openSurat(pel, npps) {
   }, function (e) { $('srStatus').innerHTML = '<span style="color:var(--red)">' + esc(e.message || e) + '</span>'; });
 }
 var SR_PILL = { 'SELESAI – LUNAS': 'l', 'DITUTUP': '', 'DIGANTI': '', 'DIBATALKAN': '', 'SEBAGIAN DIBAYAR': 'c', 'DITANGGAPI': 'c', 'MENUNGGU TANGGAPAN': 'o' };
+/** v2.27 baris "Kepada" yang dicetak tebal: sampai baris nama perusahaan (jabatan + nama); alamat tidak pernah tebal. Bila nama perusahaan tidak dikenali → dua baris pertama seperti sebelumnya */
+function srKepadaTebal(L) {
+  var nm = SR && SR.d ? [SR.d.nama, SR.d.pelanggan] : [], nz = function (x) { return String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^PT/, ''); };
+  for (var i = 0; i < Math.min(2, L.length); i++) { var v = nz(L[i]); if (v && (nm.some(function (n) { return nz(n) && nz(n) === v; }) || /^(PT|CV|KSO)\b|\b(TBK|PERSERO|KSO|JO)\b/i.test(String(L[i]).trim()))) return i + 1; }
+  if (L.length > 1 && /^(JL|JLN|JALAN|KP|KAMPUNG|GEDUNG|GD|KOMPLEK|KOMP|RUKO|RT|BLOK|DESA|DUSUN|PERUMAHAN|KAV)\b\.?/i.test(String(L[1]).trim())) return 1; // baris ke-2 sudah alamat
+  return Math.min(2, L.length);
+}
 function srLetterCard(l) {
   return '<div class="sr-card" style="cursor:default"><h4>Surat ke-' + l.ke + ' · ' + esc(l.nomor) + (l.rev ? ' Rev.' + l.rev : '') + ' <span class="pill ' + (SR_PILL[l.status] || '') + '">' + esc(l.status) + '</span></h4><div class="meta">' +
     esc(tg(l.tgl)) + (l.tenggat ? ' · batas waktu ' + esc(tg(l.tenggat)) : ' · tanpa batas waktu') + ' · Rp ' + nfDot(l.sisa) + (l.sisaKini !== l.sisa && l.status !== 'DITUTUP' && l.status !== 'DIBATALKAN' ? ' → sisa kini Rp ' + nfDot(l.sisaKini) : '') + (l.link ? ' · <a target="_blank" href="' + esc(l.link) + '">PDF</a>' : '') +
@@ -3313,7 +3320,7 @@ function srBlocksSurat(o) {
   var tembusan = String(B.params.SURAT_TEMBUSAN || 'Direktur Teknik & Produksi, PT Wijaya Karya Beton Tbk;VP Concrete Infrastructure Services Division;Arsip').split(/\s*;\s*/).filter(String);
   P('<table class="hd"><tr><td style="width:16mm">Nomor</td><td style="width:3mm">:</td><td>' + esc(o.nomor || '……………………………') + '</td><td style="text-align:right">Jakarta, ' + esc(tglIndo(o.tgl)) + '</td></tr>' +
     '<tr><td>Lamp</td><td>:</td><td>1 (satu) berkas</td><td></td></tr></table>');
-  P('<div class="kp"><p>Kepada Yth.</p>' + o.kepada.map(function (l, i) { return '<p>' + (i < 2 ? '<b>' + esc(l) + '</b>' : esc(l)) + '</p>'; }).join('') + '</div>');
+  var kb = srKepadaTebal(o.kepada); P('<div class="kp"><p>Kepada Yth.</p>' + o.kepada.map(function (l, i) { return '<p>' + (i < kb ? '<b>' + esc(l) + '</b>' : esc(l)) + '</p>'; }).join('') + '</div>');
   P('<p class="ph">Perihal: ' + ['Permohonan Percepatan Pembayaran', 'Permohonan Pembayaran Kedua atas', 'Penegasan Penyelesaian Pembayaran atas'][o.ke - 1] + ' Tagihan yang Telah Jatuh Tempo</p>', true);
   P('<p>Dengan hormat,</p>', true);
   if (o.gantiDari) P('<p>Surat ini menggantikan surat kami Nomor <b>' + esc(o.gantiDari.nomor) + '</b> tanggal <b>' + esc(tglIndo(o.gantiDari.tgl)) + '</b>.</p>', true);
