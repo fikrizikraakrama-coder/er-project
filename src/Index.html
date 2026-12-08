@@ -3376,6 +3376,8 @@ function srOxSum(o, mx) {
     r('Invoice lewat JT dipilih', o.all.length) + r('Sisa tagihan lewat JT', nfDot(o.total)) + r('Akan jatuh tempo (info)', soon.length ? soon.length + ' · ' + nfDot(st) : '—', '', soon.length ? 'am' : '') +
     r('Halaman', o.all.length ? SR.pages || '—' : '—', 'surat + lampiran rincian', 't') +
     (o.all.length ? r('Saran batas waktu', mx >= 7 ? '3 hari' : '7 hari', mx >= 7 ? 'ada invoice lewat ' + mx + ' hari' : 'invoice baru jatuh tempo') : '') + r('Batas waktu dipakai', o.tenggat ? esc(tglIndo(o.tenggat)) : 'tanpa batas waktu');
+  var noSpk = (o.projects || []).filter(function (p) { return !srProjSpk(p).length; }).map(function (p) { return p.npp; });
+  if (noSpk.length) html += '<div class="r" style="color:#B45309"><span>No. SPK belum ada<small>isi NO. KONTRAK / SPK di Master Proyek agar tercetak di surat</small></span><b>' + esc(noSpk.join(', ')) + '</b></div>';
   s.innerHTML = html; if (hint) { hint.hidden = true; s.appendChild(hint); }
   var tt = $('srxInvTot'), ts = $('srxInvSum'); if (tt) tt.textContent = 'Total ' + o.all.length + ' invoice dipilih (termasuk PPN)'; if (ts) ts.textContent = nfDot(o.total);
 }
@@ -3487,6 +3489,17 @@ var SR_ANGKA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 
 /** nomor surat lengkap dari angka yang diketik: format Parameter SURAT_NOMOR_FORMAT (bawaan KU.03.03/WB-4C.{no}/{tahun}) */
 function srNomor(no, tgl) { no = String(no || '').trim(); return no ? String(B.params.SURAT_NOMOR_FORMAT || 'KU.03.03/WB-4C.{no}/{tahun}').replace('{no}', no).replace('{tahun}', String(tgl || B.today).slice(0, 4)) : ''; }
 /** isi surat sebagai blok berurutan; { h: html, next: tetap bersama blok berikutnya } atau { t: tabel yang boleh dipotong per baris } */
+/** v2.27 No. SPK: daftar SPK (unik) dari invoice yang dipilih pada satu proyek — SPK khusus BAP bila ada, selain itu Master Proyek */
+/** label dokumen dasar dari Master Proyek (JENIS DOKUMEN DASAR): SPK / Kontrak / PO / LoA …; kosong → SPK */
+function srDok(p) { var d = String((p && p.dok) || '').trim(), u = d.toUpperCase(); return !d ? 'SPK' : u === 'KONTRAK' ? 'Kontrak' : u === 'LOA' ? 'LoA' : /^(SPK|PO|SPMK|SPP|WO)$/.test(u) ? u : d; }
+function srSpkTxt(no, t) { return no ? esc(no) + (t ? ' tanggal ' + esc(tglIndo(t)) : '') : ''; }
+function srProjSpk(p) {
+  var seen = {}, out = [];
+  (p.invoices || []).forEach(function (i) { var no = i.spk !== undefined ? i.spk : p.kontrak, t = i.spk !== undefined ? i.spkTgl : p.tgl_kontrak, k = no + '|' + t; if (no && !seen[k]) { seen[k] = 1; out.push({ no: no, tgl: t }); } });
+  if (!out.length && p.kontrak) out.push({ no: p.kontrak, tgl: p.tgl_kontrak });
+  return out;
+}
+function srProjSpkHtml(p, bold) { return srProjSpk(p).map(function (x) { return bold ? '<b>' + esc(x.no) + '</b>' + (x.tgl ? ' tanggal <b>' + esc(tglIndo(x.tgl)) + '</b>' : '') : srSpkTxt(x.no, x.tgl); }).join(bold ? ' dan ' : '; '); }
 function srBlocksSurat(o) {
   var single = o.projects.length === 1, p0 = o.projects[0], L = [], n = 0, P = function (h, next) { L.push({ h: h, next: !!next }); };
   var sg = (B.roles || {}).MENGETAHUI || { nama: 'Yusqi Audah Firdaus', jabatan: 'Manager of Concrete Services Unit' };
@@ -3497,25 +3510,25 @@ function srBlocksSurat(o) {
   P('<p class="ph">Perihal: ' + ['Permohonan Percepatan Pembayaran', 'Permohonan Pembayaran Kedua atas', 'Penegasan Penyelesaian Pembayaran atas'][o.ke - 1] + ' Tagihan yang Telah Jatuh Tempo</p>', true);
   P('<p>Dengan hormat,</p>', true);
   if (o.gantiDari) P('<p>Surat ini menggantikan surat kami Nomor <b>' + esc(o.gantiDari.nomor) + '</b> tanggal <b>' + esc(tglIndo(o.gantiDari.tgl)) + '</b>.</p>', true);
-  var ref = o.rujukan.map(function (c) { return 'Nomor <b>' + esc(c.nomor) + '</b> tanggal <b>' + esc(tglIndo(c.tgl)) + '</b>'; }), proyekTxt = single ? 'pekerjaan <b>' + esc(p0.pekerjaan || p0.singkat || p0.npp) + '</b>' : o.projects.length + ' (' + (SR_ANGKA[o.projects.length] || E.terbilang(o.projects.length).toLowerCase()) + ') proyek';
+  var ref = o.rujukan.map(function (c) { return 'Nomor <b>' + esc(c.nomor) + '</b> tanggal <b>' + esc(tglIndo(c.tgl)) + '</b>'; }), proyekTxt = single ? 'pekerjaan <b>' + esc(p0.pekerjaan || p0.singkat || p0.npp) + '</b>' + (srProjSpk(p0).length ? ' (' + esc(srDok(p0)) + ' No. ' + srProjSpkHtml(p0, true) + ')' : '') : o.projects.length + ' (' + (SR_ANGKA[o.projects.length] || E.terbilang(o.projects.length).toLowerCase()) + ') proyek';
   if (o.ke === 2) P('<p>Menindaklanjuti surat kami ' + ref.join(' dan ') + ' perihal Permohonan Percepatan Pembayaran Tagihan yang Telah Jatuh Tempo, sampai dengan tanggal surat ini kami belum menerima pembayaran' + (o.ditanggapi ? '' : ' maupun tanggapan') + ' atas tagihan ' + (single ? proyekTxt : 'pada ' + proyekTxt + ' berikut') + (o.campur ? ' (termasuk tagihan yang jatuh tempo setelah surat tersebut)' : '') + ':</p>', true);
   else if (o.ke === 3) P('<p>Menindaklanjuti surat kami ' + ref.join(', ').replace(/, ([^,]*)$/, ' dan $1') + ', hingga tanggal surat ini tagihan ' + (single ? proyekTxt : 'pada ' + proyekTxt + ' berikut') + ' belum diselesaikan' + (o.campur ? ' (termasuk tagihan yang jatuh tempo setelah surat-surat tersebut)' : '') + ':</p>', true);
-  else if (single) P('<p>Sehubungan dengan pelaksanaan pekerjaan <b>' + esc(p0.pekerjaan || p0.singkat || p0.npp) + '</b>' + (p0.kontrak ? ', berdasarkan <b>' + esc(p0.kontrak) + '</b>' + (p0.tgl_kontrak ? ' tanggal <b>' + esc(tglIndo(p0.tgl_kontrak)) + '</b>' : '') : '') +
+  else if (single) P('<p>Sehubungan dengan pelaksanaan pekerjaan <b>' + esc(p0.pekerjaan || p0.singkat || p0.npp) + '</b>' + (srProjSpk(p0).length ? ', berdasarkan ' + esc(srDok(p0)) + ' No. ' + srProjSpkHtml(p0, true) : '') +
     ', kami sampaikan bahwa per tanggal surat ini tagihan berikut <b>telah melewati tanggal jatuh tempo</b> dan belum kami terima pembayarannya:</p>', true);
   else P('<p>Sehubungan dengan pelaksanaan pekerjaan antara ' + esc(o.nama) + ' dan PT Wijaya Karya Beton Tbk – Concrete Services Unit pada ' + proyekTxt + ' berikut, kami sampaikan bahwa per tanggal surat ini terdapat tagihan yang <b>telah melewati tanggal jatuh tempo</b> dan belum kami terima pembayarannya:</p>', true);
   if (single) L.push({ t: { cls: 'st', head: '<tr><th style="width:8mm">No</th><th>Uraian / Nomor Invoice</th><th style="width:20mm">Tgl Invoice</th><th style="width:20mm">Jatuh Tempo</th><th style="width:15mm">Lewat JT (hari)</th><th style="width:30mm">Sisa Tagihan (Rp)</th></tr>',
-    rows: p0.invoices.map(function (i) { n++; return '<tr><td class="c">' + n + '.</td><td>' + esc(i.invke) + '<br><span class="sm">' + esc(i.nomor) + '</span></td><td class="c">' + tg(i.tgl) + '</td><td class="c">' + tg(i.jt) + '</td><td class="c red">' + i.lewat + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; })
+    rows: p0.invoices.map(function (i) { n++; return '<tr><td class="c">' + n + '.</td><td>' + esc(i.invke) + '<br><span class="sm">' + esc(i.nomor) + (srProjSpk(p0).length > 1 && i.spk ? ' · SPK ' + esc(i.spk) : '') + '</span></td><td class="c">' + tg(i.tgl) + '</td><td class="c">' + tg(i.jt) + '</td><td class="c red">' + i.lewat + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; })
       .concat(['<tr class="tot"><td colspan="5">Total sisa tagihan (termasuk PPN)</td><td class="n">' + nfDot(o.total) + '</td></tr>']) } });
   else L.push({ t: { cls: 'st', head: '<tr><th style="width:8mm">No</th><th>Proyek / Dasar Kontrak</th><th style="width:16mm">Jumlah Invoice</th><th style="width:18mm">Lewat JT maks. (hari)</th><th style="width:30mm">Sisa Tagihan (Rp)</th></tr>',
     rows: o.projects.map(function (p) { n++; var mx = Math.max.apply(null, p.invoices.map(function (i) { return i.lewat; })), sub = p.invoices.reduce(function (t, i) { return t + i.sisa; }, 0);
-      return '<tr><td class="c">' + n + '.</td><td><b>' + esc(p.npp) + ' · ' + esc(p.pekerjaan || p.singkat) + '</b>' + (p.kontrak ? '<br><span class="sm">' + esc(p.kontrak) + (p.tgl_kontrak ? ' tgl ' + esc(tglIndo(p.tgl_kontrak)) : '') + '</span>' : '') + '</td><td class="c">' + p.invoices.length + '</td><td class="c red">' + mx + '</td><td class="n">' + nfDot(sub) + '</td></tr>'; })
+      return '<tr><td class="c">' + n + '.</td><td><b>' + esc(p.npp) + ' · ' + esc(p.pekerjaan || p.singkat) + '</b>' + (srProjSpk(p).length ? '<br><span class="sm">' + esc(srDok(p)) + ' No. ' + srProjSpk(p).map(function (x) { return esc(x.no) + (x.tgl ? ' tgl ' + esc(tglIndo(x.tgl)) : ''); }).join('; ') + '</span>' : '') + '</td><td class="c">' + p.invoices.length + '</td><td class="c red">' + mx + '</td><td class="n">' + nfDot(sub) + '</td></tr>'; })
       .concat(['<tr class="tot"><td colspan="4">Total sisa tagihan — ' + o.all.length + ' invoice (termasuk PPN)</td><td class="n">' + nfDot(o.total) + '</td></tr>']) } });
   P('<p>Terbilang: <i><b>' + esc(E.terbilang(Math.round(o.total))) + ' Rupiah</b></i>. Rincian per invoice (nomor invoice dan faktur pajak, DPP, PPN, pembayaran yang sudah diterima, tanggal ' + (o.all.some(function (i) { return i.basisTT; }) ? 'tanda terima' : 'penerimaan dokumen') + ', dan jatuh tempo) terdapat pada lampiran.</p>');
   if (o.soon && o.soon.length) {
     var sn = 0, sTot = o.soon.reduce(function (t, i) { return t + i.sisa; }, 0);
     P('<p>Selain itu, sebagai informasi, terdapat tagihan yang akan jatuh tempo dalam waktu dekat sebagai berikut:</p>', true);
     L.push({ t: { cls: 'st', head: '<tr><th style="width:8mm">No</th><th>Proyek / Nomor Invoice</th><th style="width:22mm">Jatuh Tempo</th><th style="width:30mm">Sisa Tagihan (Rp)</th></tr>',
-      rows: o.soon.map(function (i) { sn++; return '<tr><td class="c">' + sn + '.</td><td><b>' + esc(i.npp) + ' · ' + esc(i.pekerjaan || i.invke) + '</b><br><span class="sm">' + esc(i.nomor) + ' · ' + esc(i.invke) + '</span></td><td class="c">' + tg(i.jt) + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; })
+      rows: o.soon.map(function (i) { sn++; return '<tr><td class="c">' + sn + '.</td><td><b>' + esc(i.npp) + ' · ' + esc(i.pekerjaan || i.invke) + '</b><br><span class="sm">' + esc(i.nomor) + ' · ' + esc(i.invke) + (i.spk ? ' · SPK ' + esc(i.spk) : '') + '</span></td><td class="c">' + tg(i.jt) + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; })
         .concat(o.soon.length > 1 ? ['<tr class="tot"><td colspan="3">Jumlah tagihan yang akan jatuh tempo (termasuk PPN)</td><td class="n">' + nfDot(sTot) + '</td></tr>'] : []) } });
     P('<p>Mohon tagihan tersebut juga dapat dijadwalkan pembayarannya pada tanggal jatuh tempo.</p>');
   }
@@ -3537,11 +3550,11 @@ function srBlocksSurat(o) {
 function srBlocksLampiran(o) {
   var L = [], n = 0, m = 0, A = [], Bt = [], sum = function (k) { return o.all.reduce(function (t, i) { return t + (i[k] || 0); }, 0); };
   o.projects.forEach(function (p) {
-    var lbl = esc(p.npp) + ' · ' + esc(p.pekerjaan || p.singkat);
-    A.push('<tr class="prj"><td colspan="8">' + lbl + '</td></tr>'); Bt.push('<tr class="prj"><td colspan="7">' + lbl + '</td></tr>');
+    var lbB = esc(p.npp) + ' · ' + esc(p.pekerjaan || p.singkat), lbl = lbB + (srProjSpk(p).length ? ' · ' + esc(srDok(p)) + ' No. ' + srProjSpk(p).map(function (x) { return esc(x.no) + (x.tgl ? ' tgl ' + esc(tg(x.tgl)) : ''); }).join('; ') : '');
+    A.push('<tr class="prj"><td colspan="8">' + lbl + '</td></tr>'); Bt.push('<tr class="prj"><td colspan="8">' + lbB + '</td></tr>');
     p.invoices.forEach(function (i) {
       n++; A.push('<tr><td class="c">' + n + '.</td><td>' + esc(i.nomor) + '</td><td class="c fp">' + esc(i.no_fp ? E.fpFmt(i.no_fp) || i.no_fp : '-') + '</td><td class="n">' + nfDot(i.dpp) + '</td><td class="n">' + nfDot(i.ppn) + '</td><td class="n">' + nfDot(i.tagihan) + '</td><td class="n">' + nfDot(i.diterima) + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>');
-      m++; Bt.push('<tr><td class="c">' + m + '.</td><td>' + esc(i.nomor) + '</td><td class="c">' + tg(i.tgl) + '</td><td class="c">' + tg(i.terima) + '</td><td class="c">' + esc(i.top) + '</td><td class="c">' + tg(i.jt) + '</td><td class="c red">' + i.lewat + '</td></tr>');
+      m++; Bt.push('<tr><td class="c">' + m + '.</td><td>' + esc(i.nomor) + '</td><td class="c fp">' + esc(i.spk || p.kontrak || '-').replace(/\//g, '/<wbr>') + ((i.spk ? i.spkTgl : p.tgl_kontrak) ? '<br>tgl ' + tg(i.spk ? i.spkTgl : p.tgl_kontrak) : '') + '</td><td class="c">' + tg(i.tgl) + '</td><td class="c">' + tg(i.terima) + '</td><td class="c">' + esc(i.top) + '</td><td class="c">' + tg(i.jt) + '</td><td class="c red">' + i.lewat + '</td></tr>');
     });
   });
   A.push('<tr class="tot"><td colspan="3">Jumlah</td><td class="n">' + nfDot(sum('dpp')) + '</td><td class="n">' + nfDot(sum('ppn')) + '</td><td class="n">' + nfDot(sum('tagihan')) + '</td><td class="n">' + nfDot(sum('diterima')) + '</td><td class="n">' + nfDot(sum('sisa')) + '</td></tr>');
@@ -3552,13 +3565,13 @@ function srBlocksLampiran(o) {
   L.push({ t: { cls: 'st lt', head: '<tr><th style="width:7mm">No</th><th style="width:36mm">Nomor Invoice</th><th style="width:26mm">No. Faktur Pajak</th><th style="width:20mm">DPP</th><th style="width:17mm">PPN</th><th style="width:21mm">Nilai Tagihan</th><th style="width:19mm">Sudah Diterima</th><th style="width:22mm">Sisa Tagihan</th></tr>', rows: A } });
   L.push({ h: '<p class="nt">Nilai tagihan = DPP + PPN' + (o.all.some(function (i) { return i.ret > 0; }) ? ' − retensi yang ditahan' : '') + ', sesuai invoice dan faktur pajak. Sisa tagihan = nilai tagihan − pembayaran yang sudah kami terima.</p>' });
   L.push({ h: '<p class="sec">B. Riwayat dokumen &amp; jatuh tempo</p>', next: true });
-  L.push({ t: { cls: 'st lt', head: '<tr><th style="width:8mm">No</th><th style="width:36mm">Nomor Invoice</th><th>Tgl Invoice</th><th>Tgl ' + (o.all.some(function (i) { return i.basisTT; }) ? 'Tanda Terima' : 'Diterima Pelanggan') + '</th><th>TOP (hari)</th><th>Jatuh Tempo</th><th>Lewat JT (hari)</th></tr>', rows: Bt } });
+  L.push({ t: { cls: 'st lt', head: '<tr><th style="width:8mm">No</th><th style="width:34mm">Nomor Invoice</th><th style="width:30mm">No. ' + (o.projects.every(function (p) { return srDok(p) === 'SPK'; }) ? 'SPK' : 'Kontrak / SPK') + '</th><th>Tgl Invoice</th><th>Tgl ' + (o.all.some(function (i) { return i.basisTT; }) ? 'Tanda Terima' : 'Diterima Pelanggan') + '</th><th>TOP (hari)</th><th>Jatuh Tempo</th><th>Lewat JT (hari)</th></tr>', rows: Bt } });
   var sx = o.soon && o.soon.length;
   if (sx) {
     var q = 0;
     L.push({ h: '<p class="sec">C. Tagihan yang akan jatuh tempo (informasi)</p>', next: true });
     L.push({ t: { cls: 'st lt', head: '<tr><th style="width:8mm">No</th><th style="width:36mm">Nomor Invoice</th><th style="width:26mm">No. Faktur Pajak</th><th>Tgl Invoice</th><th>Jatuh Tempo</th><th style="width:22mm">Nilai Tagihan</th><th style="width:22mm">Sisa Tagihan</th></tr>',
-      rows: o.soon.map(function (i) { q++; return '<tr><td class="c">' + q + '.</td><td>' + esc(i.nomor) + '<br><span class="sm">' + esc(i.npp) + '</span></td><td class="c fp">' + esc(i.no_fp ? E.fpFmt(i.no_fp) || i.no_fp : '-') + '</td><td class="c">' + tg(i.tgl) + '</td><td class="c">' + tg(i.jt) + '</td><td class="n">' + nfDot(i.tagihan) + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; }) } });
+      rows: o.soon.map(function (i) { q++; return '<tr><td class="c">' + q + '.</td><td>' + esc(i.nomor) + '<br><span class="sm">' + esc(i.npp) + (i.spk ? ' · SPK ' + esc(i.spk) : '') + '</span></td><td class="c fp">' + esc(i.no_fp ? E.fpFmt(i.no_fp) || i.no_fp : '-') + '</td><td class="c">' + tg(i.tgl) + '</td><td class="c">' + tg(i.jt) + '</td><td class="n">' + nfDot(i.tagihan) + '</td><td class="n">' + nfDot(i.sisa) + '</td></tr>'; }) } });
   }
   L.push({ h: '<p class="sec">' + (sx ? 'D' : 'C') + '. Dokumen pendukung yang telah kami sampaikan</p><ol class="sm"><li>Invoice dan kuitansi (nomor sesuai tabel di atas);</li><li>Faktur Pajak Keluaran (nomor sesuai tabel A);</li><li>Berita Acara Kemajuan Pekerjaan / Berita Acara Pembayaran;</li><li>Tanda terima dokumen tagihan (tanggal sesuai tabel B).</li></ol>' +
     '<p class="nt" style="margin-top:3mm">Apabila terdapat perbedaan data dengan catatan Saudara, mohon dapat dikonfirmasi kepada kami agar dapat segera direkonsiliasi.</p>' });

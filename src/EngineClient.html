@@ -3369,6 +3369,12 @@ var ENGINE = (function () {
     var tunggu = last.janji ? last.janji : last.tanggap_tgl ? addDays(last.tanggap_tgl, jeda) : last.tenggat ? last.tenggat : addDays(last.tgl, jeda);
     return { ke: Math.min(4, last.ke + 1), due: today > tunggu, tunggu: tunggu, janjiLewat: !!last.janji && today > last.janji, last: lk, chain: chain };
   }
+  /** v2.27 No. SPK per invoice untuk surat penagihan: nomor/tanggal SPK khusus di BAP invoice (Buat Invoice › BAP) bila diisi, selain itu Master Proyek */
+  function suratSpk(it, i, pro) {
+    var f = {}; try { f = JSON.parse(S(i.json) || '{}') || {}; } catch (e) { f = {}; }
+    pro = pro || {}; it.spk = S(f.bapSpk) || S(pro.kontrak); it.spkTgl = S(f.bapSpk) ? (D(f.bapSpkTgl) || '') : (D(f.bapSpkTgl) || D(pro.tgl_kontrak) || '');
+    return it;
+  }
   /** data surat untuk satu pelanggan: invoice lewat jatuh tempo dikelompokkan per proyek + tahap penagihannya */
   function suratData(ctx, pelanggan) {
     var key = U(pelanggan), today = ctx.today, P = ctx.M.pel[key] || null, groups = {}, order = [];
@@ -3378,17 +3384,17 @@ var ENGINE = (function () {
       if (st.ditutup) return; // penagihan invoice ini dihentikan dengan alasan (Tutup surat)
       if (!groups[i.npp]) {
         var pro = ctx.M.pro[i.npp] || {};
-        groups[i.npp] = { npp: i.npp, singkat: S(pro.singkat), pekerjaan: S(pro.pekerjaan) || S(pro.nama_pe) || S(pro.singkat), kontrak: S(pro.kontrak), tgl_kontrak: D(pro.tgl_kontrak) || '', invoices: [] };
+        groups[i.npp] = { npp: i.npp, singkat: S(pro.singkat), pekerjaan: S(pro.pekerjaan) || S(pro.nama_pe) || S(pro.singkat), kontrak: S(pro.kontrak), tgl_kontrak: D(pro.tgl_kontrak) || '', dok: S(pro.dok_dasar), invoices: [] };
         order.push(i.npp);
       }
-      var it = suratItem(i, today); it.stage = st; groups[i.npp].invoices.push(it);
+      var it = suratItem(i, today); it.stage = st; suratSpk(it, i, ctx.M.pro[i.npp]); groups[i.npp].invoices.push(it);
     });
     // v2.27 tagihan yang akan jatuh tempo (≤ SURAT_INFO_HARI hari) — informasi di surat, dipilih manual
     var hari = suratInfoHari(ctx), soon = [];
     ctx.invs.forEach(function (i) {
       var r = i._res, a = i._a; if (U(i.pelanggan) !== key || i._batal || r.closed || !r.jt || r.jt < today || (a.netto + a.ppn - r.diterima) <= 1) return;
       var dd = diffDays(r.jt, today); if (dd > hari) return;
-      var pro = ctx.M.pro[i.npp] || {}, it = suratItem(i, today); it.dalam = dd; it.pekerjaan = S(pro.pekerjaan) || S(pro.nama_pe) || S(pro.singkat); soon.push(it);
+      var pro = ctx.M.pro[i.npp] || {}, it = suratItem(i, today); it.dalam = dd; it.pekerjaan = S(pro.pekerjaan) || S(pro.nama_pe) || S(pro.singkat); suratSpk(it, i, pro); soon.push(it);
     });
     soon.sort(function (a, b) { return a.jt < b.jt ? -1 : a.jt > b.jt ? 1 : (a.nomor < b.nomor ? -1 : 1); });
     var projects = order.sort().map(function (n) { var g = groups[n]; g.invoices.sort(function (a, b) { return a.jt < b.jt ? -1 : a.jt > b.jt ? 1 : (a.nomor < b.nomor ? -1 : 1); }); return g; });
