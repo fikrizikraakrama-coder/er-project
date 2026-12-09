@@ -1857,7 +1857,18 @@ function apiSuratTanggapan(nomor, t) {
   if (['SURAT BALASAN', 'EMAIL', 'TELEPON', 'RAPAT', 'LAINNYA'].indexOf(jenis) < 0) throw new Error('Pilih jenis tanggapan.');
   if (isi.length < 5) throw new Error('Isi ringkasan tanggapan.');
   if (janji && (!arValidDate_(janji) || janji < tgl)) throw new Error('Tanggal janji bayar tidak boleh sebelum tanggal tanggapan.');
-  return suratUpdate_(nomor, { tanggap_tgl: tgl, tanggap_jenis: jenis, tanggap_isi: (isi + ' · dicatat ' + a.email).slice(0, 500), janji: janji });
+  // v2.27: lampiran surat/email balasan pelanggan (opsional) → disimpan di arsip DOK, tautannya ditaruh di akhir RINGKASAN TANGGAPAN (tanpa kolom baru)
+  var f = null, suf = ' · dicatat ' + a.email;
+  if (t.file && t.file.b64) {
+    var mime = String(t.file.mime || ''); if (!/^(application\/pdf|image\/(jpeg|png))$/.test(mime)) throw new Error('Lampiran harus PDF, JPG atau PNG.');
+    var bytes = Utilities.base64Decode(String(t.file.b64)); if (!bytes.length) throw new Error('File lampiran kosong.'); if (bytes.length > 10 * 1024 * 1024) throw new Error('Lampiran lebih dari 10 MB. Scan dengan 150–200 dpi atau kompres PDF, lalu coba lagi.');
+    var ext = mime === 'application/pdf' ? 'pdf' : mime === 'image/png' ? 'png' : 'jpg';
+    var base = ('Tanggapan Pelanggan_' + String(nomor).replace(/\//g, '.') + '_' + tgl).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
+    f = archiveFolder_(arParameters_(), 'DOK', tgl.slice(0, 7)).createFile(Utilities.newBlob(bytes, mime, base + '.' + ext));
+    suf += ' · surat: ' + f.getUrl();
+  }
+  try { return suratUpdate_(nomor, { tanggap_tgl: tgl, tanggap_jenis: jenis, tanggap_isi: isi.slice(0, Math.max(20, 500 - suf.length)) + suf, janji: janji }); }
+  catch (e) { if (f) try { f.setTrashed(true); } catch (e2) { } throw e; }
 }
 /** hentikan penagihan lewat surat untuk invoice di surat ini (sengketa, rekonsiliasi, invoice dibatalkan/diganti) */
 function apiSuratTutup(nomor, alasan, mode) {

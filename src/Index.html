@@ -3397,7 +3397,7 @@ function srOxHist(L) {
   if (!L.length) return '<div class="srx-none">Belum ada surat ke pelanggan ini.</div>';
   return '<table class="srx-t"><thead><tr><th>Surat</th><th>Tanggal</th><th class="n">Nilai (Rp)</th><th>Status</th><th>Keterangan &amp; tindakan</th></tr></thead><tbody>' + L.slice().reverse().map(function (l) {
     var c = srLetterCard(l), act = (c.match(/<div class="inline"[\s\S]*<\/div>(?=<\/div>$)/) || [''])[0], meta = [];
-    if (l.tanggap_tgl) meta.push('Tanggapan ' + esc(tg(l.tanggap_tgl)) + ' (' + esc(l.tanggap_jenis) + '): ' + esc(l.tanggap_isi) + (l.janji ? ' · <b>janji bayar ' + esc(tg(l.janji)) + '</b>' : ''));
+    if (l.tanggap_tgl) meta.push('Tanggapan ' + esc(tg(l.tanggap_tgl)) + ' (' + esc(l.tanggap_jenis) + '): ' + srTgIsi(l.tanggap_isi) + (l.janji ? ' · <b>janji bayar ' + esc(tg(l.janji)) + '</b>' : ''));
     if (l.tutup) meta.push((l.status === 'DIBATALKAN' ? 'Dibatalkan: ' + esc(String(l.tutup).replace(/^SURAT BATAL \(tidak jadi dikirim\):\s*/i, '')) : 'Ditutup: ' + esc(l.tutup)) + ' · ' + esc(l.tutup_oleh));
     else if (/^DIBUKA LAGI/.test(l.tutup_oleh || '')) meta.push(esc(l.tutup_oleh));
     if (l.ganti) meta.push('Diganti dengan surat <b>' + esc(l.ganti) + '</b>'); if (l.menggantikan) meta.push('Menggantikan ' + esc(l.menggantikan)); if (l.rev_ket) meta.push('Revisi: ' + esc(l.rev_ket));
@@ -3440,7 +3440,7 @@ function srKepadaTebal(L) {
 function srLetterCard(l) {
   return '<div class="sr-card" style="cursor:default"><h4>Surat ke-' + l.ke + ' · ' + esc(l.nomor) + (l.rev ? ' Rev.' + l.rev : '') + ' <span class="pill ' + (SR_PILL[l.status] || '') + '">' + esc(l.status) + '</span></h4><div class="meta">' +
     esc(tg(l.tgl)) + (l.tenggat ? ' · batas waktu ' + esc(tg(l.tenggat)) : ' · tanpa batas waktu') + ' · Rp ' + nfDot(l.sisa) + (l.sisaKini !== l.sisa && l.status !== 'DITUTUP' && l.status !== 'DIBATALKAN' ? ' → sisa kini Rp ' + nfDot(l.sisaKini) : '') + (l.link ? ' · <a target="_blank" href="' + esc(l.link) + '">PDF</a>' : '') +
-    (l.tanggap_tgl ? '<br>Tanggapan ' + esc(tg(l.tanggap_tgl)) + ' (' + esc(l.tanggap_jenis) + '): ' + esc(l.tanggap_isi) + (l.janji ? ' · <b>janji bayar ' + esc(tg(l.janji)) + '</b>' : '') : '') +
+    (l.tanggap_tgl ? '<br>Tanggapan ' + esc(tg(l.tanggap_tgl)) + ' (' + esc(l.tanggap_jenis) + '): ' + srTgIsi(l.tanggap_isi) + (l.janji ? ' · <b>janji bayar ' + esc(tg(l.janji)) + '</b>' : '') : '') +
     (l.tutup ? (l.status === 'DIBATALKAN' ? '<br>Dibatalkan: ' + esc(String(l.tutup).replace(/^SURAT BATAL \(tidak jadi dikirim\):\s*/i, '')) : '<br>Ditutup: ' + esc(l.tutup)) + ' · ' + esc(l.tutup_oleh) : (orxOn() && /^DIBUKA LAGI/.test(l.tutup_oleh || '') ? '<br>' + esc(l.tutup_oleh) : '')) +
     (l.ganti ? '<br>Diganti dengan surat <b>' + esc(l.ganti) + '</b>' : '') + (l.menggantikan ? '<br>Menggantikan ' + esc(l.menggantikan) : '') + (l.rev_ket ? '<br>Revisi: ' + esc(l.rev_ket) : '') + '</div>' +
     (l.aktif ? '<div class="inline" style="gap:12px;margin-top:4px;flex-wrap:wrap"><button class="linkbtn" type="button" data-srtgp="' + esc(l.nomor) + '">Catat tanggapan…</button><button class="linkbtn" type="button" data-srrev="' + esc(l.nomor) + '">Revisi (belum dikirim)</button><button class="linkbtn" type="button" data-srgnt="' + esc(l.nomor) + '">Ganti (sudah diterima pelanggan)</button>' + (orxOn() ? '<button class="linkbtn" type="button" data-srbtl="' + esc(l.nomor) + '">Batalkan (tidak jadi dikirim)…</button><button class="linkbtn" type="button" data-srttp="' + esc(l.nomor) + '">Hentikan penagihan…</button>' : '<button class="linkbtn" type="button" data-srttp="' + esc(l.nomor) + '">Tutup surat…</button>') + '</div>' :
@@ -3450,10 +3450,20 @@ function srTanggapan(nomor) {
   confirmDlg('Catat tanggapan — ' + nomor, 'Surat berikutnya ditahan sampai tanggal janji bayar (atau ' + esc(B.params.SURAT_JEDA_HARI || 7) + ' hari setelah tanggapan bila tidak ada janji). Pembayaran tidak perlu dicatat di sini — penerimaan yang diinput di menu Penerimaan memperbarui status surat secara otomatis.' +
     '<div class="row" style="margin-top:8px"><div><label for="dlgTgT">Tanggal tanggapan</label><input type="date" id="dlgTgT" value="' + esc(B.today) + '"></div><div><label for="dlgTgJ">Saluran</label><select id="dlgTgJ"><option>SURAT BALASAN</option><option>EMAIL</option><option>TELEPON</option><option>RAPAT</option><option>LAINNYA</option></select></div></div>' +
     '<label for="dlgTgI">Ringkasan tanggapan</label><textarea id="dlgTgI" placeholder="mis. Keuangan menyatakan pembayaran Termin 2 menunggu persetujuan direksi"></textarea>' +
-    '<label for="dlgTgP">Janji bayar (opsional)</label><input type="date" id="dlgTgP">', 'Simpan tanggapan', function () {
-    call('apiSuratTanggapan', [nomor, { tgl: $('dlgTgT').value, jenis: $('dlgTgJ').value, isi: $('dlgTgI').value, janji: $('dlgTgP').value }], function () { toast('Tanggapan dicatat.'); srReload(); }, function (e) { toast(e.message || e); });
+    '<label for="dlgTgP">Janji bayar (opsional)</label><input type="date" id="dlgTgP">' +
+    '<label for="dlgTgF">Lampiran surat / email balasan pelanggan (opsional)</label><input type="file" id="dlgTgF" accept="application/pdf,image/jpeg,image/png"><small style="display:block;color:var(--mut,#666)">PDF, JPG atau PNG · maks. 10 MB · disimpan di folder arsip dokumen bulan tanggapan.</small>', 'Simpan tanggapan', function () {
+    var p = { tgl: $('dlgTgT').value, jenis: $('dlgTgJ').value, isi: $('dlgTgI').value, janji: $('dlgTgP').value }, f0 = $('dlgTgF').files && $('dlgTgF').files[0];
+    (f0 ? fpReadFile(f0).then(function (sc) { p.file = sc; toast('Mengunggah lampiran…'); }) : Promise.resolve()).then(function () {
+      call('apiSuratTanggapan', [nomor, p], function () { toast(f0 ? 'Tanggapan dicatat · lampiran tersimpan.' : 'Tanggapan dicatat.'); srReload(); }, function (e) { toast(e.message || e); });
+    }, function (e) { toast(e.message || e); });
+  }, function () {
+    var f0 = $('dlgTgF').files && $('dlgTgF').files[0]; if (!f0) return true;
+    if (!/^(application\/pdf|image\/(jpeg|png))$/.test(f0.type || '')) { toast('Lampiran harus PDF, JPG atau PNG.'); return false; }
+    if (f0.size > 10 * 1024 * 1024) { toast('Lampiran lebih dari 10 MB. Scan dengan 150–200 dpi atau kompres PDF.'); return false; }
   });
 }
+/* v2.27 ringkasan tanggapan: tautan lampiran (" · surat: URL") ditampilkan sebagai link */
+function srTgIsi(v) { var m = String(v || '').match(/^([\s\S]*?) · surat: (https?:\/\/\S+)\s*$/); return m ? esc(m[1]) + ' · <a href="' + esc(m[2]) + '" target="_blank" rel="noopener">Lampiran surat pelanggan ↗</a>' : esc(v); }
 /* v2.27 batalkan surat (tidak jadi dikirim): tetap tercatat sebagai DIBATALKAN, invoice kembali ke tahap sebelumnya · lanjutkan penagihan surat yang ditutup */
 function srBatal(nomor) {
   confirmDlg('Batalkan surat — ' + nomor, 'Untuk surat yang <b>tidak jadi dikirim</b> ke pelanggan (salah isi, salah invoice, akan dibuat ulang). Surat tetap tercatat di log dengan status DIBATALKAN, tetapi tidak dihitung: invoice di dalamnya kembali ke tahap sebelumnya dan bisa langsung dibuatkan surat baru.<br><small>Surat yang sudah diterima pelanggan jangan dibatalkan — pakai <b>Ganti</b> (perbaiki isi) atau <b>Hentikan penagihan</b>.</small>' +
