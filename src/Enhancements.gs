@@ -1935,7 +1935,7 @@ function apiTtTerima(id, p) {
     var t1 = arTtTgl1_(x); if (t1 && tgl < t1) throw new Error('Tanggal diterima (' + tgl + ') tidak boleh sebelum tanggal cetak pertama tanda terima (' + t1 + ').');
     if (arTtIsBg_(x.d)) { // v2.27 BG: scan disimpan, lokasi BG asli dicatat setelah kunci dilepas
       var extB = mime === 'application/pdf' ? 'pdf' : mime === 'image/png' ? 'png' : 'jpg';
-      var baseB = ('Tanda Terima BG_' + String(x.nomor).replace(/\//g, '.') + '_' + String(x.pelanggan || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
+      var baseB = (String(x.nomor).replace(/\//g, '.') + '_' + String(x.pelanggan || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
       var fB = archiveFolder_(arParameters_(), 'DOK', String(x.tgl || tgl).slice(0, 7)).createFile(Utilities.newBlob(bytes, mime, baseB + '.' + extB));
       var nmB = String(p.penerima || '').trim().slice(0, 60);
       arTtWrite_(sh, x._row, { status: 'DITERIMA', tgl_terima: tgl, penerima: nmB, scan: fB.getUrl(), data: arFpxHist_(x.d, 'TERIMA', (x.d.jenis === 'BGK' ? 'BG asli diterima kembali ' : 'Diterima bouwheer ') + tgl + (nmB ? ' oleh ' + nmB : '') + ' · scan ' + fB.getName()) });
@@ -1947,7 +1947,7 @@ function apiTtTerima(id, p) {
       var sb = map.submit ? arTtIsoOf_(reg.getRange(row, map.submit).getValue()) : ''; plan.push({ row: row, sb: sb, ttp: !!bTT[ENGINE.normInv(r.nomor)] }); });
     if (!map.submit && plan.some(function (q) { return q.ttp; })) throw new Error('Kolom TGL SUBMIT DOKUMEN belum ada di Monitoring Invoice.');
     var ext = mime === 'application/pdf' ? 'pdf' : mime === 'image/png' ? 'png' : 'jpg';
-    var base = ('Tanda Terima_' + String(x.nomor).replace(/\//g, '.') + '_' + String(x.pelanggan || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
+    var base = (String(x.nomor).replace(/\//g, '.') + '_' + String(x.pelanggan || '')).replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 150);
     var folder = archiveFolder_(arParameters_(), 'DOK', String(x.tgl || tgl).slice(0, 7)), f = folder.createFile(Utilities.newBlob(bytes, mime, base + '.' + ext));
     var tp = tgl.split('-'), dt = dateAt_(+tp[0], +tp[1], +tp[2]), isiSb = 0;
     var nTtp = 0;

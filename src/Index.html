@@ -6077,7 +6077,7 @@ var HO = { d: null, sel: {}, last: null, tab: 'INV', f: 'all', q: '' };
 function hoKey(x) { return x.jenis + '|' + x.ref; }
 function hoLoad() {
   call('apiHandoverData', [], function (d) { HO.d = d; B.hoOld = d.pending.filter(function (x) { return x.umur > 3; }).length; HO.sel = {}; d.pending.forEach(function (x) { HO.sel[hoKey(x)] = true; }); if (!d.pending.some(function (x) { return x.jenis === HO.tab; }) && d.pending.length) HO.tab = d.pending[0].jenis; B.hoPending = d.pending.length; navBadges(); hoRender(); },
-    function (e) { $('hoBox').innerHTML = '<div class="note err">Gagal memuat: ' + esc(e.message || e) + '</div>'; });
+    function (e) { if ($('hoBox')) $('hoBox').innerHTML = '<div class="note err">Gagal memuat: ' + esc(e.message || e) + '</div>'; });
 }
 /* v2.8.7: invoice keluar & penerimaan diserahkan dengan lembar terpisah (tab), pratinjau lembar langsung di kanan */
 function hoRender(preview) {
