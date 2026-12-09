@@ -144,7 +144,7 @@ dialog .dact{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;bor
 .surat .red{color:#B00020;font-weight:700}
 .surat .rk{border:.8pt solid #1F3864;padding:1.6mm 3mm;margin:.5mm 0 2.5mm}.surat .rk td{padding:0 2mm .4mm 0}
 .surat .ttd{width:66mm;margin-left:auto}.surat .ttd p{margin:0;text-align:left}
-.surat .sm{font-size:8.4pt}.surat ol{margin:0;padding-left:5mm}.surat ol li{margin:0 0 .4mm}
+.surat .sm{font-size:8.4pt}.surat ol{margin:0;padding-left:5mm}.surat ol li{margin:0 0 .4mm}.surat ol.ks{margin:0 0 2mm 5mm;padding-left:5mm}.surat ol.ks li{text-align:justify;margin:0 0 .6mm}
 .surat h3{font-size:10.5pt;margin:0 0 1mm;text-align:center}.surat .sub{text-align:center;margin:0 0 3mm;font-size:9pt}
 .surat .lt th,.surat .lt td{font-size:7pt;padding:.8mm}.surat .nt{font-size:8.2pt;color:#333}
 .surat .sec{text-align:left;margin:3mm 0 1mm;font-weight:700}.surat .cont{font-size:8pt;color:#4A5A72;text-align:left;margin:0 0 3mm}
@@ -152,6 +152,7 @@ dialog .dact{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;bor
 .surat .lt td.n{font-variant-numeric:tabular-nums;letter-spacing:-.1px}.surat .lt td.fp{white-space:normal;font-size:6.6pt}
 .sr-card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;cursor:pointer}.sr-card:hover{background:#F7FAFD}.sr-card.on{border-color:var(--blue);background:#EEF5FD}
 .sr-card h4{margin:0 0 2px;font-size:13px}.sr-card .meta{font-size:12px;color:var(--steel)}
+.sr-kons .kq{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:3px 0}.sr-kons label{display:flex;gap:7px;align-items:center;font-weight:400;font-size:12px;margin:0;white-space:nowrap}.sr-kons input{width:auto;margin:0}.sr-kons select{width:auto;min-width:300px;max-width:100%}.sr-kons .kh{font-size:11.5px;color:var(--steel);margin-top:4px}.sr-kons.off{opacity:.55}
 .sr-inv label,.sr-rek label{display:flex;gap:6px;align-items:flex-start;font-weight:400;margin:3px 0;font-size:12px}.sr-inv input,.sr-rek input{width:auto;margin-top:2px}
 .badge{display:inline-block;min-width:16px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;line-height:16px;margin-left:3px}
 .kw .panel{position:absolute;left:5.1mm;top:16.7mm;width:39.5mm;height:108.4mm;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cg fill='%235B9BD5'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='1' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='6' y='1' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3Crect x='5' y='2' width='1' height='1'/%3E%3Crect x='7' y='3' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='2' y='5' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='6' y='5' width='1' height='1'/%3E%3Crect x='1' y='6' width='1' height='1'/%3E%3Crect x='3' y='7' width='1' height='1'/%3E%3Crect x='5' y='6' width='1' height='1'/%3E%3Crect x='7' y='7' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='4' y='6' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E") 0 0/1.6mm 1.6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
@@ -1229,7 +1230,7 @@ body.srox aside{border-right:0}
 .srx-l{font-size:12.5px;color:#334155;font-weight:600;margin:0}.srx-l.top{align-self:start;padding-top:6px}
 .srx-c>label{display:none}.srx-c input,.srx-c select,.srx-c textarea{width:100%;margin:0}.srx-c input[type=checkbox]{width:auto;margin:0}.srx-c .sr-rek{display:flex;flex-wrap:wrap;gap:6px 18px}.srx-c .sr-rek label{display:flex!important;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:500;width:auto;text-align:left}.srx-c .sub{margin-top:2px}
 .srx-c.w3,.srx-hint.w3{grid-column:span 3}.srx-hint{font-size:11px;color:#6A7A8E;margin-top:-4px}
-.srx-c .sr-rek{margin:0}
+.srx-c .sr-rek{margin:0}.srx-c .sr-kons select{width:auto;min-width:340px}.srx-c .sr-kons label{font-size:12.5px;font-weight:500}.srx-c .sr-kons .kq+.kq{margin-top:8px}
 .srx-sum{background:#F6F8FB;border:1px solid #DFE6EE;border-radius:10px;padding:12px 14px}
 .srx-sum .r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #E3E8EF;font-size:12.5px}.srx-sum .r:last-of-type{border:0}.srx-sum .r span{text-align:left}.srx-sum .r b{text-align:right;font-variant-numeric:tabular-nums}.srx-sum .r small{display:block;font-size:10.5px;color:#6A7A8E;font-weight:400}
 .srx-sum .r.am b{color:#B45309}.srx-sum .r.t b{color:#0F6E78}
@@ -1771,6 +1772,7 @@ body.orx.buatw.ivone #act-buat .fxbar>.ivprev-tg{margin-right:0;order:-1}body.or
         <fieldset><legend>Invoice yang ditagih</legend><div class="sr-inv" id="srInv"></div></fieldset>
         <fieldset><legend>Rekening bank tujuan (satu atau lebih)</legend><div class="sr-rek" id="srRek"></div></fieldset>
         <fieldset><legend>Kontak untuk bukti transfer</legend><input id="srKontak" placeholder="mis. Fikri Zikra Akrama (AR Officer), email … / telepon …"></fieldset>
+        <fieldset><legend>Konsekuensi bila tidak ada pembayaran / jadwal tertulis</legend><div class="sr-kons" id="srKons"></div></fieldset>
         <fieldset><legend>Surat sebelumnya ke pelanggan ini (status &amp; tanggapan)</legend><div id="srHist"></div></fieldset>
       </div>
     </div>
@@ -3289,6 +3291,7 @@ function openSurat(pel, npps) {
         return '<label><input type="checkbox" data-srinv="' + esc(i.nomor) + '"' + (SR.pick[i.nomor] ? ' checked' : '') + '><span>' + esc(short(i.nomor)) + ' · ' + esc(i.invke) + '<br><span style="color:var(--steel)">JT ' + esc(tg(i.jt)) + ' · lewat ' + i.lewat + ' hari · sisa Rp ' + nfDot(i.sisa) + '<br>' + esc(info) + '</span></span></label>';
       }).join('');
     }).join('');
+    srKonsInit(plc);
     $('srRek').innerHTML = (B.rek || []).length ? B.rek.map(function (r) { return '<label><input type="checkbox" data-srrek="' + esc(r.label) + '"><span>' + esc(r.bank) + ' — ' + esc(r.no) + '</span></label>'; }).join('') : '<div class="note warn">Belum ada rekening bank penerima di sheet Parameter.</div>';
     $('srHist').innerHTML = srOx() ? srOxHist(d.letters) : d.letters.length ? d.letters.slice().reverse().map(srLetterCard).join('') : '<div class="note">Belum ada.</div>';
     if (srOx()) srOxSoon();
@@ -3319,17 +3322,43 @@ function srOxBuild() {
   var h = document.createElement('div'); h.className = 'srx-hint w3'; h.textContent = 'Satu baris per baris surat · jabatan & nama perusahaan otomatis tebal, alamat tidak'; F.appendChild(document.createElement('span')); F.appendChild(h);
   L('Rekening'); var rk = cell('srRek'); rk.classList.add('w3'); F.appendChild(rk);
   L('Kontak'); var kt = cell('srKontak'); kt.classList.add('w3'); F.appendChild(kt);
+  L('Konsekuensi', 1); var ks = cell('srKons'); ks.classList.add('w3'); F.appendChild(ks);
   $('srxInv').appendChild($('srInv')); $('srxHist').appendChild($('srHist')); $('srxSt').appendChild($('srStatus'));
   $('srxSum').appendChild($('srTgHint'));
+}
+/** v2.27 konsekuensi bila tidak ada pembayaran / jadwal tertulis (surat ke-2 & ke-3): hentikan sementara (bentuk dipilih), eskalasi manajemen, upaya hukum.
+ *  Centang awal mengikuti surat ke- (ke-2 hentikan + eskalasi, ke-3 semua); pihak berelasi: hentikan & hukum tidak dicentang otomatis. Tidak disimpan ke sheet. */
+var SR_KONS = [['tk', 'penyediaan tenaga kerja dan pelaksanaan pekerjaan'], ['kerja', 'pelaksanaan pekerjaan'], ['produk', 'pengiriman produk'], ['campur', 'pengiriman produk dan/atau pelaksanaan pekerjaan']];
+function srKonsTeks(k) { var r = SR_KONS.filter(function (x) { return x[0] === k; })[0]; return (r || SR_KONS[1])[1]; }
+function srKonsInit(plc) {
+  var rel = /BERELASI/.test(String((plc || {}).kelompok || '').toUpperCase()) || (!(plc || {}).kelompok && /^(WIKA|JO)$/.test(String((plc || {}).jenis || '').toUpperCase()));
+  var tx = SR.d.projects.map(function (p) { var bp = (B.proyek || []).filter(function (r) { return r.npp === p.npp; })[0] || {}; return [p.pekerjaan, p.singkat, bp.template].join(' '); }).join(' | ');
+  var bentuk = /tenaga kerja|manpower|pemasangan|instal|KIDOH/i.test(tx) ? 'tk' : /jasa|pekerjaan|pancang|erection/i.test(tx) ? 'kerja' : 'produk';
+  SR.kons = { rel: rel, bentuk: bentuk, set: null, ke: 0 };
+  $('srKons').innerHTML = '<div class="kq"><label><input type="checkbox" data-srkons="stop"> Hentikan sementara</label><select id="srKonsB" aria-label="Bentuk penghentian">' + SR_KONS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === bentuk ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div class="kq"><label><input type="checkbox" data-srkons="esk"> Eskalasi ke manajemen kedua perusahaan</label><label><input type="checkbox" data-srkons="hukum"> Upaya hukum</label></div><div class="kh" id="srKonsH"></div>';
+  $('srKons').onchange = function (e) { var t = e.target; if (!SR || !SR.kons) return; if (t.id === 'srKonsB') SR.kons.bentuk = t.value; else if (t.dataset.srkons) { SR.kons.set = SR.kons.set || srKonsVal(); SR.kons.set[t.dataset.srkons] = t.checked; } srPreview(); };
+}
+function srKonsVal() { var v = {}; document.querySelectorAll('#srKons [data-srkons]').forEach(function (c) { v[c.dataset.srkons] = c.checked; }); return v; }
+/** status konsekuensi untuk surat ke-: centang awal ikut ke- sampai pengguna mengubah centang */
+function srKonsState(ke) {
+  var k = SR && SR.kons; if (!k || !$('srKons')) return null;
+  if (ke < 2) { $('srKons').classList.add('off'); document.querySelectorAll('#srKons input,#srKons select').forEach(function (c) { c.disabled = true; c.checked = false; }); $('srKonsB').disabled = true; $('srKonsH').textContent = 'Berlaku mulai surat ke-2 — surat ke-1 tidak mencantumkan konsekuensi.'; k.set = null; return null; }
+  $('srKons').classList.remove('off'); document.querySelectorAll('#srKons input,#srKons select').forEach(function (c) { c.disabled = false; });
+  var v = k.set || (ke === 2 ? { stop: !k.rel, esk: true, hukum: false } : { stop: !k.rel, esk: true, hukum: !k.rel });
+  document.querySelectorAll('#srKons [data-srkons]').forEach(function (c) { c.checked = !!v[c.dataset.srkons]; });
+  $('srKonsH').textContent = 'Dicantumkan bila sampai batas waktu belum ada pembayaran / jadwal tertulis · surat ke-' + ke + (ke === 2 ? ' memakai bahasa "mempertimbangkan"' : ' tegas: "dengan menyesal kami akan"') + (k.rel ? ' · pelanggan pihak berelasi: hentikan & upaya hukum tidak dicentang otomatis' : '') + ' · bentuk penghentian ditebak dari uraian proyek';
+  return { stop: !!v.stop, esk: !!v.esk, hukum: !!v.hukum, bentuk: k.bentuk };
 }
 function srOxHead() {
   var hd = $('srxHd'); if (!hd || !SR) return;
   var a0 = ((B && B.suratAlerts) || []).filter(function (a) { return a.pelanggan === SR.d.pelanggan; })[0];
+  var bPr = $('btnSrPrint'), bSv = $('btnSrSave'); // dipegang dulu: innerHTML di bawah menghapus #srxBtns lama (panggilan ulang)
   var tag = a0 ? (a0.perlu ? '<span class="pill o">kirim surat ' + a0.ke + '</span>' : a0.eskalasi ? '<span class="pill o">eskalasi</span>' : '<span class="pill c">tunggu s.d. ' + esc(tg(a0.tunggu)) + '</span>') : '';
   hd.innerHTML = '<div class="srx-t"><a href="#" id="srxBack">‹ Daftar Surat Penagihan</a><h1>Surat Penagihan · ' + esc(titleCase(SR.d.pelanggan)) + ' ' + tag + '</h1><p>' +
     (a0 ? a0.n + ' invoice lewat jatuh tempo · sisa Rp ' + nfDot(a0.sisa) + ' · terlama ' + a0.maxLewat + ' hari' + (a0.terakhir ? ' · surat terakhir ke-' + a0.terakhir.ke + ' ' + esc(a0.terakhir.nomor) + ' (' + esc(tg(a0.terakhir.tgl)) + ')' : ' · belum pernah disurati') : 'Tidak ada invoice lewat jatuh tempo') + '</p></div>' +
     '<span class="sp"></span><button type="button" class="btn" id="srxGanti">Ganti pelanggan</button><button type="button" class="btn" id="srxPrev">Pratinjau surat</button><span id="srxBtns"></span>';
-  var bt = $('srxBtns'); bt.appendChild($('btnSrPrint')); bt.appendChild($('btnSrSave'));
+  var bt = $('srxBtns'); if (bPr) bt.appendChild(bPr); if (bSv) bt.appendChild(bSv);
   $('btnSrPrint').textContent = 'Cetak';
   var back = function (e) { if (e) e.preventDefault(); SR = null; $('srForm').hidden = true; renderSuratList(); srPreview(); };
   $('srxBack').onclick = back; $('srxGanti').onclick = back; $('srxPrev').onclick = srOxPrev;
@@ -3375,7 +3404,8 @@ function srOxSum(o, mx) {
   var html = r('Surat ke-', o.ke + (o.rujukan.length ? ' · merujuk ' + esc(o.rujukan.map(function (c) { return E.suratNoUrut(c.nomor, B.params.SURAT_NOMOR_FORMAT) || c.nomor; }).join(', ')) : ''), o.eskalasi ? 'sebagian invoice sudah lewat surat ke-3 — pertimbangkan eskalasi' : '') +
     r('Invoice lewat JT dipilih', o.all.length) + r('Sisa tagihan lewat JT', nfDot(o.total)) + r('Akan jatuh tempo (info)', soon.length ? soon.length + ' · ' + nfDot(st) : '—', '', soon.length ? 'am' : '') +
     r('Halaman', o.all.length ? SR.pages || '—' : '—', 'surat + lampiran rincian', 't') +
-    (o.all.length ? r('Saran batas waktu', mx >= 7 ? '3 hari' : '7 hari', mx >= 7 ? 'ada invoice lewat ' + mx + ' hari' : 'invoice baru jatuh tempo') : '') + r('Batas waktu dipakai', o.tenggat ? esc(tglIndo(o.tenggat)) : 'tanpa batas waktu');
+    (o.all.length ? r('Saran batas waktu', mx >= 7 ? '3 hari' : '7 hari', mx >= 7 ? 'ada invoice lewat ' + mx + ' hari' : 'invoice baru jatuh tempo') : '') + r('Batas waktu dipakai', o.tenggat ? esc(tglIndo(o.tenggat)) : 'tanpa batas waktu') +
+    r('Konsekuensi', o.ke < 2 ? '—' : (function (k) { var n = k ? (k.stop ? 1 : 0) + (k.esk ? 1 : 0) + (k.hukum ? 1 : 0) : 0; return n ? n + ' dicantumkan' : 'tidak dicantumkan'; })(o.kons), o.ke < 2 ? 'mulai surat ke-2' : '');
   var noSpk = (o.projects || []).filter(function (p) { return !srProjSpk(p).length; }).map(function (p) { return p.npp; });
   if (noSpk.length) html += '<div class="r" style="color:#B45309"><span>No. SPK belum ada<small>isi NO. KONTRAK / SPK di Master Proyek agar tercetak di surat</small></span><b>' + esc(noSpk.join(', ')) + '</b></div>';
   s.innerHTML = html; if (hint) { hint.hidden = true; s.appendChild(hint); }
@@ -3481,7 +3511,7 @@ function srState() {
     rek: (B.rek || []).filter(function (r) { return SR.rek[r.label]; }), kontak: $('srKontak').value.trim(), projects: projects, all: all,
     total: all.reduce(function (t, i) { return t + i.sisa; }, 0), kas: all.reduce(function (t, i) { return t + i.kas; }, 0), nama: titleCase(SR.d.nama),
     ke: ke, rujukan: rujukan, campur: all.some(function (i) { return (i.stage.ke || 1) < ke; }), ditanggapi: rujukan.some(function (c) { return c.tanggap; }), eskalasi: all.some(function (i) { return i.stage.ke > 3; }),
-    maxLewat: all.reduce(function (m, i) { return Math.max(m, i.lewat); }, 0),
+    maxLewat: all.reduce(function (m, i) { return Math.max(m, i.lewat); }, 0), kons: srKonsState(ke),
     // v2.27 tagihan akan jatuh tempo yang dicentang (informasi saja, tidak masuk total)
     soon: (SR.d.soon || []).filter(function (i) { return (SR.info || {})[i.nomor]; }).map(function (i) { var x = Object.assign({}, i); x.dalam = Math.max(0, srDays(i.jt, tgl)); return x; }) };
 }
@@ -3507,7 +3537,7 @@ function srBlocksSurat(o) {
   P('<table class="hd"><tr><td style="width:16mm">Nomor</td><td style="width:3mm">:</td><td>' + esc(o.nomor || '……………………………') + '</td><td style="text-align:right">Jakarta, ' + esc(tglIndo(o.tgl)) + '</td></tr>' +
     '<tr><td>Lamp</td><td>:</td><td>1 (satu) berkas</td><td></td></tr></table>');
   var kb = srKepadaTebal(o.kepada); P('<div class="kp"><p>Kepada Yth.</p>' + o.kepada.map(function (l, i) { return '<p>' + (i < kb ? '<b>' + esc(l) + '</b>' : esc(l)) + '</p>'; }).join('') + '</div>');
-  P('<p class="ph">Perihal: ' + ['Permohonan Percepatan Pembayaran', 'Permohonan Pembayaran Kedua atas', 'Penegasan Penyelesaian Pembayaran atas'][o.ke - 1] + ' Tagihan yang Telah Jatuh Tempo</p>', true);
+  P('<p class="ph">Perihal: ' + ['Permohonan Percepatan Pembayaran', 'Permohonan Pembayaran Kedua atas', 'Peringatan Penyelesaian Pembayaran atas'][o.ke - 1] + ' Tagihan yang Telah Jatuh Tempo</p>', true);
   P('<p>Dengan hormat,</p>', true);
   if (o.gantiDari) P('<p>Surat ini menggantikan surat kami Nomor <b>' + esc(o.gantiDari.nomor) + '</b> tanggal <b>' + esc(tglIndo(o.gantiDari.tgl)) + '</b>.</p>', true);
   var ref = o.rujukan.map(function (c) { return 'Nomor <b>' + esc(c.nomor) + '</b> tanggal <b>' + esc(tglIndo(c.tgl)) + '</b>'; }), proyekTxt = single ? 'pekerjaan <b>' + esc(p0.pekerjaan || p0.singkat || p0.npp) + '</b>' + (srProjSpk(p0).length ? ' (' + esc(srDok(p0)) + ' No. ' + srProjSpkHtml(p0, true) + ')' : '') : o.projects.length + ' (' + (SR_ANGKA[o.projects.length] || E.terbilang(o.projects.length).toLowerCase()) + ') proyek';
@@ -3539,7 +3569,19 @@ function srBlocksSurat(o) {
   if (o.rek.length) P('<div class="rk"><table>' + o.rek.map(function (r) { return '<tr><td>Bank ' + esc(titleCase(r.bank).replace(/\b(Bni|Bri|Bsi|Bca|Btn)\b/, function (x) { return x.toUpperCase(); })) + '</td><td>: <b>' + esc(r.no) + '</b> a.n. PT Wijaya Karya Beton Tbk</td></tr>'; }).join('') +
     '<tr><td>Berita transfer</td><td>: <b>nomor invoice yang dibayar</b></td></tr></table></div>');
   var kirim = 'bukti transfer beserta bukti potong PPh dikirimkan kepada ' + (o.kontak ? esc(o.kontak) : 'kami') + '. Atas perhatian dan kerja sama yang baik, kami mengucapkan terima kasih.';
-  if (o.ke === 2) P('<p>Apabila terdapat kendala dalam proses pembayaran, kami mengharapkan konfirmasi tertulis beserta <b>jadwal pembayaran yang pasti</b>, atau kesediaan Saudara untuk bertemu guna membahas penyelesaiannya. Apabila pembayaran telah dilakukan, mohon surat ini diabaikan dan ' + kirim + '</p>');
+  var ks = o.kons || {}, ksTk = srKonsTeks(ks.bentuk), ksDsr = single && srProjSpk(p0).length === 1 ? esc(srDok(p0)) + ' No. ' + esc(srProjSpk(p0)[0].no) : 'kontrak';
+  if (o.ke === 2) { var k2 = []; if (ks.stop) k2.push('<b>penghentian sementara ' + ksTk + '</b> pada proyek Saudara'); if (ks.esk) k2.push('menyampaikan permasalahan ini kepada <b>manajemen kedua perusahaan</b>'); if (ks.hukum) k2.push('menempuh <b>upaya penyelesaian lebih lanjut, termasuk melalui jalur hukum</b>');
+    P('<p>Apabila terdapat kendala dalam proses pembayaran, kami mengharapkan konfirmasi tertulis beserta <b>jadwal pembayaran yang pasti</b>, atau kesediaan Saudara untuk bertemu guna membahas penyelesaiannya. ' +
+      (k2.length ? 'Apabila ' + (o.tenggat ? 'sampai dengan tanggal <b>' + esc(tglIndo(o.tenggat)) + '</b>' : 'dalam batas waktu yang wajar') + ' kami belum menerima pembayaran maupun jadwal pembayaran secara tertulis, kami terpaksa mempertimbangkan langkah sesuai ketentuan ' + ksDsr + ', termasuk ' + k2.join(', ').replace(/, ([^,]*)$/, ' serta $1') + '. ' : '') +
+      'Apabila pembayaran telah dilakukan, mohon surat ini diabaikan dan ' + kirim + '</p>'); }
+  else if (o.ke === 3 && (ks.stop || ks.esk || ks.hukum)) {
+    var k3 = []; if (ks.stop) k3.push('<b>menghentikan sementara ' + ksTk + '</b> pada proyek tersebut sampai dengan tagihan diselesaikan');
+    if (ks.esk) k3.push('menyampaikan permasalahan ini kepada <b>manajemen kedua perusahaan</b>' + (ks.hukum ? '' : ' untuk penyelesaian lebih lanjut sesuai ketentuan ' + ksDsr));
+    if (ks.hukum) k3.push('menempuh <b>upaya penyelesaian lebih lanjut, termasuk melalui jalur hukum</b>, sesuai ketentuan ' + ksDsr);
+    P('<p>Apabila sampai dengan ' + (o.tenggat ? 'tanggal tersebut' : 'batas waktu yang wajar') + ' belum terdapat pembayaran ataupun kepastian jadwal pembayaran secara tertulis, dengan menyesal kami akan:</p>', true);
+    P('<ol class="ks">' + k3.map(function (t, i) { return '<li>' + t + (i === k3.length - 1 ? '.' : i === k3.length - 2 ? '; dan' : ';') + '</li>'; }).join('') + '</ol>', !!ks.stop);
+    if (ks.stop) P('<p>Segala keterlambatan pekerjaan yang timbul akibat penghentian sementara tersebut berada di luar tanggung jawab kami.</p>');
+    P('<p>Bukti transfer beserta bukti potong PPh mohon dikirimkan kepada ' + (o.kontak ? esc(o.kontak) : 'kami') + '. Atas perhatian dan kerja sama yang baik, kami mengucapkan terima kasih.</p>'); }
   else if (o.ke === 3) P('<p>Apabila sampai dengan ' + (o.tenggat ? 'tanggal tersebut' : 'batas waktu yang wajar') + ' belum terdapat pembayaran ataupun kepastian jadwal pembayaran secara tertulis, dengan menyesal kami akan menyampaikan permasalahan ini kepada manajemen kedua perusahaan untuk penyelesaian lebih lanjut sesuai ketentuan kontrak. Bukti transfer beserta bukti potong PPh mohon dikirimkan kepada ' + (o.kontak ? esc(o.kontak) : 'kami') + '. Atas perhatian dan kerja sama yang baik, kami mengucapkan terima kasih.</p>');
   else P('<p>Apabila pembayaran belum dapat segera direalisasikan, mohon konfirmasi tertulis mengenai jadwal realisasinya. Apabila pembayaran telah dilakukan, mohon surat ini diabaikan dan ' + kirim + '</p>');
   P('<div class="ttd"><p><b>Hormat kami,</b></p><p><b>PT Wijaya Karya Beton Tbk</b></p><p><b>Concrete Services Unit</b></p><p style="height:16mm"></p><p><b><u>' + esc(sg.nama) + '</u></b></p><p>' + esc(sg.jabatan || 'Manager of Concrete Services Unit') + '</p></div>');
