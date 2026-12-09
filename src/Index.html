@@ -3451,7 +3451,7 @@ function srTanggapan(nomor) {
     '<div class="row" style="margin-top:8px"><div><label for="dlgTgT">Tanggal tanggapan</label><input type="date" id="dlgTgT" value="' + esc(B.today) + '"></div><div><label for="dlgTgJ">Saluran</label><select id="dlgTgJ"><option>SURAT BALASAN</option><option>EMAIL</option><option>TELEPON</option><option>RAPAT</option><option>LAINNYA</option></select></div></div>' +
     '<label for="dlgTgI">Ringkasan tanggapan</label><textarea id="dlgTgI" placeholder="mis. Keuangan menyatakan pembayaran Termin 2 menunggu persetujuan direksi"></textarea>' +
     '<label for="dlgTgP">Janji bayar (opsional)</label><input type="date" id="dlgTgP">' +
-    '<label for="dlgTgF">Lampiran surat / email balasan pelanggan (opsional)</label><input type="file" id="dlgTgF" accept="application/pdf,image/jpeg,image/png"><small style="display:block;color:var(--mut,#666)">PDF, JPG atau PNG · maks. 10 MB · disimpan di folder arsip dokumen bulan tanggapan.</small>', 'Simpan tanggapan', function () {
+    '<label for="dlgTgF">Lampiran surat / email balasan pelanggan (opsional)</label><div style="display:flex;gap:8px;align-items:center"><input type="file" id="dlgTgF" accept="application/pdf,image/jpeg,image/png" style="flex:1"><button type="button" class="btn sec" id="dlgTgO" disabled>Baca otomatis</button></div><small style="display:block;color:var(--mut,#666)">PDF, JPG atau PNG · maks. 10 MB · disimpan di folder arsip dokumen bulan tanggapan. "Baca otomatis" mengisi usulan dari isi surat — periksa sebelum menyimpan.</small><div id="dlgTgR"></div>', 'Simpan tanggapan', function () {
     var p = { tgl: $('dlgTgT').value, jenis: $('dlgTgJ').value, isi: $('dlgTgI').value, janji: $('dlgTgP').value }, f0 = $('dlgTgF').files && $('dlgTgF').files[0];
     (f0 ? fpReadFile(f0).then(function (sc) { p.file = sc; toast('Mengunggah lampiran…'); }) : Promise.resolve()).then(function () {
       call('apiSuratTanggapan', [nomor, p], function () { toast(f0 ? 'Tanggapan dicatat · lampiran tersimpan.' : 'Tanggapan dicatat.'); srReload(); }, function (e) { toast(e.message || e); });
@@ -3461,6 +3461,74 @@ function srTanggapan(nomor) {
     if (!/^(application\/pdf|image\/(jpeg|png))$/.test(f0.type || '')) { toast('Lampiran harus PDF, JPG atau PNG.'); return false; }
     if (f0.size > 10 * 1024 * 1024) { toast('Lampiran lebih dari 10 MB. Scan dengan 150–200 dpi atau kompres PDF.'); return false; }
   });
+  var l = SR && SR.d && (SR.d.letters || []).filter(function (x) { return x.nomor === nomor; })[0] || null;
+  $('dlgTgF').onchange = function () { var f = this.files && this.files[0]; $('dlgTgO').disabled = !f; $('dlgTgR').innerHTML = ''; };
+  $('dlgTgO').onclick = function () { srTgBaca(l); };
+}
+/* v2.27 baca otomatis surat/email balasan pelanggan: OCR Google Drive (apiBgOcr, file sementara langsung dibuang) → usulan isian */
+function srTgBaca(l) {
+  var f0 = $('dlgTgF').files && $('dlgTgF').files[0], btn = $('dlgTgO'), R = $('dlgTgR'); if (!f0) return;
+  if (!/^(application\/pdf|image\/(jpeg|png))$/.test(f0.type || '')) { toast('Hanya PDF, JPG atau PNG yang bisa dibaca.'); return; }
+  btn.disabled = true; btn.textContent = 'Membaca…'; R.innerHTML = '<div class="note" style="margin-top:8px">Membaca isi surat lewat Google Drive…</div>';
+  var done = function () { btn.disabled = false; btn.textContent = 'Baca otomatis'; };
+  fpReadFile(f0).then(function (sc) {
+    call('apiBgOcr', [sc], function (res) { done(); if (!$('dlgTgR')) return; srTgIsiForm(srTgParse(res && res.text || '', l, $('dlgTgT').value || today())); }, function (e) { done(); R.innerHTML = '<div class="note warn" style="margin-top:8px">Tidak bisa dibaca: ' + esc(e.message || e) + ' — isi manual.</div>'; });
+  }, function (e) { done(); R.innerHTML = ''; toast(e.message || e); });
+}
+var SR_TG_BAYAR = /(AKAN\s+(?:KAMI\s+)?(?:DI)?BAYAR(?:KAN)?|DIBAYARKAN|PEMBAYARAN\s+(?:AKAN|DIJADWALKAN|DIRENCANAKAN)|DIJADWALKAN|DIRENCANAKAN|RENCANA\s+PEMBAYARAN|PALING\s+LAMBAT|SELAMBAT-?\s*LAMBATNYA|DIREALISASIKAN|DITRANSFER|AKAN\s+DITRANSFER)/;
+var SR_TG_SENG = [[/KEBERATAN/, 'keberatan'], [/(?:BELUM|TIDAK)\s+SESUAI/, 'tidak/belum sesuai'], [/MENUNGGU\s+(?:BAST|BERITA\s+ACARA)/, 'menunggu BAST'], [/OPNAME/, 'opname'], [/KOREKSI|REVISI\s+(?:INVOICE|TAGIHAN|NILAI)/, 'koreksi/revisi'], [/SENGKETA|PERSELISIHAN/, 'sengketa'], [/\bKLAIM\b/, 'klaim'], [/\bDENDA\b|POTONGAN/, 'denda/potongan'], [/MENOLAK|DITOLAK/, 'penolakan']];
+var SR_TG_BLN = { JANUARI: 1, FEBRUARI: 2, MARET: 3, APRIL: 4, MEI: 5, JUNI: 6, JULI: 7, AGUSTUS: 8, SEPTEMBER: 9, OKTOBER: 10, NOVEMBER: 11, NOPEMBER: 11, DESEMBER: 12 };
+/** teks OCR → { tgl, jenis, inv:[cocok], invN, janji, janjiTxt, janjiPasti, nilai, sebagian, seng:[], isi, kosong } */
+function srTgParse(txt, l, tglIsi) {
+  var F0 = String(txt || '').replace(/\r/g, '').replace(/\s+/g, ' ').trim(), F = F0.toUpperCase(), o = { inv: [], seng: [], kosong: F.length < 20 }, m, D = BG_DT, td = today();
+  if (o.kosong) return o;
+  var dt = function (x, i) { return bgOcrDate(x, i); }, num = function (x) { var d = +x[1], mo = +x[2], y = +x[3]; return d >= 1 && d <= 31 && mo >= 1 && mo <= 12 && y > 2000 ? y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2) : ''; };
+  // saluran: kepala email
+  o.jenis = /(?:^|\s)(?:FROM|DARI|SUBJECT|SUBJEK|SENT|TERKIRIM)\s*:/.test(F.slice(0, 1500)) && /@/.test(F.slice(0, 1500)) ? 'EMAIL' : 'SURAT BALASAN';
+  // tanggal surat: "Kota, 2 Desember 2026" / "Tanggal : …" / "Sent: … 2 Dec 2026" di bagian atas
+  var top = F.slice(0, 1500), cands = [];
+  [new RegExp('(?:TANGGAL|TGL\\.?|SENT|TERKIRIM|DATE)\\s*:?\\s*(?:[A-Z]+,\\s*)?' + D), new RegExp('[A-Z]{4,},\\s*' + D)].forEach(function (re) { var x = re.exec(top); if (x) cands.push(dt(x, 1)); });
+  if (!cands.filter(String).length && (m = /(?:TANGGAL|TGL\.?|[A-Z]{4,},)\s*:?\s*(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(top))) cands.push(num(m));
+  o.tgl = cands.filter(function (x) { return x && x <= td && (!l || !l.tgl || x >= String(l.tgl).slice(0, 10)); })[0] || '';
+  // invoice yang disebut: dicocokkan dengan nomor invoice di surat ini (4 digit + tahun)
+  var key = function (v) { var x = /(\d{4})[A-Z]?\s*\/\s*(20\d\d)/.exec(String(v).toUpperCase()); return x ? x[1] + '/' + x[2] : ''; };
+  var invs = l && l.invoices ? String(l.invoices).split(/\s*;\s*/).filter(String) : [];
+  var Fk = F.replace(/\s*\/\s*/g, '/');
+  invs.forEach(function (n) { var k = key(n); if (k && Fk.indexOf(k) >= 0) o.inv.push(n); });
+  o.invN = invs.length;
+  // janji bayar: tanggal setelah kata kunci pembayaran
+  var re = new RegExp(SR_TG_BAYAR.source, 'g'), x;
+  while (!o.janji && (x = re.exec(F))) {
+    var seg = F.slice(x.index, x.index + 200), y = new RegExp(D).exec(seg), z;
+    if (y && (z = dt(y, 1)) && z >= (o.tgl || tglIsi || '')) { o.janji = z; o.janjiPasti = true; }
+    else if ((y = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(seg)) && (z = num(y)) && z >= (o.tgl || tglIsi || '')) { o.janji = z; o.janjiPasti = true; }
+    else if ((y = /(?:AKHIR\s+(?:BULAN\s+)?)?(JANUARI|FEBRUARI|MARET|APRIL|MEI|JUNI|JULI|AGUSTUS|SEPTEMBER|OKTOBER|NOVEMBER|NOPEMBER|DESEMBER)\s+(\d{4})/.exec(seg))) { var mo = SR_TG_BLN[y[1]], yr = +y[2], last = new Date(Date.UTC(yr, mo, 0)).getUTCDate(); z = yr + '-' + ('0' + mo).slice(-2) + '-' + last; if (z >= (o.tgl || tglIsi || '')) { o.janji = z; o.janjiPasti = false; } }
+    if (o.janji) { o.janjiTxt = F0.slice(x.index, x.index + 90).replace(/\s+\S*$/, '') + '…'; var r = /RP\.?\s*([0-9][0-9.,]{3,22}[0-9])/.exec(F.slice(Math.max(0, x.index - 160), x.index + 200)); if (r && bgOcrNum(r[1])) o.nilai = bgOcrNum(r[1]); }
+  }
+  if (!o.nilai && (m = /(?:SEBESAR|SEJUMLAH|SENILAI)\s*RP\.?\s*([0-9][0-9.,]{3,22}[0-9])/.exec(F)) && bgOcrNum(m[1])) o.nilai = bgOcrNum(m[1]);
+  if (o.nilai && l && l.sisaKini > 1) { o.sebagian = o.nilai < l.sisaKini - 1; o.sisaKini = l.sisaKini; }
+  SR_TG_SENG.forEach(function (s) { if (s[0].test(F)) o.seng.push(s[1]); });
+  // ringkasan: kalimat yang memuat kata pembayaran / sengketa (maks. 2 kalimat)
+  var kal = [], pick = [];
+  String(txt || '').replace(/\r/g, '').split(/\n+/).forEach(function (ln) { ln = ln.replace(/\s+/g, ' ').trim(); if (ln && !/^(?:FROM|TO|CC|SENT|SUBJECT|DARI|KEPADA|SUBJEK|TERKIRIM|DATE|TANGGAL|NOMOR|NO|PERIHAL|LAMPIRAN|HAL)\s*\.?\s*:/i.test(ln)) kal.push.apply(kal, ln.split(/(?<=[.!?])\s+(?=[A-Z0-9])/)); });
+  var kw = new RegExp(SR_TG_BAYAR.source + '|PEMBAYARAN|' + SR_TG_SENG.map(function (s) { return s[0].source; }).join('|'));
+  kal.forEach(function (k) { if (pick.length < 2 && k.length >= 20 && k.length <= 400 && kw.test(k.toUpperCase()) && !/^(?:DENGAN HORMAT|HORMAT KAMI)/i.test(k)) pick.push(k.trim()); });
+  o.isi = pick.join(' ').slice(0, 400);
+  return o;
+}
+/** hasil baca → isi kolom yang masih kosong + kotak ringkasan untuk diperiksa */
+function srTgIsiForm(o) {
+  var R = $('dlgTgR'), rows = [], tick = '<span style="color:var(--ok,#1a7f37)">✓ diisi</span>', isi = function (id, v) { var el = $(id); if (v && el && (!el.value || el.dataset.auto)) { el.value = v; el.dataset.auto = '1'; return true; } };
+  if (o.kosong) { R.innerHTML = '<div class="note warn" style="margin-top:8px">Tidak ada teks yang terbaca dari file ini (scan buram, tulisan tangan, atau file terlalu besar untuk OCR). Isi manual.</div>'; return; }
+  if (o.tgl) { var t0 = $('dlgTgT').value; $('dlgTgT').value = o.tgl; rows.push(['Tanggal surat', esc(tg(o.tgl)) + ' ' + (t0 !== o.tgl ? tick : '')]); } else rows.push(['Tanggal surat', '<i>tidak terbaca</i>']);
+  $('dlgTgJ').value = o.jenis; rows.push(['Saluran', esc(o.jenis)]);
+  rows.push(['Invoice disebut', o.inv.length ? esc(o.inv.map(function (n) { return (/(\d{4}[A-Z]?\/\d{4})/.exec(n) || [n])[0]; }).join(', ')) + ' <span style="color:var(--ok,#1a7f37)">✓ cocok ' + o.inv.length + '/' + o.invN + '</span>' : o.invN ? '<i>tidak ada nomor invoice surat ini yang disebut</i>' : '<i>—</i>']);
+  if (o.janji) { isi('dlgTgP', o.janji); rows.push(['Janji bayar', esc(tg(o.janji)) + (o.janjiPasti ? '' : ' <i>(akhir bulan — perkiraan)</i>') + ' ' + tick + '<br><small>"' + esc(o.janjiTxt) + '"</small>']); } else rows.push(['Janji bayar', '<i>tidak ditemukan</i>']);
+  if (o.nilai) rows.push(['Nominal', 'Rp ' + nfDot(o.nilai) + (o.sebagian === true ? ' <i>(sebagian — sisa tagihan surat ini Rp ' + nfDot(o.sisaKini) + ')</i>' : o.sebagian === false ? ' <i>(sama dengan sisa tagihan)</i>' : '')]);
+  var ok = isi('dlgTgI', o.isi);
+  R.innerHTML = '<div class="note" style="margin-top:8px"><b>Hasil baca — periksa sebelum simpan</b><table style="width:100%;margin-top:4px;font-size:12.5px">' + rows.map(function (r) { return '<tr><td style="width:120px;vertical-align:top;color:var(--mut,#666)">' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>' +
+    (o.seng.length ? '<div style="margin-top:6px;color:var(--bad,#b42318)">⚠ Ada kata <b>' + esc(o.seng.join(', ')) + '</b> — bila pelanggan mempersoalkan tagihan, pertimbangkan <b>Hentikan penagihan</b> (sengketa) setelah menyimpan.</div>' : '') +
+    (ok ? '<div style="margin-top:6px"><small>Ringkasan diisi dari kalimat surat — sunting seperlunya.</small></div>' : !o.isi ? '<div style="margin-top:6px"><small>Ringkasan tidak bisa diambil otomatis — tulis manual.</small></div>' : '') + '</div>';
 }
 /* v2.27 ringkasan tanggapan: tautan lampiran (" · surat: URL") ditampilkan sebagai link */
 function srTgIsi(v) { var m = String(v || '').match(/^([\s\S]*?) · surat: (https?:\/\/\S+)\s*$/); return m ? esc(m[1]) + ' · <a href="' + esc(m[2]) + '" target="_blank" rel="noopener">Lampiran surat pelanggan ↗</a>' : esc(v); }
