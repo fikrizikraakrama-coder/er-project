@@ -2182,6 +2182,7 @@ function boot() {
     if (RUN && google.script.url && (B.access.viewer || B.access.approver)) try { google.script.url.getLocation(function (l) { if (l && l.parameter && /^manaj|^exec/i.test(l.parameter.v || '')) setMode('exec'); }); } catch (e) { }
     if (RUN && google.script.url) try { google.script.url.getLocation(function (l) { var q = (l && l.parameter) || {}; if (q.go) navRoute(q); }); } catch (e) { }
     $('pTgl').value = today(); $('kTgl').value = today();
+    if (B.access && (B.access.maker || B.access.approver || B.access.viewer || B.access.delegate)) ttdLoad();
   }, function (e) { $('sheetwrap').innerHTML = '<div class="empty">Akses belum tersedia: ' + esc(e.message || e) + '</div>'; });
 }
 /** Engine.gs (server) dan EngineClient.html (aplikasi) harus berasal dari salinan yang sama — beda versi = hitungan pratinjau bisa beda dengan yang disimpan */
@@ -3998,6 +3999,66 @@ function stampHtml(a) {
   if (a.status === 'DITOLAK') return '<div class="stamp bad"><b>DITOLAK</b>' + esc(a.putus_nama || '') + ' · ' + esc(a.putus_waktu) + (a.catatan ? '<br>' + esc(a.catatan) : '') + '</div>';
   return '';
 }
+/* ====================================================== v2.27 tanda tangan digital Pembuat (AR)
+ * TTD.em = email PEMBUAT, TTD.img = dataURL PNG (dimuat sekali setelah boot). Dipasang hanya bila:
+ *  - dokumen berpengajuan: diajukan dari akun PEMBUAT (bukan koordinator), status MENUNGGU/DISETUJUI, data tidak berubah;
+ *  - dokumen tanpa pengajuan (free): dicetak dari akun PEMBUAT. Parameter TTD_DIGITAL_PEMBUAT = TIDAK mematikan semuanya. */
+var TTD = { em: '', img: '', ok: false };
+function ttdOn() { return !!(B && B.params && String(B.params.TTD_DIGITAL_PEMBUAT || 'YA').trim().toUpperCase() !== 'TIDAK') && !!TTD.img && !!TTD.em; }
+function ttdLoad(cb) { call('apiTtdGet', [], function (r) { TTD.em = String(r && r.email || '').toLowerCase(); TTD.img = r && r.img || ''; TTD.ok = true; if (cb) cb(); }, function () { TTD.ok = true; }); }
+/** kode cetak dokumen tanpa pengajuan: FNV-1a dari email|tanggal|referensi → XXXX-XXXX */
+function ttdKode(t) { var h = 0x811c9dc5; t = String(t); for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } var x = ('00000000' + h.toString(16).toUpperCase()).slice(-8); return x.slice(0, 4) + '-' + x.slice(4); }
+function ttdNow() { var d = new Date(), z = function (n) { return ('0' + n).slice(-2); }; return z(d.getDate()) + '-' + z(d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+/** a = pengajuan (null bila dokumen tanpa pengajuan & opt.free) → { img, cap } atau null. opt.h = tinggi gambar (mm), opt.center */
+function ttdSig(a, opt) {
+  opt = opt || {}; if (!ttdOn()) return null;
+  var me = String((B.user && B.user.email) || '').toLowerCase(), cap;
+  if (a) {
+    if (String(a.oleh || '').toLowerCase() !== TTD.em || /^KOORDINATOR/.test(a.oleh_peran || '') || (a.status !== 'MENUNGGU' && a.status !== 'DISETUJUI')) return null;
+    if (a.berubah || a.valid === false) return { img: '', cap: '<div class="ajx ttd-cap" style="color:#B42318"><b>DATA BERUBAH — ajukan ulang</b> (tanda tangan elektronik tidak berlaku)</div>' };
+    cap = 'kode ' + esc(a.kode || a.id || '-'); // v2.27: cukup kode verifikasi (kode persetujuan; selama menunggu: nomor pengajuan)
+  } else { if (!opt.free || me !== TTD.em) return null; cap = 'kode ' + ttdKode(TTD.em + '|' + (B.today || '') + '|' + (opt.ref || '')); }
+  return { img: '<img class="ttd-img" alt="tanda tangan" src="' + TTD.img + '" style="height:' + (opt.h || 15) + 'mm;' + (opt.center ? 'margin:0 auto' : 'margin-right:auto') + '">', cap: '<div class="ajx ttd-cap">' + cap + '</div>' };
+}
+/** gambar tanda tangan (PNG/JPG, foto atau scan) → PNG transparan tinta biru tua, dipotong rapat, lebar maks. 600 px */
+function ttdProses(file) {
+  return new Promise(function (ok, no) {
+    if (!file || !/^image\/(png|jpeg)$/.test(file.type || '')) return no(new Error('Pilih gambar PNG atau JPG.'));
+    var rd = new FileReader(); rd.onerror = function () { no(new Error('File tidak terbaca')); };
+    rd.onload = function () { var im = new Image(); im.onerror = function () { no(new Error('Gambar tidak bisa dibuka')); }; im.onload = function () {
+      var W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 1600 / Math.max(W, H)); W = Math.max(1, Math.round(W * k)); H = Math.max(1, Math.round(H * k));
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+      var D = x.getImageData(0, 0, W, H), d = D.data, x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (var i = 0; i < d.length; i += 4) { var l = (d[i] + d[i + 1] + d[i + 2]) / 3, al = Math.max(0, Math.min(255, Math.round((235 - l) * 255 / 150))) * d[i + 3] / 255; d[i] = 14; d[i + 1] = 22; d[i + 2] = 48; d[i + 3] = al;
+        if (al > 40) { var px = (i / 4) % W, py = Math.floor(i / 4 / W); if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } }
+      if (x1 < 0) return no(new Error('Tidak ada goresan tanda tangan yang terbaca — pakai foto/scan berlatar putih atau PNG transparan.'));
+      x.putImageData(D, 0, 0); var pad = 4; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+      var cw = x1 - x0 + 1, ch = y1 - y0 + 1, s = Math.min(1, 600 / cw, 300 / ch), o = document.createElement('canvas'); o.width = Math.round(cw * s); o.height = Math.round(ch * s);
+      o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, o.width, o.height); ok(o.toDataURL('image/png'));
+    }; im.src = rd.result; }; rd.readAsDataURL(file);
+  });
+}
+/** dialog "Tanda tangan saya" (klik avatar di kanan atas) — hanya akun PEMBUAT */
+function ttdDialog() {
+  var me = String((B && B.user && B.user.email) || '').toLowerCase();
+  if (!(B && B.access && B.access.maker) || (TTD.ok && TTD.em && me !== TTD.em)) { toast('Tanda tangan digital hanya untuk akun Pembuat (AR Officer).'); return; }
+  var NEW = '', off = String((B.params && B.params.TTD_DIGITAL_PEMBUAT) || 'YA').trim().toUpperCase() === 'TIDAK';
+  var box = function (src, t) { return src ? '<div style="border:1px dashed #9AA5B5;border-radius:6px;padding:10px;background:#fff;display:flex;align-items:center;gap:12px"><img src="' + src + '" style="height:56px;max-width:240px"><small style="color:#5B6B80">' + t + '</small></div>' : '<div class="note">' + t + '</div>'; };
+  confirmDlg('Tanda tangan digital saya', 'Dipasang di kotak <b>Dibuat oleh</b> pada dokumen internal (lembar pengesahan, validasi rencana cair, kartu piutang, rekap, checklist tutup buku, serah terima, rincian) yang <b>diajukan atau dicetak dari akun Anda</b>. Tidak dipasang bila data berubah setelah diajukan, bila diajukan koordinator, dan tidak pernah di invoice / surat ke pelanggan.' +
+    (off ? '<div class="note warn" style="margin-top:8px">Parameter TTD_DIGITAL_PEMBUAT = TIDAK — tanda tangan tersimpan tetapi tidak dipasang di dokumen.</div>' : '') +
+    '<label style="margin-top:10px">Tanda tangan tersimpan</label><div id="ttdCur">' + box(TTD.img, 'dipakai di dokumen') + '</div>' +
+    '<label for="ttdF" style="margin-top:10px">' + (TTD.img ? 'Ganti dengan gambar baru' : 'Unggah gambar') + ' (PNG transparan, atau foto/scan tanda tangan di kertas putih)</label><input type="file" id="ttdF" accept="image/png,image/jpeg">' +
+    '<div id="ttdNew" style="margin-top:8px"></div>' + (TTD.img ? '<div style="margin-top:10px"><button type="button" class="btn sec" id="ttdDel">Hapus tanda tangan</button></div>' : ''),
+    'Simpan', function () {
+      if (!NEW) return;
+      call('apiTtdSaya', ['set', { b64: NEW.split(',')[1], mime: 'image/png' }], function (r) { TTD.img = r.img || NEW; TTD.em = TTD.em || me; toast('Tanda tangan digital tersimpan.'); try { renderDocs(); } catch (e) { } }, function (e) { toast(e.message || e); });
+    }, function () { if (!NEW) { toast('Pilih gambar tanda tangan dulu.'); return false; } });
+  if (!TTD.img) $('ttdCur').innerHTML = box('', 'Belum ada — kotak Dibuat oleh tetap kosong untuk tanda tangan basah.');
+  $('ttdF').onchange = function () { var f = this.files && this.files[0]; NEW = ''; $('ttdNew').innerHTML = f ? '<div class="note">Merapikan gambar…</div>' : '';
+    if (f) ttdProses(f).then(function (u) { NEW = u; $('ttdNew').innerHTML = '<label>Hasil (latar dibuat transparan, dipotong rapat)</label>' + box(u, 'periksa — klik Simpan bila sudah sesuai'); }, function (e) { $('ttdNew').innerHTML = '<div class="note warn">' + esc(e.message || e) + '</div>'; }); };
+  if ($('ttdDel')) $('ttdDel').onclick = function () { if (!window.confirm('Hapus tanda tangan digital? Kotak Dibuat oleh kembali kosong (tanda tangan basah).')) return;
+    call('apiTtdSaya', ['del'], function () { TTD.img = ''; $('dlg').close(); toast('Tanda tangan digital dihapus.'); try { renderDocs(); } catch (e) { } }, function (e) { toast(e.message || e); }); };
+}
 function signBlock(pkg, withManager, withReceiver) {
   var R = pkg.roles || {}, a = pkg.appr, mode = (pkg.params && pkg.params.TTD_MODE) || 'KEDUANYA', box = [];
   var DOTS = '..................', tglOf = function (w) { return w ? esc(tglIndo(String(w).substring(0, 10))) : DOTS; };
@@ -4009,7 +4070,8 @@ function signBlock(pkg, withManager, withReceiver) {
   // pembuat: cukup satu baris kecil (ruang tanda tangan basah tetap lega); cap Section Head tetap sebagai bukti persetujuan
   var ok = a && a.status === 'DISETUJUI' && !a.berubah && a.valid !== false;
   var mkW = a && /^KOORDINATOR/.test(a.oleh_peran || '') ? { nama: a.oleh_nama, jabatan: a.oleh_jabatan || 'Koordinator' } : R.PEMBUAT;
-  box.push(cell('Dibuat oleh,', mkW, '', dig && a ? '<div class="ajx">diajukan elektronik ' + esc(tgJam(a.waktu)) + '</div>' : '', a ? tglOf(a.waktu) : ''));
+  var tdS = mkW === R.PEMBUAT ? ttdSig(a) : null; // v2.27 tanda tangan digital Pembuat
+  box.push(cell('Dibuat oleh,', mkW, tdS ? tdS.img : '', tdS ? tdS.cap : dig && a ? '<div class="ajx">diajukan elektronik ' + esc(tgJam(a.waktu)) + '</div>' : '', a ? tglOf(a.waktu) : ''));
   // menunggu: cukup satu baris kecil agar ruang tanda tangan basah tetap lega; cap DISETUJUI tetap sebagai bukti
   var wait = dig && a && a.status === 'MENUNGGU';
   var apW = ok && a.koord ? { nama: a.putus_nama, jabatan: 'a.n. Section Head · ' + (a.putus_jabatan || 'Koordinator') } : R.PENYETUJU;
@@ -4091,10 +4153,10 @@ function kartuSign(pkg) {
   var ok = a && a.status === 'DISETUJUI' && !a.berubah && a.valid !== false;
   var tgl = ok ? tglIndo(String(a.putus_waktu).substring(0, 10)) : a && a.waktu ? tglIndo(String(a.waktu).substring(0, 10)) : '..................................';
   var mk = R.PEMBUAT || { nama: 'Fikri Zikra Akrama', jabatan: 'AR Officer' }, sh = R.PENYETUJU || { nama: 'Anas Afifudin', jabatan: 'Section Head of Finance & HR' };
-  var sub = a && (a.status === 'DISETUJUI' || a.status === 'MENUNGGU') ? '<div class="ajx">diajukan elektronik ' + esc(tgJam(a.waktu)) + '</div>' : '';
+  var sub = a && (a.status === 'DISETUJUI' || a.status === 'MENUNGGU') ? '<div class="ajx">diajukan elektronik ' + esc(tgJam(a.waktu)) + '</div>' : '', kT = ttdSig(a, { h: 11 });
   return '<div class="ksign">' +
     '<div class="col"><div>&nbsp;</div><div>Disetujui oleh,</div>' + basahLine(a) + '<div class="sp">' + (a && a.status !== 'MENUNGGU' ? stampHtml(a) : '') + '</div>' + (a && a.status === 'MENUNGGU' ? waitLine(a) : '') + '<div class="nm">' + esc(sh.nama) + '</div><div>' + esc(sh.jabatan) + '</div></div>' +
-    '<div class="col"><div>' + esc(kota) + ', ' + esc(tgl) + '</div><div>Dibuat oleh,</div><div class="sp"></div>' + sub + '<div class="nm">' + esc(mk.nama) + '</div><div>' + esc(mk.jabatan) + '</div></div></div>';
+    '<div class="col"><div>' + esc(kota) + ', ' + esc(tgl) + '</div><div>Dibuat oleh,</div><div class="sp">' + (kT ? kT.img : '') + '</div>' + (kT ? kT.cap : sub) + '<div class="nm">' + esc(mk.nama) + '</div><div>' + esc(mk.jabatan) + '</div></div></div>';
 }
 function pgKartu(k, pkg, preview) {
   if (!k) return '';
@@ -5128,8 +5190,8 @@ function pgRaTermin(D) {
   if (D.H.length) h += '<table class="t rat-h2"><tr><th style="width:7mm">NO</th><th>Ada kendala · pelanggan</th><th style="width:34mm">No invoice</th><th style="width:24mm">Nilai (DPP − PPh)</th><th>Keterangan</th></tr>' + D.H.map(function (x, i) { return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(x.pel) + '</td><td>' + esc(x.nomor) + '</td><td class="n">' + nd(x.nilai) + '</td><td>' + esc(x.ket) + '</td></tr>'; }).join('') + '</table>';
   if (D.K.length) h += '<table class="t rat-h2"><tr><th style="width:7mm">NO</th><th>➖ ' + (D.pus ? 'Digeser rapat pusat' : 'Dikeluarkan dari RA (revisi)') + ' · pelanggan</th><th style="width:34mm">No invoice</th><th style="width:24mm">Nilai (DPP − PPh)</th><th>Keterangan</th></tr>' + D.K.map(function (x, i) { return '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(x.pel) + '</td><td>' + esc(x.nomor) + '</td><td class="n">' + nd(x.nilai) + '</td><td>' + esc(x.ket) + '</td></tr>'; }).join('') + '</table>';
   h += '</div>';
-  var box = function (t, p, x) { return '<div><span>' + t + '</span><i></i><b>' + esc(p.nama || '………………………') + '</b><small>' + esc(p.jabatan || '') + '</small><em>Tanggal : …………………</em>' + (x || '') + '</div>'; };
-  h += '<div class="rat-sig">' + box('Mengetahui,', D.sign[0][1]) + box('Diperiksa &amp; disetujui oleh,', D.sign[1][1], st === 4 && a ? '<small class="ok">' + (D.dasTxt ? 'revisi difinalkan AR · ' : 'di-approve di aplikasi · ') + esc(a.id) + ' · ' + esc(tgJam(a.putus_waktu)) + '</small>' : '') + box('Dibuat oleh,', D.sign[2][1]) + '</div>';
+  var box = function (t, p, x, T) { return '<div><span>' + t + '</span>' + (T ? '<i style="display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;overflow:hidden">' + T.img + T.cap.replace('class="ajx ttd-cap"', 'class="ajx ttd-cap" style="font-size:6.5pt;color:#5B6B80;font-style:italic;margin:.3mm 0 .6mm"') + '</i>' : '<i></i>') + '<b>' + esc(p.nama || '………………………') + '</b><small>' + esc(p.jabatan || '') + '</small><em>Tanggal : …………………</em>' + (x || '') + '</div>'; };
+  h += '<div class="rat-sig">' + box('Mengetahui,', D.sign[0][1]) + box('Diperiksa &amp; disetujui oleh,', D.sign[1][1], st === 4 && a ? '<small class="ok">' + (D.dasTxt ? 'revisi difinalkan AR · ' : 'di-approve di aplikasi · ') + esc(a.id) + ' · ' + esc(tgJam(a.putus_waktu)) + '</small>' : '') + box('Dibuat oleh,', D.sign[2][1], '', ttdSig(st >= 3 ? a : null, { h: 11 })) + '</div>';
   return h + docFoot(st === 4 ? PKG : null) + '</div>';
 }
 /* ---------- unduhan Lembar RA–RI: PDF (persis tampilan cetak) & Excel .xlsx (rapi saat dicetak) */
@@ -6075,8 +6137,8 @@ function pgHandover(b) {
   var R = (B && B.roles) || {}, mk = R.PEMBUAT || { nama: '', jabatan: 'AR Officer' }, ak = R.PENERIMA || { nama: '', jabatan: 'Akuntansi' }, rows = b.rows || [];
   var J = b.jenis || (rows.every(function (x) { return x.jenis === 'INV'; }) ? 'INV' : rows.every(function (x) { return x.jenis === 'PAY'; }) ? 'PAY' : 'MIX');
   var chk = '<td style="text-align:center;font-size:11pt">☐</td>', apv = function (x) { return esc(x.apv) + (x.kode ? '<br><span style="color:#5B6B80">kode ' + esc(x.kode) + '</span>' : ''); };
-  var sign = function () { var cell = function (role, who, tgl) { return '<div><div class="rl">' + role + '</div><div class="sp"></div><div class="nm">' + esc(who.nama || '(.................................)') + '</div><div class="jb">' + esc(who.jabatan || '') + '</div><div class="jb">Tanggal : ' + tgl + '</div></div>'; };
-    return '<div class="sign" style="grid-template-columns:1fr 1fr">' + cell('Diterima oleh (Akuntansi),', { nama: b.penerima || ak.nama, jabatan: ak.jabatan }, '..................') + cell('Diserahkan oleh,', mk, esc(tglIndo(b.tgl))) + '</div>'; };
+  var sign = function () { var hT = R.PEMBUAT ? ttdSig(null, { free: 1, ref: 'HO ' + (b.nomor || b.tgl || '') }) : null, cell = function (role, who, tgl, T) { return '<div><div class="rl">' + role + '</div><div class="sp">' + (T ? T.img : '') + '</div>' + (T ? T.cap : '') + '<div class="nm">' + esc(who.nama || '(.................................)') + '</div><div class="jb">' + esc(who.jabatan || '') + '</div><div class="jb">Tanggal : ' + tgl + '</div></div>'; };
+    return '<div class="sign" style="grid-template-columns:1fr 1fr">' + cell('Diterima oleh (Akuntansi),', { nama: b.penerima || ak.nama, jabatan: ak.jabatan }, '..................') + cell('Diserahkan oleh,', mk, esc(tglIndo(b.tgl)), hT) + '</div>'; };
   var foot = '<div class="knote">Dokumen yang tidak diterima / kurang lengkap: coret centangnya dan beri catatan. Nomor tanda terima ini tercatat di kolom SERAH TERIMA AKUNTANSI (' + (J === 'INV' ? 'Monitoring Invoice' : J === 'PAY' ? 'Log Penerimaan' : 'Monitoring Invoice &amp; Log Penerimaan') + ').</div>' + sign() +
     '<div class="foot">Dicetak dari Sistem AR CSU v' + esc(String(E.VERSION).split(' ')[0]) + ' · ' + esc(tg(B ? B.today : '')) + ' · ' + esc(b.no) + '</div></div>';
   var head = function (title, sub, cls) { return '<div class="page pg-flow ho-pg ' + cls + '">' + docHead(title, sub, '<b>No. ' + esc(b.no) + '</b><br>' + esc(tglIndo(b.tgl))); };
@@ -6313,6 +6375,7 @@ function applyAccess() {
   var sw = $('tbSw'); if (!sw) { sw = document.createElement('div'); sw.id = 'tbSw'; sw.className = 'tb-sw'; $('tbWho').parentNode.insertBefore(sw, $('tbWho')); }
   sw.hidden = !isCoord(); sw.innerHTML = isCoord() ? '<span>Tampilan</span><button type="button" data-cv="ar"' + (CVIEW === 'ar' ? ' class="on"' : '') + ' title="Menu AR: input invoice, penerimaan, dokumen">AR</button><button type="button" data-cv="sh"' + (CVIEW === 'sh' ? ' class="on"' : '') + ' title="Menu Section Head: persetujuan, rencana termin, ringkasan">SH</button>' : '';
   sw.querySelectorAll('[data-cv]').forEach(function (b) { b.onclick = function () { coordSwitch(b.dataset.cv); }; });
+  if (maker) { $('tbAv').style.cursor = 'pointer'; $('tbAv').title = 'Tanda tangan digital saya'; $('tbAv').onclick = ttdDialog; }
   $('tbAv').textContent = String(nm).split(/\s+/).filter(String).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || '·';
   $('tbVer').textContent = 'Concrete Services Unit · v' + String(E.VERSION).split(' ')[0];
   $('accessBadge').textContent = (isCoord() ? 'Koordinator · tampilan ' + (CVIEW === 'sh' ? 'Section Head' : 'AR') : viewer ? 'Manajemen · Hanya lihat' : maker ? 'Pembuat · Semua menu' : 'Section Head · Persetujuan dokumen') + ' · ' + ((B.user || {}).nama || '');
@@ -7026,8 +7089,8 @@ function pgClosing(d) {
   h += '<table class="t km"><thead><tr><th style="width:7mm">No</th><th style="width:45mm">Langkah</th><th style="width:22mm">Status</th><th>Hasil pemeriksaan</th><th style="width:16mm">Paraf</th></tr></thead><tbody>' +
     d.steps.map(function (x, k) { return '<tr><td style="text-align:center">' + (k + 1) + '</td><td>' + esc(ID[x.k] || x.t) + '</td><td><b>' + ST[x.st] + '</b></td><td>' + esc(x.m) + ' · ' + esc(x.s) + (x.items && x.items.length ? '<br><span style="color:#5B6B80">' + x.items.map(esc).join('<br>') + '</span>' : '') + '</td><td></td></tr>'; }).join('') + '</tbody></table>';
   h += '<h3>Ringkasan saldo</h3><table class="kv">' + [['Total piutang', R.total], ['Belum jatuh tempo', R.current], ['Lewat jatuh tempo', R.overdue], ['> 90 hari', R.od90], ['Lebih bayar / saldo kredit', R.lebih], ['Sengketa / kurang bayar', R.disp], ['CKPN', R.ckpn], ['Selisih AR vs buku besar', R.gl === null ? 'LK belum ditempel' : R.gl]].map(function (r) { return '<tr><td class="k">' + r[0] + '</td><td class="v" style="text-align:right">' + (typeof r[1] === 'number' ? nd(r[1]) : esc(r[1])) + '</td></tr>'; }).join('') + '</table>';
-  var cell = function (role, who) { return '<div><div class="rl">' + role + '</div><div class="sp"></div><div class="nm">' + esc(who.nama || '(.................................)') + '</div><div class="jb">' + esc(who.jabatan || '') + '</div><div class="jb">Tanggal : ..................</div></div>'; };
-  h += '<div class="sign" style="grid-template-columns:1fr 1fr">' + cell('Disetujui oleh,', rl.PENYETUJU || { jabatan: 'Section Head' }) + cell('Dibuat oleh,', rl.PEMBUAT || { jabatan: 'AR Officer' }) + '</div>';
+  var cT = ttdSig(null, { free: 1, ref: 'TUTUP ' + (d.label || '') }), cell = function (role, who, T) { return '<div><div class="rl">' + role + '</div><div class="sp">' + (T ? T.img : '') + '</div>' + (T ? T.cap : '') + '<div class="nm">' + esc(who.nama || '(.................................)') + '</div><div class="jb">' + esc(who.jabatan || '') + '</div><div class="jb">Tanggal : ..................</div></div>'; };
+  h += '<div class="sign" style="grid-template-columns:1fr 1fr">' + cell('Disetujui oleh,', rl.PENYETUJU || { jabatan: 'Section Head' }) + cell('Dibuat oleh,', rl.PEMBUAT || { jabatan: 'AR Officer' }, rl.PEMBUAT ? cT : null) + '</div>';
   return h + '<div class="foot">Dicetak dari Sistem AR CSU v' + esc(String(E.VERSION).split(' ')[0]) + ' · ' + esc(tg(B.today)) + '</div></div>';
 }
 /* ====================================================== v2.8.7: Executive Summary — tampilan manajemen (peran MANAJEMEN (LIHAT), hanya membaca) */
@@ -7148,7 +7211,8 @@ function pgRekapBulan(ym, ov) {
     (rest.length ? '<div><span>Lainnya (' + rest.length + ' pelanggan)</span><span>invoice ' + M(rest.reduce(function (t, n) { return t + C[n].i; }, 0)) + ' · cair ' + M(rest.reduce(function (t, n) { return t + C[n].c; }, 0)) + '</span></div>' : '') + (CL.length ? '' : '<div><span>—</span></div>') + '</div>' +
     '<div class="rkb-b"><b>RA–RI Termin ' + esc(bl) + '</b>' + (R && R.raFinal ? '<div><span>RA final (DPP − PPh' + (ov.raManual ? ', RA Manual' : '') + ')</span><span>' + nd(R.raFinal) + '</span></div><div><span>Total RI (uang masuk, incl. PPN)</span><span>' + nd(R.totalRI) + '</span></div><div><span>— dari item RA / di luar RA</span><span>' + M(R.riRA) + ' / ' + M(R.riCad + R.riLuar) + '</span></div><div><b>Pencapaian (Total RI ÷ RA)</b><b>' + pctId(pct, 2) + '</b></div>' : '<div><span>' + (ov ? 'Belum ada RA final untuk bulan ini.' : 'Data RA–RI tidak dapat dimuat.') + '</span></div>') + '</div></div>';
   var r0 = B.roles || {}, mk = r0.PEMBUAT || {}, ap = r0.PENYETUJU || {};
-  h += '<div class="rkb-s"><div>Dibuat oleh,<i></i><b>' + esc(mk.nama || '………………') + '</b><small>' + esc(mk.jabatan || '') + '</small></div><div>Menyetujui,<i></i><b>' + esc(ap.nama || '………………') + '</b><small>' + esc(ap.jabatan || '') + '</small></div></div>';
+  var rT = r0.PEMBUAT ? ttdSig(null, { free: 1, h: 13, ref: 'REKAP ' + ym }) : null;
+  h += '<div class="rkb-s"><div>Dibuat oleh,' + (rT ? '<i style="display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;overflow:hidden">' + rT.img + rT.cap.replace('class="ajx ttd-cap"', 'class="ajx ttd-cap" style="font-size:6.5pt;color:#5B6B80;font-style:italic;margin:.3mm 0 .6mm"') + '</i>' : '<i></i>') + '<b>' + esc(mk.nama || '………………') + '</b><small>' + esc(mk.jabatan || '') + '</small></div><div>Menyetujui,<i></i><b>' + esc(ap.nama || '………………') + '</b><small>' + esc(ap.jabatan || '') + '</small></div></div>';
   return h + docFoot(null) + '</div>';
 }
 /* ====================================================== v2.9: Cancel Invoice (FB08) & Reverse Payment (FBRA) — pilih dokumen dari menu */
@@ -7722,8 +7786,9 @@ function rinPayPages(pkg) {
 }
 function rinSig() {
   var R0 = (B && B.roles) || {}, mk = R0.PEMBUAT || { nama: 'Fikri Zikra Akrama', jabatan: 'AR Officer' }, sh = R0.PENYETUJU || { nama: 'Anas Afifudin', jabatan: 'Section Head of Finance & HR' };
-  var c = function (t, p) { return '<div>' + t + '<small>PT Wijaya Karya Beton Tbk</small><div class="tt-ln">' + esc(String(p.nama || '').toUpperCase()) + '</div><small>' + esc(p.jabatan || '') + '</small></div>'; };
-  return '<div class="tt-s rin-s">' + c('Mengetahui,', sh) + c('Accounts Receivable,', mk) + '</div>';
+  var nT = ttdSig(null, { free: 1, h: 13, center: 1 });
+  var c = function (t, p, T) { return '<div>' + t + '<small>PT Wijaya Karya Beton Tbk</small>' + (T ? '<div style="height:15mm;display:flex;align-items:flex-end;justify-content:center;margin-bottom:-15mm">' + T.img + '</div>' : '') + '<div class="tt-ln">' + esc(String(p.nama || '').toUpperCase()) + '</div><small>' + esc(p.jabatan || '') + '</small></div>'; };
+  return '<div class="tt-s rin-s">' + c('Mengetahui,', sh) + c('Accounts Receivable,', mk, R0.PEMBUAT ? nT : null) + (nT && R0.PEMBUAT ? '<div style="grid-column:2;font-size:6.5pt;color:#5B6B80;font-style:italic;margin-top:.5mm">' + nT.cap.replace(/<[^>]+>/g, '') + '</div>' : '') + '</div>';
 }
 function rinPage(k, L, aku, o) {
   o = o || {}; var A0 = o.asOf || B.today;

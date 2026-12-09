@@ -1954,3 +1954,32 @@ function apiTtBatal(id, alasan) {
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
+
+/* ====================================================================  v2.27 TANDA TANGAN DIGITAL PEMBUAT (AR)
+ * Hanya akun berperan PEMBUAT yang bisa menyimpan tanda tangannya. Gambar (PNG transparan, sudah dirapikan di aplikasi) disimpan di folder arsip Drive,
+ * ID file di Script Properties (TTD_IMG_<email>). Dipasang di kotak "Dibuat oleh" hanya pada dokumen yang diajukan/dicetak dari akun tersebut (diatur di aplikasi). */
+function arTtdPembuat_() { var u = ENGINE.userByRole(arParameters_(), 'PEMBUAT'); return u && u.email ? String(u.email).toLowerCase() : ''; }
+function apiTtdGet() {
+  arRequireAccess_(true);
+  var em = arTtdPembuat_(); if (!em) return { email: '', img: '' };
+  var id = PropertiesService.getScriptProperties().getProperty('TTD_IMG_' + em); if (!id) return { email: em, img: '' };
+  var c = null, key = 'TTDIMG_' + id, v = null; try { c = CacheService.getScriptCache(); v = c.get(key); } catch (e) { }
+  if (!v) { try { var b = DriveApp.getFileById(id).getBlob(); v = 'data:' + (b.getContentType() || 'image/png') + ';base64,' + Utilities.base64Encode(b.getBytes()); if (c && v.length < 95000) c.put(key, v, 21600); } catch (e2) { return { email: em, img: '', err: 'File tanda tangan tidak bisa dibuka: ' + (e2.message || e2) }; } }
+  return { email: em, img: v };
+}
+/** op 'set' (file {b64, mime:'image/png'}) / 'del' — hanya oleh akun PEMBUAT untuk tanda tangannya sendiri */
+function apiTtdSaya(op, file) {
+  var a = arRequireMaker_(), em = arTtdPembuat_(), me = String(a.email || '').toLowerCase();
+  if (!em || me !== em) throw new Error('Tanda tangan digital hanya untuk akun berperan PEMBUAT (AR Officer).');
+  var pr = PropertiesService.getScriptProperties(), key = 'TTD_IMG_' + em, old = pr.getProperty(key);
+  var buang = function () { if (old) { try { DriveApp.getFileById(old).setTrashed(true); } catch (e) { } try { CacheService.getScriptCache().remove('TTDIMG_' + old); } catch (e) { } } };
+  if (op === 'del') { buang(); pr.deleteProperty(key); return { ok: true, img: '' }; }
+  if (op !== 'set' || !file || !file.b64) throw new Error('Pilih gambar tanda tangan.');
+  if (String(file.mime || '') !== 'image/png') throw new Error('Gambar tanda tangan harus PNG.');
+  var bytes = Utilities.base64Decode(String(file.b64)); if (!bytes.length || bytes.length > 300 * 1024) throw new Error('Gambar tanda tangan kosong atau terlalu besar (maks. 300 KB).');
+  var u = ENGINE.userByRole(arParameters_(), 'PEMBUAT') || {};
+  var f = archiveFolder_(arParameters_(), 'DOK', arToday_().slice(0, 7)).createFile(Utilities.newBlob(bytes, 'image/png', ('Tanda Tangan Digital - ' + (u.nama || em)).replace(/[\\\/:*?"<>|]/g, '-') + '.png'));
+  try { f.setDescription('Tanda tangan digital Pembuat AR — dipakai aplikasi AR CSU di kotak "Dibuat oleh". Diunggah ' + arNow_() + ' oleh ' + me + '. Jangan dibagikan.'); } catch (e) { }
+  buang(); pr.setProperty(key, f.getId());
+  return { ok: true, img: 'data:image/png;base64,' + String(file.b64) };
+}

@@ -1935,6 +1935,7 @@ var V2_KV = [
   ['FAKTUR_PENGINGAT_HARI', 10, 'Pengingat muncul bila faktur belum dicatat n hari setelah invoice'],
   ['SAP_COMPANY_CODE', 'B000', 'Company code SAP'], ['SAP_KODE_UNIT', 'BE00100000', 'Kode SAP unit Concrete Services Unit'],
   ['TTD_MODE', 'KEDUANYA', 'DIGITAL = cap persetujuan elektronik saja · BASAH = kotak tanda tangan kosong · KEDUANYA = keduanya'],
+  ['TTD_DIGITAL_PEMBUAT', 'YA', 'YA = tanda tangan digital Pembuat (AR) tampil di kotak Dibuat oleh pada dokumen internal yang diajukan/dicetak dari akunnya · TIDAK = kotak kosong untuk tanda tangan basah'],
   ['ARSIP_FOLDER', 'Arsip Paket AR CSU', 'Folder Google Drive untuk arsip PDF paket']];
 
 function setupHeader_(sh, title, desc, hdr, cols) {
