@@ -1774,13 +1774,30 @@ function arTtRows_(sh) {
   var v = sh.getRange(AR_TTD_.firstRow, 1, last - AR_TTD_.firstRow + 1, sh.getLastColumn()).getValues(), tz = ssTz_(), out = [];
   v.forEach(function (r, i) { var o = { _row: AR_TTD_.firstRow + i }; AR_TTD_.cols.forEach(function (c) { var j = m[c[0]], x = j ? r[j - 1] : ''; o[c[0]] = isDate_(x) ? dstr_(x, tz) : x; });
     if (!String(o.id).trim()) return; try { o.d = JSON.parse(String(o.data || '{}')); } catch (e) { o.d = {}; } if (!o.d.rows) o.d.rows = []; delete o.data; out.push(o); });
+  if (m.scan && out.length) { try { var rt = sh.getRange(AR_TTD_.firstRow, m.scan, v.length, 1).getRichTextValues(); out.forEach(function (o) { var x = rt[o._row - AR_TTD_.firstRow][0], u = x && x.getLinkUrl(); if (u) o.scan = u; }); } catch (e) { } }
   return out;
+}
+/** v2.27 kolom LINK SCAN: tampil "Lihat scan" (tautan), URL tetap terbaca aplikasi */
+function arTtScanCell_(cell, url) {
+  url = String(url || '').trim();
+  if (!/^https?:\/\//.test(url)) { cell.setNumberFormat('@').setValue(arSafeCell_(url)); return; }
+  cell.setNumberFormat('@').setRichTextValue(SpreadsheetApp.newRichTextValue().setText('Lihat scan').setLinkUrl(url).build());
+}
+/** v2.27 nomor & ID tanda terima tidak dipakai ulang walau barisnya dihapus */
+function arTtMax_(y) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('TT_MAX_' + y) || '{}') || {}; } catch (e) { return {}; } }
+function arTtMaxSet_(y, k, n) { try { var o = arTtMax_(y); if ((+o[k] || 0) < n) { o[k] = n; PropertiesService.getScriptProperties().setProperty('TT_MAX_' + y, JSON.stringify(o)); } } catch (e) { } }
+/** hapus baris tanda terima (urut dari bawah agar nomor baris tidak bergeser); catat dulu nomor tertinggi */
+function arTtDel_(sh, rows) {
+  rows.forEach(function (r) { var k = String(r.id).match(/^TT-(\d{4})-(\d+)$/); if (k) arTtMaxSet_(k[1], 'id', +k[2]); var q = String(r.nomor || '').match(/(\d+)\/[^\/]+\/(\d{4})$/); if (q) arTtMaxSet_(q[2], 'no', +q[1]); });
+  if (rows.length && sh.getMaxRows() - rows.length <= AR_TTD_.firstRow) sh.insertRowsAfter(sh.getMaxRows(), rows.length + 1); // sheet tidak boleh kehabisan baris
+  rows.map(function (r) { return r._row; }).sort(function (a, b) { return b - a; }).forEach(function (n) { sh.deleteRow(n); });
 }
 function arTtWrite_(sh, row, o) {
   var m = colMap_(sh, AR_TTD_); o.ubah = arNow_().slice(0, 16);
   AR_TTD_.cols.forEach(function (c) { var j = m[c[0]]; if (!j || !(c[0] in o)) return; var v = o[c[0]], f = colFmt_(c), cell = sh.getRange(row, j);
     if (f === 'date') { if (/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) cell.setNumberFormat(NUMF.date).setValue(toCell_(v, 'date')); else cell.setValue(''); }
     else if (f === 'money' || f === 'int') cell.setNumberFormat(NUMF[f]).setValue(v === '' || v === null || v === undefined ? '' : Math.round(Number(v) || 0));
+    else if (c[0] === 'scan') arTtScanCell_(cell, v);
     else cell.setNumberFormat('@').setValue(c[0] === 'data' ? JSON.stringify(v || {}) : arSafeCell_(String(v === undefined || v === null ? '' : v))); });
 }
 function arTtIsoOf_(v) { if (isDate_(v)) return dstr_(v, ssTz_()); var s = String(v || '').trim(); return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''; }
@@ -1799,8 +1816,8 @@ function arTtInvRow_(i) { var p = i._pro || {};
   var ur = arTtKet_(i.invke, i.jenis, i.npp, p.kontrak, p.dok_dasar, arTtIsoOf_(p.tgl_kontrak));
   return { nomor: String(i.nomor), uraian: ur, total: Math.round(Number(i._a && i._a.total) || 0), sap: String(i.sap_doc || '').trim(), tgl: arTtIsoOf_(i.tgl) }; }
 function arTtKepada_(i) { var p = i._pel || {}; return { nama: String(p.inv || p.nama || i.pelanggan || ''), kode: String(p.kode_bp || '').trim(), alamat: [p.a1, p.a2, p.a3].map(function (x) { return String(x || '').trim(); }).filter(String) }; }
-function arTtNewId_(rows) { var y = arNow_().slice(0, 4), mx = 0; rows.forEach(function (r) { var k = String(r.id).match(/^TT-(\d{4})-(\d+)$/); if (k && k[1] === y) mx = Math.max(mx, +k[2]); }); return 'TT-' + y + '-' + ('00' + (mx + 1)).slice(-3); }
-function arTtNomor_(rows, npp, tgl) { var y = String(tgl).slice(0, 4), mx = 0, pre = String(arParameters_().PREFIX_TANDA_TERIMA || 'TT/4C.');
+function arTtNewId_(rows) { var y = arNow_().slice(0, 4), mx = +arTtMax_(y).id || 0; rows.forEach(function (r) { var k = String(r.id).match(/^TT-(\d{4})-(\d+)$/); if (k && k[1] === y) mx = Math.max(mx, +k[2]); }); return 'TT-' + y + '-' + ('00' + (mx + 1)).slice(-3); }
+function arTtNomor_(rows, npp, tgl) { var y = String(tgl).slice(0, 4), mx = +arTtMax_(y).no || 0, pre = String(arParameters_().PREFIX_TANDA_TERIMA || 'TT/4C.');
   rows.forEach(function (r) { var k = String(r.nomor || '').match(/(\d+)\/[^\/]+\/(\d{4})$/); if (k && k[2] === y) mx = Math.max(mx, +k[1]); });
   return pre + ('000' + (mx + 1)).slice(-4) + '/' + npp + '/' + y; }
 /** kolom ringkas di sheet dari DATA */
@@ -1862,9 +1879,11 @@ function apiTtSave(d) {
     var hasil = x ? x.id : '';
     if (x) { var dd = x.d; dd.rows = invs.map(arTtInvRow_); dd.lamp = lamp; arFpxHist_(dd, 'UBAH', 'Isi diubah: ' + dd.rows.length + ' invoice'); var o = arTtPack_(dd); o.ket = String(d.ket || x.ket || '').slice(0, 200); arTtWrite_(sh, x._row, o); }
     else hasil = arTtNew_(sh, rows, invs[0], invs.map(arTtInvRow_), lamp, 'Dibuat manual: ' + invs.length + ' invoice', acc.email).id;
+    var kosong = [];
     pindah.forEach(function (p) { var r = p.r, dd = r.d; dd.rows = dd.rows.filter(function (q) { return ENGINE.normInv(q.nomor) !== ENGINE.normInv(p.nomor); });
-      arFpxHist_(dd, 'GABUNG', p.nomor + ' dipindah ke ' + hasil); var o = arTtPack_(dd);
-      if (!dd.rows.length) { o.status = 'BATAL'; o.ket = 'Digabung ke ' + hasil; } arTtWrite_(sh, r._row, o); });
+      arFpxHist_(dd, 'GABUNG', p.nomor + ' dipindah ke ' + hasil);
+      if (!dd.rows.length) { if (kosong.indexOf(r) < 0) kosong.push(r); return; } arTtWrite_(sh, r._row, arTtPack_(dd)); });
+    arTtDel_(sh, kosong); /* v2.27 draf yang seluruh isinya digabung → barisnya dihapus */
     out = { ok: true, id: hasil, pindah: pindah.length };
   } finally { lock.releaseLock(); }
   return out;
@@ -1943,16 +1962,27 @@ function apiTtTerima(id, p) {
   out.background = arQueueAfterSave_().background;
   return out;
 }
+/** v2.27 batal = baris dihapus dari tab Tanda Terima (nomornya tidak dipakai ulang) */
 function apiTtBatal(id, alasan) {
-  arRequireMaker_(); alasan = String(alasan || '').trim(); if (alasan.length < 5) throw new Error('Isi alasan (min. 5 karakter).');
+  arRequireMaker_();
   var lock = arLock_(); lock.waitLock(28000);
   try {
     var sh = arTtSheet_(true), x = arTtGet_(arTtRows_(sh), id);
-    if (x.status === 'DITERIMA') throw new Error('Tanda terima yang sudah diterima pelanggan tidak bisa dibatalkan.');
-    if (x.status === 'BATAL') return { ok: true };
-    arTtWrite_(sh, x._row, { status: 'BATAL', ket: alasan.slice(0, 200), data: arFpxHist_(x.d, 'BATAL', alasan) });
+    if (x.status === 'DITERIMA') throw new Error('Tanda terima yang sudah diterima pelanggan tidak bisa dihapus.');
+    arTtDel_(sh, [x]);
   } finally { lock.releaseLock(); }
   return { ok: true };
+}
+/** v2.27 sekali jalan dari editor: hapus semua baris BATAL & rapikan link scan lama jadi "Lihat scan" */
+function arTtRapikan() {
+  var lock = arLock_(), nB = 0, nL = 0; lock.waitLock(28000);
+  try {
+    var sh = arTtSheet_(false); if (!sh) return 'Tab Tanda Terima belum ada.';
+    var rows = arTtRows_(sh), m = colMap_(sh, AR_TTD_);
+    if (m.scan) rows.forEach(function (r) { if (r.status === 'BATAL') return; var c = sh.getRange(r._row, m.scan), t = String(c.getValue() || '').trim(); if (/^https?:\/\//.test(t)) { arTtScanCell_(c, t); nL++; } });
+    var B = rows.filter(function (r) { return r.status === 'BATAL'; }); nB = B.length; arTtDel_(sh, B);
+  } finally { lock.releaseLock(); }
+  var msg = 'Tanda Terima: ' + nB + ' baris BATAL dihapus · ' + nL + ' link scan dirapikan.'; Logger.log(msg); return msg;
 }
 
 /* ====================================================================  v2.27 TANDA TANGAN DIGITAL PEMBUAT (AR)

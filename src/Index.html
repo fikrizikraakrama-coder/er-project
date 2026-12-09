@@ -8527,7 +8527,7 @@ function ttDetailHtml(r) {
     if (r.status === 'DRAF') A.push(b('cetak', '🖨 Cetak (nomor &amp; tanggal otomatis)', 'primary'));
     if (r.status === 'DICETAK') A.push(b('terima', '⇪ Unggah scan ber-TTD ' + (bgk ? '(BG asli diterima)' : 'pelanggan'), 'primary'), b('cetak', '🖨 Cetak ulang'));
     if (r.status === 'DITERIMA') A.push(b('cetak', '🖨 Cetak ulang'));
-    h += '<div class="bgd-acts fpx-acts">' + A.join('') + '<span class="sp"></span>' + (r.status !== 'DITERIMA' ? b('edit', ttIsBg(r) ? 'Atur BG &amp; lampiran' : 'Atur invoice &amp; lampiran') + b('batal', 'Batalkan', 'red') : '') + '</div>';
+    h += '<div class="bgd-acts fpx-acts">' + A.join('') + '<span class="sp"></span>' + (r.status !== 'DITERIMA' ? b('edit', ttIsBg(r) ? 'Atur BG &amp; lampiran' : 'Atur invoice &amp; lampiran') + b('batal', 'Hapus', 'red') : '') + '</div>';
   }
   h += '<div class="tt-pv"><div class="tt-zoom">' + ttCopy(r, bgk ? 'Lembar 1 · untuk WIKA Beton' : 'Lembar 1 · untuk pelanggan', r.status === 'DRAF') + '</div></div>';
   if (r.status === 'DRAF') h += '<p class="tt-note">Nomor dan tanggal terisi saat <b>Cetak</b>. Satu A4 berisi 2 lembar: lembar 1 untuk pelanggan, lembar 2 ditandatangani pelanggan lalu dibawa kembali dan di-scan.</p>';
@@ -8639,8 +8639,8 @@ function ttAct(k, arg) {
         if (x.lok) { BG.rows = null; toast('Tanda terima ' + (x.lok === 'KANTOR' ? 'pengembalian BG' : 'BG') + ' diterima · lokasi BG asli ' + x.bg.length + ' BG: ' + (x.lok === 'KANTOR' ? 'di kantor' : 'di bouwheer') + (x.lokGagal && x.lokGagal.length ? ' · gagal dicatat: ' + x.lokGagal.join('; ') : '') + '.'); return ttLoad(); }
         toast('Tanda terima diterima pelanggan · ' + plural(x.n, 'invoice') + ' diperbarui' + (x.ttp ? ' · ' + plural(x.ttp, 'invoice') + ' menunggu tanda terima dari pelanggan' : '') + '.'); if (x.background) bgReports(); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); });
     }, function () { var f0 = $('dlgF').files[0]; if (!bgV('dlgT1')) { toast('Isi tanggal diterima.'); return false; } if (!f0) { toast('Pilih file scan.'); return false; } if (f0.size > 10 * 1024 * 1024) { toast('File lebih dari 10 MB.'); return false; } });
-  if (k === 'batal') return confirmDlg('Batalkan ' + (r.nomor || r.id) + '?', '<p class="s">Baris tidak dihapus dari tab Tanda Terima, hanya berstatus <b>BATAL</b>. Invoice-nya bisa dibuatkan tanda terima baru.</p><label>Alasan (wajib)</label><textarea id="dlgWhy" rows="2"></textarea>', 'Batalkan',
-    function () { call('apiTtBatal', [r.id, bgV('dlgWhy')], function () { toast('Tanda terima dibatalkan.'); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); }); }, function () { if (bgV('dlgWhy').length < 5) { toast('Isi alasan (min. 5 karakter).'); return false; } });
+  if (k === 'batal') return confirmDlg('Hapus ' + (r.nomor || r.id) + '?', '<p class="s">Baris tanda terima ini <b>dihapus</b> dari tab Tanda Terima' + (r.nomor ? ' (nomornya tidak dipakai lagi)' : '') + '. Invoice-nya bisa dibuatkan tanda terima baru.</p>', 'Hapus',
+    function () { call('apiTtBatal', [r.id, ''], function () { toast('Tanda terima dihapus.'); ttLoad(); }, function (e) { ttMsg(esc(e.message || e), true); }); });
 }
 function ttTgl1(r) { var h = ((r.d || {}).h || []).filter(function (e) { return e && e.a === 'CETAK' && /^\d{4}-\d{2}-\d{2}/.test(String(e.t || '')); }).map(function (e) { return String(e.t).slice(0, 10); }).sort(), t = String(r.tgl || ''); return h.length && (!t || h[0] < t) ? h[0] : t; }
 function ttBind() {
