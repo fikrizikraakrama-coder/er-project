@@ -1853,7 +1853,7 @@ function arTtAuto_(inv, linkInv, linkFp) {
 }
 function arTtGet_(rows, id) { var x = rows.filter(function (r) { return r.id === id; })[0]; if (!x) throw new Error('Tanda terima ' + id + ' tidak ditemukan — muat ulang.'); return x; }
 function apiTtList() {
-  arRequireAccess_(true); var ss = arSpreadsheet_(), sh = ss.getSheetByName(AR_TTD_.sheet);
+  arRequireAccess_(true); arTtRapikanSekali_(); var ss = arSpreadsheet_(), sh = ss.getSheetByName(AR_TTD_.sheet);
   return plain_({ rows: arTtRows_(sh), sheetUrl: sh ? ss.getUrl() + '#gid=' + sh.getSheetId() : '' });
 }
 /** buat / ubah: d = { id?, nomors:[...], lamp:{inv,fp,po,ttb,lain}, ket }. Semua invoice harus satu NPP; invoice yang masih ada di DRAF lain dipindahkan (draf yang kosong → BATAL). */
@@ -1972,6 +1972,11 @@ function apiTtBatal(id, alasan) {
     arTtDel_(sh, [x]);
   } finally { lock.releaseLock(); }
   return { ok: true };
+}
+/** v2.27 otomatis sekali saat tab Tanda Terima pertama dibuka setelah update (tidak perlu dijalankan manual) */
+function arTtRapikanSekali_() {
+  var P = PropertiesService.getScriptProperties(); if (P.getProperty('TT_RAPI_V227M')) return;
+  try { arTtRapikan(); P.setProperty('TT_RAPI_V227M', arNow_()); } catch (e) { }
 }
 /** v2.27 sekali jalan dari editor: hapus semua baris BATAL & rapikan link scan lama jadi "Lihat scan" */
 function arTtRapikan() {
