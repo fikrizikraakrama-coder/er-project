@@ -2970,7 +2970,14 @@ function openInvoice(no) {
 /* ====================================================== pembayaran (v2.2: satu transfer → beberapa invoice, pindah buku, kartu di samping) */
 var PAY = { mode: 'trf', rows: [], seq: 0, prev: null, t: null };
 var MODE = 'buat';
-function invBy(no) { var k = E.normInv(no); return B ? B.invoices.filter(function (x) { return E.normInv(x.nomor) === k; })[0] || null : null; }
+/** v2.27 cari invoice per nomor lewat indeks (dulu menyisir semua invoice tiap panggilan → lambat di daftar besar / PC lebih lemah). Indeks dibangun ulang bila daftar invoice berganti */
+var INV_IX = { arr: null, len: -1, m: null };
+function invBy(no) {
+  if (!B || !B.invoices) return null; var k = E.normInv(no), A = B.invoices;
+  if (INV_IX.arr !== A || INV_IX.len !== A.length) { var m = Object.create(null); for (var j = 0; j < A.length; j++) { var kk = E.normInv(A[j].nomor); if (!(kk in m)) m[kk] = A[j]; } INV_IX = { arr: A, len: A.length, m: m }; }
+  var x = INV_IX.m[k]; if (x && E.normInv(x.nomor) === k) return x;
+  INV_IX.arr = null; for (var i = 0; i < A.length; i++) if (E.normInv(A[i].nomor) === k) return A[i]; return null; // nomor berubah di tempat → indeks dibangun ulang berikutnya
+}
 /** v2.23 tampilan layar: nomor invoice selalu lengkap (KU.02.02/WB-4C.0150/2026), tidak disingkat */
 function short(no) { return String(no || '').trim(); }
 /** nomor singkat (0150/2026) — hanya untuk hasil cetak & data yang sudah ada formatnya (tidak diubah) */
