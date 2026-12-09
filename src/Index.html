@@ -132,7 +132,7 @@ dialog .dact{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;bor
 /* surat permohonan percepatan pembayaran */
 .surat{width:210mm;height:297mm;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;font-size:9.4pt;line-height:1.3}
 .surat .sb{position:absolute;left:22mm;right:20mm;top:31mm;bottom:21.5mm;overflow:hidden}
-.surat p{margin:0 0 2mm;text-align:justify}
+.surat p{margin:0 0 2mm;text-align:justify}.surat .sb.sp{bottom:30mm}.surat .sb.sp>.blk>p{margin-bottom:2.6mm}
 .surat .hd{width:100%;border-collapse:collapse}.surat .hd td{padding:0 1.5mm 1mm 0;vertical-align:top}
 .surat .kp{margin-top:3mm;display:block;height:auto;min-height:0;font-size:inherit;color:inherit}.surat .kp p{margin:0;text-align:left}
 .surat .ph{font-weight:700;margin:3mm 0;text-align:left}
@@ -3579,9 +3579,11 @@ function srBlocksSurat(o) {
   var kirim = 'bukti transfer beserta bukti potong PPh dikirimkan kepada ' + (o.kontak ? esc(o.kontak) : 'kami') + '. Atas perhatian dan kerja sama yang baik, kami mengucapkan terima kasih.';
   var ks = o.kons || {}, ksTk = srKonsTeks(ks.bentuk), ksDsr = single && srProjSpk(p0).length === 1 ? esc(srDok(p0)) + ' No. ' + esc(srProjSpk(p0)[0].no) : 'kontrak';
   if (o.ke === 2) { var k2 = []; if (ks.stop) k2.push('<b>penghentian sementara ' + ksTk + '</b> pada proyek Saudara'); if (ks.esk) k2.push('menyampaikan permasalahan ini kepada <b>manajemen kedua perusahaan</b>'); if (ks.hukum) k2.push('menempuh <b>upaya penyelesaian lebih lanjut, termasuk melalui jalur hukum</b>');
-    P('<p>Apabila terdapat kendala dalam proses pembayaran, kami mengharapkan konfirmasi tertulis beserta <b>jadwal pembayaran yang pasti</b>, atau kesediaan Saudara untuk bertemu guna membahas penyelesaiannya. ' +
-      (k2.length ? 'Apabila ' + (o.tenggat ? 'sampai dengan tanggal <b>' + esc(tglIndo(o.tenggat)) + '</b>' : 'dalam batas waktu yang wajar') + ' kami belum menerima pembayaran maupun jadwal pembayaran secara tertulis, kami terpaksa mempertimbangkan langkah sesuai ketentuan ' + ksDsr + ', termasuk ' + k2.join(', ').replace(/, ([^,]*)$/, ' serta $1') + '. ' : '') +
-      'Apabila pembayaran telah dilakukan, mohon surat ini diabaikan dan ' + kirim + '</p>'); }
+    if (!k2.length) P('<p>Apabila terdapat kendala dalam proses pembayaran, kami mengharapkan konfirmasi tertulis beserta <b>jadwal pembayaran yang pasti</b>, atau kesediaan Saudara untuk bertemu guna membahas penyelesaiannya. Apabila pembayaran telah dilakukan, mohon surat ini diabaikan dan ' + kirim + '</p>');
+    else { // v2.27 konsekuensi dipisah per paragraf agar surat tidak padat
+      P('<p>Apabila terdapat kendala dalam proses pembayaran, kami mengharapkan konfirmasi tertulis beserta <b>jadwal pembayaran yang pasti</b>, atau kesediaan Saudara untuk bertemu guna membahas penyelesaiannya.</p>');
+      P('<p>Apabila ' + (o.tenggat ? 'sampai dengan tanggal <b>' + esc(tglIndo(o.tenggat)) + '</b>' : 'dalam batas waktu yang wajar') + ' kami belum menerima pembayaran maupun jadwal pembayaran secara tertulis, kami terpaksa mempertimbangkan langkah sesuai ketentuan ' + ksDsr + ', termasuk ' + k2.join(', ').replace(/, ([^,]*)$/, ' serta $1') + '.</p>');
+      P('<p>Apabila pembayaran telah dilakukan, mohon surat ini diabaikan dan ' + kirim + '</p>'); } }
   else if (o.ke === 3 && (ks.stop || ks.esk || ks.hukum)) {
     var k3 = []; if (ks.stop) k3.push('<b>menghentikan sementara ' + ksTk + '</b> pada proyek tersebut sampai dengan tagihan diselesaikan');
     if (ks.esk) k3.push('menyampaikan permasalahan ini kepada <b>manajemen kedua perusahaan</b>' + (ks.hukum ? '' : ' untuk penyelesaian lebih lanjut sesuai ketentuan ' + ksDsr));
@@ -3592,6 +3594,7 @@ function srBlocksSurat(o) {
     P('<p>Bukti transfer beserta bukti potong PPh mohon dikirimkan kepada ' + (o.kontak ? esc(o.kontak) : 'kami') + '. Atas perhatian dan kerja sama yang baik, kami mengucapkan terima kasih.</p>'); }
   else if (o.ke === 3) P('<p>Apabila sampai dengan ' + (o.tenggat ? 'tanggal tersebut' : 'batas waktu yang wajar') + ' belum terdapat pembayaran ataupun kepastian jadwal pembayaran secara tertulis, dengan menyesal kami akan menyampaikan permasalahan ini kepada manajemen kedua perusahaan untuk penyelesaian lebih lanjut sesuai ketentuan kontrak. Bukti transfer beserta bukti potong PPh mohon dikirimkan kepada ' + (o.kontak ? esc(o.kontak) : 'kami') + '. Atas perhatian dan kerja sama yang baik, kami mengucapkan terima kasih.</p>');
   else P('<p>Apabila pembayaran belum dapat segera direalisasikan, mohon konfirmasi tertulis mengenai jadwal realisasinya. Apabila pembayaran telah dilakukan, mohon surat ini diabaikan dan ' + kirim + '</p>');
+  if (L.length && !L[L.length - 1].t) L[L.length - 1].next = true; // paragraf penutup tidak dipisah dari tanda tangan
   P('<div class="ttd"><p><b>Hormat kami,</b></p><p><b>PT Wijaya Karya Beton Tbk</b></p><p><b>Concrete Services Unit</b></p><p style="height:16mm"></p><p><b><u>' + esc(sg.nama) + '</u></b></p><p>' + esc(sg.jabatan || 'Manager of Concrete Services Unit') + '</p></div>');
   P('<div class="sm tbs"><p><b>Tembusan:</b></p><ol>' + tembusan.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>');
   return L;
@@ -3633,12 +3636,12 @@ function srPaginate(groups) {
   box.innerHTML = '';
   var pages = [], sb = null;
   var over = function () { return sb.scrollHeight > sb.clientHeight + 1; };
-  var newPage = function (cont) { var pg = document.createElement('div'); pg.className = 'page pg-inv surat'; pg.innerHTML = kop() + '<div class="sb"></div>'; box.appendChild(pg); pages.push(pg); sb = pg.querySelector('.sb'); if (cont) sb.insertAdjacentHTML('beforeend', '<p class="cont">' + cont + '</p>'); };
+  var curG = null, newPage = function (cont) { var pg = document.createElement('div'); pg.className = 'page pg-inv surat'; pg.innerHTML = kop() + '<div class="sb' + (curG && curG.sp ? ' sp' : '') + '"></div>'; box.appendChild(pg); pages.push(pg); sb = pg.querySelector('.sb'); if (cont) sb.insertAdjacentHTML('beforeend', '<p class="cont">' + cont + '</p>'); };
   var el = function (html) { var d = document.createElement('div'); d.className = 'blk'; d.innerHTML = html; return d; };
   // pindah ke halaman baru; blok "tetap bersama" di akhir halaman lama (judul, kalimat pengantar tabel) ikut pindah
   var move = function (cont) { var carry = []; while (sb.lastElementChild && sb.lastElementChild.dataset.next === '1' && sb.children.length > 1) carry.unshift(sb.removeChild(sb.lastElementChild)); newPage(cont); carry.forEach(function (c) { sb.appendChild(c); }); };
   groups.forEach(function (g) {
-    newPage('');
+    curG = g; newPage('');
     g.blocks.forEach(function (b) {
       if (!b.t) {
         var d = el(b.h); if (b.next) d.dataset.next = '1'; sb.appendChild(d);
@@ -3668,7 +3671,7 @@ function srPaginate(groups) {
 }
 function srLayout(o) {
   var cont = 'Lanjutan Surat Nomor ' + esc(o.nomor || '……') + ' tanggal ' + esc(tglIndo(o.tgl));
-  return srPaginate([{ blocks: srBlocksSurat(o), cont: cont }, { blocks: srBlocksLampiran(o), cont: 'Lampiran Surat Nomor ' + esc(o.nomor || '……') + ' (lanjutan)' }]);
+  return srPaginate([{ blocks: srBlocksSurat(o), cont: cont, sp: 1 }, { blocks: srBlocksLampiran(o), cont: 'Lampiran Surat Nomor ' + esc(o.nomor || '……') + ' (lanjutan)' }]);
 }
 function srHtml() { var o = srState(); return o && o.all.length ? srLayout(o).html : ''; }
 function srPreview() {
