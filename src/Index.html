@@ -2410,7 +2410,7 @@ function renderChecks() {
   var n = function (l) { return L.filter(function (x) { return x.lvl === l; }).length; };
   box.innerHTML = '<div class="ckhd">Pemeriksaan <span class="ckc E"' + (n('E') ? '' : ' hidden') + '>⛔ ' + plural(n('E'), 'kesalahan') + '</span><span class="ckc W"' + (n('W') ? '' : ' hidden') + '>⚠ ' + plural(n('W'), 'peringatan') + '</span><span class="ckc I"' + (n('I') ? '' : ' hidden') + '>ℹ ' + n('I') + ' info</span></div>' +
     L.map(function (x, k) { return '<div class="ck ' + x.lvl + '"><span class="ic">' + CHK_ICON[x.lvl] + '</span><div><b>' + esc(x.t) + '</b>' + (x.m ? '<span>' + esc(x.m) + '</span>' : '') +
-      (x.fix ? '<button type="button" class="ckfix" data-ckfix="' + k + '">Pakai ' + nfDot(x.fix.v) + '</button>' : '') + (x.f && $(x.f) ? '<button type="button" class="ckgo" data-ckgo="' + esc(x.f) + '">→ Ke isian</button>' : '') + '</div></div>'; }).join('') +
+      (x.fix ? '<button type="button" class="ckfix" data-ckfix="' + k + '">' + (x.fix.lbl ? esc(x.fix.lbl) : 'Pakai ' + nfDot(x.fix.v)) + '</button>' : '') + (x.f && $(x.f) ? '<button type="button" class="ckgo" data-ckgo="' + esc(x.f) + '">→ Ke isian</button>' : '') + '</div></div>'; }).join('') +
     (n('W') ? '<div class="ckn">Peringatan boleh disimpan dengan alasan — alasan dicatat dan dicetak di lembar pengesahan.</div>' : '');
   box.querySelectorAll('[data-ckgo]').forEach(function (b) { b.onclick = function () { var el = $(b.dataset.ckgo); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } }; });
   box.querySelectorAll('[data-ckfix]').forEach(function (b) { b.onclick = function () { var x = L[+b.dataset.ckfix]; if (!x || !x.fix) return; var el = $(x.fix.id); if (!el) return; el.value = el.classList.contains('num') ? nfDot(x.fix.v) : x.fix.v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); toast('Nilai diterapkan.'); }; });
@@ -3866,7 +3866,7 @@ function bind() {
   $('fJenis').onchange = function () { S.jenis = this.value; S.judulAuto = true; S.invkeAuto = true; if (S.jenis === 'RETENSI' && pro() && !num(S.dpp)) S.dpp = pro().retSisa || '';
     // retensi posisi AKHIR: PPN-nya sudah ikut invoice progres → pelepasan retensi bawaan tanpa PPN
     if (S.jenis === 'RETENSI' && retAkhirPpn(pro())) { S.ppnOn = false; $('fPpnOn').checked = false; } $('fDpp').value = S.dpp ? nfDot(S.dpp) : ''; touched(); update(); };
-  $('fProgKe').oninput = function () { S.progKe = this.value.replace(/\D/g, ''); if (!S.termin || +S.termin === +S.progKe) { S.termin = S.progKe ? String(+S.progKe + 1) : ''; $('fTermin').value = S.termin; } touched(); update(); };
+  $('fProgKe').oninput = function () { S.progKe = this.value.replace(/\D/g, ''); if (!S.termin || +S.termin === +S.progKe) { S.termin = S.progKe ? String(+S.progKe + 1) : ''; $('fTermin').value = S.termin; } if (!S.judulAuto && S.jenis === 'PROGRES') { var js = E.judulProgSync(S.judul, S.progKe); if (js) { S.judul = js.judul; $('fJudul').value = S.judul; } } touched(); update(); };
   $('fTermin').oninput = function () { S.termin = this.value.replace(/\D/g, ''); touched(); update(); };
   $('fProgres').oninput = function () { S.progres = num(this.value); S.pct = ''; $('fPct').value = ''; touched(); update(); };
   $('fProgres').onblur = function () { if (S.progres) this.value = nfDec(S.progres); };

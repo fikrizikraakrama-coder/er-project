@@ -3075,11 +3075,23 @@ var ENGINE = (function () {
     if (c && x.jenis === 'RETENSI' && N(c.dpp) > N(p.retSisa) + 1000) add('E', 'fDpp', 'Retention billed exceeds unbilled retention', fmtRp(c.dpp) + ' > unbilled ' + fmtRp(p.retSisa) + '.', { id: 'fDpp', v: rnd(N(p.retSisa)) });
     if (c && N(c.dppFaktur || c.dpp) > 0 && N(c.ppn) > 0 && Math.abs(N(c.ppn) - N(c.dppFaktur || c.dpp) * 0.11) > Math.max(2, N(c.ppn) * 0.002)) add('W', '', 'VAT does not match DPP', 'VAT ' + fmtRp(c.ppn) + ' vs 11% × DPP = ' + fmtRp(rnd(N(c.dppFaktur || c.dpp) * 0.11)) + '.');
     if (c && !(N(c.bayar) > 0) && x.jenis) add('E', 'fProgres', 'Amount payable is zero', 'Fill the progress value / amount billed.');
+    // v227n: nomor progres di uraian harus sama dengan isian Progres ke- (uraian diketik manual tidak ikut berubah)
+    var jSync = x.jenis === 'PROGRES' ? judulProgSync(x.judul, x.progKe) : null;
+    if (jSync) add('E', 'fJudul', 'Uraian menyebut Progres Ke-' + jSync.lama + ', padahal Progres ke- diisi ' + N(x.progKe), 'Uraian invoice diketik manual sehingga tidak ikut berubah. Perbaiki uraian atau isian Progres ke-.', { id: 'fJudul', v: jSync.judul, lbl: 'Ubah uraian ke Progres Ke-' + N(x.progKe) });
     if (/…|\.\.\./.test(S(x.judul))) add('W', 'fJudul', 'Description still has a blank (…)', 'Fill the progress / term number so the description is complete.');
     if (!(N(p.tarif) > 0)) add('W', '', 'WHT rate is empty', 'Fill TARIF PPh in Master Proyek (default 2,65% is used).');
     // v2.9: batas kredit pelanggan (Master Pelanggan ▸ BATAS KREDIT) — exposure = saldo invoice aktif + invoice ini
     if (N(x.limit) > 0 && c && N(c.bayar) > 0) { var ex = N(x.expo) + N(c.total || c.bayar); if (ex > N(x.limit) + 1) add('W', 'fPel', 'Customer credit limit exceeded', 'Exposure after this invoice ' + fmtRp(ex) + ' (' + pctTxt(ex / N(x.limit)) + ') > credit limit ' + fmtRp(x.limit) + '. Save with a reason; it is printed on the approval sheet.'); }
     return out;
+  }
+  /** v227n: samakan nomor "Progres Ke-N" (dan "Pembayaran ke-N/Termin N", digeser selisih yang sama) di uraian dengan isian Progres ke-. null bila sudah sama / tidak ada */
+  function judulProgSync(judul, ke) {
+    var j = S(judul), k = N(ke), m = j.match(/Progres\s+Ke-?\s*(\d+)/i);
+    if (!k || !m || +m[1] === k) return null;
+    var d = k - (+m[1]);
+    j = j.replace(/(Progres\s+Ke-?\s*)(\d+)/i, function (a, b) { return b + k; })
+      .replace(/(Pembayaran\s+ke-?\s*)(\d+)(\s*\/\s*Termin\s+)(\d+)/i, function (a, b, n1, c, n2) { return b + Math.max(1, +n1 + d) + c + Math.max(1, +n2 + d); });
+    return { judul: j, lama: +m[1] };
   }
   /** v2.8.8: konsistensi data invoice di sheet (mis. diisi langsung) — PPN harus = 11% × DPP; bila tidak, perkirakan DPP yang benar */
   function invConsistency(inv) {
@@ -3597,7 +3609,7 @@ var ENGINE = (function () {
   }
 
   return {
-    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, SURAT_INFO_SEP: SURAT_INFO_SEP, suratInvParts: suratInvParts, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
+    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, judulProgSync: judulProgSync, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, SURAT_INFO_SEP: SURAT_INFO_SEP, suratInvParts: suratInvParts, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
     MONTHS: MONTHS, CKPN_DEFAULT: CKPN_DEFAULT, kontrakAt: kontrakAt,
     compute: compute, calcInvoice: calcInvoice, kontrakStatus: kontrakStatus, addMonths: addMonths, umRetRows: umRetRows, kpFp: kpFp, rekOf: rekOf, kartuSignBlock: kartuSignBlock, invoiceAmounts: invoiceAmounts, kartuBlocks: kartuBlocks, kartuPlain: kartuPlain,
     jenisTampil: jenisTampil, labelTampil: labelTampil, HDR_LAMA: HDR_LAMA,
