@@ -7797,6 +7797,7 @@ function rinPage(k, L, aku, o) {
   var left = kv('Kepada', '<b>' + esc(String(k.pelanggan || '').toUpperCase()) + '</b>' + (k.kode_bp ? '<br>(' + esc(k.kode_bp) + ')' : '')) + kv('Proyek', esc(k.npp || '') + '<br>' + esc(String(k.pekerjaan || k.proyek || '').toUpperCase()));
   var right, body;
   var D = ttDmy;
+  if (!aku) left += kv('No. kontrak/SPK', esc(k.kontrak || '-') + (k.tgl_kontrak ? ' · ' + D(k.tgl_kontrak) : '')); // v227o: versi pelanggan menampilkan No. SPK
   if (one) {
     left += kv('No. invoice', esc(x0.nomor)) + kv('Tagihan', esc(String(x0.label || '').toUpperCase()));
     right = kv('Tgl. invoice', D(x0.tgl)) + kv('Jatuh tempo', D(x0.jt) || '-') + kv('Faktur pajak', esc(x0.fp || '-')) + (aku ? kv('SAP invoice', esc(x0.sap || '-')) : '') + kv(o.asOf ? 'Posisi per' : 'Per tanggal', D(A0));
@@ -7820,7 +7821,8 @@ function rinPage(k, L, aku, o) {
     body += '</div><div class="rin-note">' + (T[3] > 1 ? 'Sisa tagihan per ' + D(A0) + ': Rp ' + rinN(T[3]) + ' (' + nOpen + ' invoice belum lunas).' : 'Seluruh invoice di atas sudah lunas per ' + D(A0) + '.');
   }
   return '<div class="page rin-pg"><div class="tt-c rin-c"><div class="tt-h"><b>RINCIAN PENERIMAAN INVOICE</b><span>' + (o.sub ? esc(o.sub) : aku ? 'Untuk Akuntansi' : (one ? '' : 'Per proyek · ') + esc(kota) + ', ' + D(B.today)) + '</span></div>' +
-    '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' + (o.sig === false ? '' : rinSig()) +
+    '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' + (o.sig === false || !aku ? '' : rinSig()) + // v227o: versi pelanggan tanpa tanda tangan, cukup kode cetak
+
     '<div class="tt-f">' + (o.foot ? esc(o.foot) : 'Kode cetak: {{KODE}}') + '<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
 }
 /** v2.14 Kartu Piutang dalam Excel: A4 lanskap, 1 halaman lebar, judul kolom mutasi berulang, angka tetap angka (SUM), blok TTD */
