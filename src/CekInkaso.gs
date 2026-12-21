@@ -640,7 +640,7 @@ function cekPNR00242() {
 }
 
 /**
- * v227x — Penerimaan termin atas invoice SEBELUM sistem dibangun (proyek sudah selesai, invoicenya tidak ada di Monitoring Invoice):
+ * v227x/v227y — Penerimaan termin atas invoice SEBELUM sistem dibangun (proyek sudah selesai, invoicenya tidak ada di Monitoring Invoice):
  * baris Log Penerimaan-nya ada tetapi tidak ikut INKASO aplikasi. Fungsi ini menyalin tanggal & nominalnya ke sheet Parameter sebagai
  * INKASO_LUAR (per tanggal transfer per invoice) supaya ikut realisasi INKASO. Log Penerimaan, piutang, Kartu Piutang tidak diubah.
  * Jalankan isiInkasoLuarLama sekali; baris yang sudah ada di Parameter dilewati. Penerimaan tanpa invoice lain hanya DILAPORKAN di Log.
@@ -649,7 +649,9 @@ function cekPNR00242() {
 var CI_LAMA_ = {
   'KU.02.02/WB-4C.0122/2025': ['PT BARRY CALLEBAUT INDONESIA', '254C 0569 JT'],
   'KU.02.02/WB-4C.0176/2025': ['PT BARRY CALLEBAUT INDONESIA', '254C 0569 JT'],
-  'KU.02.02/WB-4C.0059/2026': ['PT MULIA BOGA RAYA', '254C 1975 JT']
+  'KU.02.02/WB-4C.0059/2026': ['PT MULIA BOGA RAYA', '254C 1975 JT'],
+  'KU.02.02/WB-4C.0068/2026': ['PT ANDALAN INDAH PERTIWI', '244C 0660 JT'],
+  'KU.02.02/WB-4C.0107/2026': ['PT BARRY CALLEBAUT INDONESIA', '254C 0569 JT', 'di RA manual tercatat invoice KU.02.02/WB.4C.0176/2025']
 };
 function isiInkasoLuarLama() {
   var ctx = compute_().ctx, E = ENGINE, L = [], G = {}, ord = [], lain = [];
@@ -658,14 +660,14 @@ function isiInkasoLuarLama() {
     var no = E.normInv(p.inv), d = CI_LAMA_[no];
     if (!d) { lain.push('  ' + p.idp + ' · baris ' + p._row + ' · ' + p.tgl + ' · ' + no + ' · ' + Math.round(p.nominal) + (p._migr ? ' · MIGRASI' : '')); return; }
     var k = p.tgl + '|' + no;
-    if (!G[k]) { G[k] = { tgl: p.tgl, no: no, pel: d[0], npp: d[1], j: 0, idp: [] }; ord.push(k); }
+    if (!G[k]) { G[k] = { tgl: p.tgl, no: no, pel: d[0], npp: d[1], cat: d[2] || '', j: 0, idp: [] }; ord.push(k); }
     G[k].j += p.nominal; G[k].idp.push(p.idp);
   });
   var rows = ord.map(function (k) {
     var g = G[k];
-    return ['INKASO_LUAR ' + g.tgl + ' ' + g.npp, Math.round(g.j), g.pel + ' · invoice ' + g.no + ' sebelum sistem (proyek selesai), dari Log Penerimaan ' + g.idp.join(', ')];
+    return ['INKASO_LUAR ' + g.tgl + ' ' + g.npp, Math.round(g.j), g.pel + ' · invoice ' + g.no + ' sebelum sistem (proyek selesai), dari Log Penerimaan ' + g.idp.join(', ') + (g.cat ? ' (' + g.cat + ')' : '')];
   });
-  if (!rows.length) L.push('Tidak ada penerimaan ' + CI_TAHUN_ + ' untuk invoice 0122/2025, 0176/2025, 0059/2026 tanpa data di Monitoring Invoice. (Mungkin invoicenya sudah didaftarkan.)');
+  if (!rows.length) L.push('Tidak ada penerimaan ' + CI_TAHUN_ + ' untuk invoice lama (CI_LAMA_) tanpa data di Monitoring Invoice. (Mungkin invoicenya sudah didaftarkan.)');
   else {
     var par = sheet_('Parameter');
     if (!par) throw new Error('Sheet Parameter tidak ditemukan.');
