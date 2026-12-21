@@ -426,7 +426,7 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
   Object.keys(gA).forEach(function (k) {
     var la = gA[k], ls = gS[k]; if (!ls) return;
     var sa = la.reduce(function (t, x) { return t + x.j; }, 0), ss = ls.reduce(function (t, x) { return t + x.j; }, 0);
-    if (eq(sa, ss)) { la.forEach(function (x) { x.used = true; }); ls.forEach(function (x) { x.used = true; }); pairs.push({ st: 'COCOK · digabung/dipecah', A: la, B: ls }); }
+    if (Math.abs(sa - ss) <= 100000) { la.forEach(function (x) { x.used = true; }); ls.forEach(function (x) { x.used = true; }); pairs.push({ st: eq(sa, ss) ? 'COCOK · digabung/dipecah' : 'COCOK · digabung/dipecah, selisih adm bank', A: la, B: ls }); }
     else if (la.length === 1 && ls.length === 1) { la[0].used = ls[0].used = true; pairs.push({ st: 'BEDA NILAI', a: la[0], b: ls[0] }); }
   });
   MA.forEach(function (a) { if (!a.used) pairs.push({ st: 'HANYA DI MANUAL', a: a }); });
@@ -444,7 +444,7 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
     }
   };
   var det = [['BULAN', 'STATUS', 'TGL MANUAL', 'TGL SISTEM', 'PELANGGAN', 'NPP', 'JUMLAH MANUAL', 'JUMLAH SISTEM', 'SELISIH (SISTEM − MANUAL)', 'INVOICE (SISTEM)', 'ID PENERIMAAN', 'SARAN']];
-  var ordSt = { 'DIKECUALIKAN': 8, 'HANYA DI MANUAL': 0, 'HANYA DI SISTEM': 1, 'BEDA BULAN': 2, 'BEDA NILAI': 3, 'COCOK · tanggal beda': 4, 'COCOK · nama pelanggan beda': 5, 'COCOK · digabung/dipecah': 6, 'COCOK': 7 };
+  var ordSt = { 'DIKECUALIKAN': 8, 'HANYA DI MANUAL': 0, 'HANYA DI SISTEM': 1, 'BEDA BULAN': 2, 'BEDA NILAI': 3, 'COCOK · tanggal beda': 4, 'COCOK · nama pelanggan beda': 5, 'COCOK · digabung/dipecah': 6, 'COCOK · digabung/dipecah, selisih adm bank': 6, 'COCOK': 7 };
   var lines = [];
   pairs.forEach(function (p) {
     var A = p.A || (p.a ? [p.a] : []), B = p.B || (p.b ? [p.b] : []);
