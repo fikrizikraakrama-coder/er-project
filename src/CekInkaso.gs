@@ -709,7 +709,15 @@ function cekSetelahHapusPNR() {
   Object.keys(last).forEach(function (k) {
     var r = last[k]; if (!/DISETUJUI|MENUNGGU/.test(String(r.status).toUpperCase())) return;
     var j = String(r.jenis).toUpperCase(); n[j] = (n[j] || 0) + 1;
-    if (r.berubah) ubah.push('  ' + (nama[j] || j) + ' · ' + r.ref + ' · ' + r.status + ' ' + String(r.putus_waktu || r.waktu || '').slice(0, 10) + (r.label ? ' · ' + r.label : ''));
+    if (!r.berubah) return;
+    var now = '', rinci = '';
+    try {
+      if (/PENERIMAAN/.test(j) && !/PEMBALIKAN/.test(j)) { var pk = E.payPackage(ctx, r.ref); if (pk) { now = pk.nilai; rinci = pk.rows.map(function (x) { return x.idp + ' ' + x.tgl + ' ' + x.nomor.replace(/^KU\.02\.02\/WB-4C\./, '') + ' ' + Math.round(x.nominal) + (x.pph ? ' pph ' + Math.round(x.pph) : '') + (x.adm ? ' adm ' + Math.round(x.adm) : ''); }).join(' | '); } else now = '(penerimaannya sudah tidak ada)'; }
+      else if (/KARTU PIUTANG/.test(j)) { var xp = String(r.ref).split('|'), kp = E.kartuPlain(ctx, xp[0], xp[1]); if (kp) { now = kp.T.saldo; rinci = kp.groups.map(function (g) { return g.nomor.replace(/^KU\.02\.02\/WB-4C\./, '') + ' ' + Math.round(g.saldo); }).join(' | '); } }
+    } catch (e) { rinci = 'gagal dibaca: ' + e.message; }
+    ubah.push('  ' + (nama[j] || j) + ' · ' + r.ref + ' · ' + r.status + ' ' + String(r.putus_waktu || r.waktu || '').slice(0, 10) + (r.label ? ' · ' + r.label : '') +
+      '\n      nilai saat disetujui ' + Math.round(Number(r.nilai) || 0) + ' → sekarang ' + (typeof now === 'number' ? Math.round(now) + (Math.round(now) === Math.round(Number(r.nilai) || 0) ? ' (SAMA)' : ' (BEDA ' + (Math.round(now) - Math.round(Number(r.nilai) || 0)) + ')') : now) +
+      (rinci ? '\n      sekarang: ' + rinci : ''));
   });
   L.push('Persetujuan aktif yang dicek: ' + Object.keys(n).map(function (j) { return (nama[j] || j) + ' ' + n[j]; }).join(' · '));
   L.push(ubah.length ? '✗ ' + ubah.length + ' persetujuan datanya BERUBAH sejak diajukan/disetujui:\n' + ubah.join('\n') : '✓ Tidak ada Kartu Piutang / Penerimaan / Invoice yang berubah sejak disetujui');
