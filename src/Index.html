@@ -2358,7 +2358,7 @@ function update() {
     var sg = signer();
     var kk = kontrak(p);
     var ch = function (t, v, bad) { return '<span' + (bad ? ' class="bad"' : '') + '>' + t + (v !== undefined ? ' <b>' + v + '</b>' : '') + '</span>'; };
-    $('facts').innerHTML = ch('NPP', esc(p.npp)) + ch('Template', esc(tpl)) + (kk.net ? ch('Kontrak', rpShort(kk.net)) : ch('Nilai kontrak kosong — isi di Master Proyek', undefined, true)) +
+    $('facts').innerHTML = ch('NPP', esc(p.npp)) + ch('Template', esc(tpl)) + (kk.net ? ch('Kontrak', rpShort(kk.net)) : tpl === 'WIKA-WITON' ? '' : ch('Nilai kontrak kosong — isi di Master Proyek', undefined, true)) +
       (kk.tambah || kk.kurang ? ch('Adendum', kk.list.length + ' · ' + (kk.tambah ? '+' + rpShort(kk.tambah).replace('Rp ', '') : '') + (kk.kurang ? ' −' + rpShort(kk.kurang).replace('Rp ', '') : '')) : '') +
       (p.um ? ch('Uang muka', rpShort(p.um)) + (p.umSisa !== '' && p.umLengkap !== false ? ch('Sisa UM', rpShort(p.umSisa)) : '') : '') +
       (p.ret_pct ? ch('Retensi ' + pctf(p.ret_pct).replace('.00', '').replace('.', ','), '· di ' + (tpl === 'UMUM' ? 'awal' : 'akhir')) : '') +
@@ -3251,7 +3251,7 @@ function payBtPick(key, tgl, done) { var f = document.createElement('input'); f.
 /* ====================================================== item WIKA-WITON */
 function renderItems() {
   $('itemsTbl').innerHTML = S.items.map(function (it, k) {
-    return '<tr><td style="width:46%"><input data-k="' + k + '" data-f="uraian" value="' + esc(it.uraian) + '" placeholder="Uraian"></td><td><input data-k="' + k + '" data-f="nilai" value="' + (it.nilai ? nfDot(num(it.nilai)) : '') + '" placeholder="Nilai" class="num"></td><td style="width:16%"><input data-k="' + k + '" data-f="bulan" value="' + esc(it.bulan) + '" placeholder="Bulan"></td><td style="width:22px"><button type="button" class="linkbtn" data-del="' + k + '" aria-label="Hapus baris">✕</button></td></tr>';
+    return '<tr><td style="width:46%"><input data-k="' + k + '" data-f="uraian" value="' + esc(it.uraian) + '" placeholder="Uraian"></td><td><input data-k="' + k + '" data-f="nilai" value="' + (it.nilai ? nfDot(num(it.nilai)) : '') + '" placeholder="Nilai" class="num"></td><td style="width:16%"><input data-k="' + k + '" data-f="bulan" value="' + esc(it.bulan) + '" placeholder="Jml bulan (1)" title="Jumlah bulan pengali nilai · kosong = 1 bulan"></td><td style="width:22px"><button type="button" class="linkbtn" data-del="' + k + '" aria-label="Hapus baris">✕</button></td></tr>';
   }).join('');
 }
 

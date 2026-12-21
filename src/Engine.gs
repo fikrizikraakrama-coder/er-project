@@ -3042,7 +3042,7 @@ var ENGINE = (function () {
     var me = selfNo ? normInv(selfNo) : '', tg = D(form.tgl) || '9999-12-31', lalu = (p.prog || []).filter(function (r) { return normInv(r[0]) !== me && (!r[3] || r[3] <= tg); });
     var kumOk = form.jenis === 'PROGRES' && p.umLengkap !== false && !(+p.um_awal > 0) && lalu.every(function (r) { return +r[1] > 0 && r[4] !== undefined; });
     return { progLalu: kumOk ? sumBy(lalu, function (r) { return +r[1] || 0; }) : undefined, umLalu: kumOk ? sumBy(lalu, function (r) { return +r[4] || 0; }) : undefined, umSisa: umSisa, template: p.template, jenis: form.jenis, nilaiKontrak: k.net, progres: numForm(form.progres), umDiterima: p.um, retPct: p.ret_pct, retPos: p.ret_pos, tarif: p.tarif,
-      dasar: p.dasar_pph, tampilPPh: p.tampil_pph, items: (form.items || []).map(function (x) { return { uraian: x.uraian, nilai: numForm(x.nilai), bulan: numForm(x.bulan) }; }), dpp: numForm(form.dpp), ppnOn: form.ppnOn, dppAdj: numForm(form.dppAdj) };
+      dasar: p.dasar_pph, tampilPPh: p.tampil_pph, items: (form.items || []).map(function (x) { return { uraian: x.uraian, nilai: numForm(x.nilai), bulan: S(x.bulan) === '' ? 1 : numForm(x.bulan) }; }) /* v227q: jumlah bulan kosong = 1 bulan */, dpp: numForm(form.dpp), ppnOn: form.ppnOn, dppAdj: numForm(form.dppAdj) };
   }
   /** v2.8.8: pemeriksaan isian invoice sebelum disimpan — E = error (tidak bisa simpan) · W = peringatan (boleh dengan alasan) · I = info.
    *  x: { c: hasil calcInvoice, jenis, tgl, progKe, judul, nomor, today, pro (proyek dari bootstrap), kontrak (nilai kontrak berlaku) } */
