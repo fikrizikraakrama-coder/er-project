@@ -1,0 +1,486 @@
+/**
+ * v227t — Cek penerimaan Kartu Piutang (Log Penerimaan) Januari–November 2026 terhadap file manual
+ * "Rencana, realisasi, dan Rencana Tindak Lanjut HAD & Piutang 2026" (sheet INKASO CSU 2026 & RARI TERMIN CSU 2026).
+ * Jalankan fungsi cekInkasoKartuPiutang dari editor Apps Script (pilih fungsi di atas → Jalankan).
+ * HANYA MEMBACA: tidak ada data sistem yang diubah. Hasilnya SPREADSHEET BARU (di folder spreadsheet sistem), link di Log eksekusi:
+ *   Ringkasan   — per bulan: INKASO manual vs penerimaan sistem, selisih, jumlah yang beda
+ *   Detail INKASO — tiap transfer: COCOK / BEDA BULAN / BEDA NILAI / HANYA DI MANUAL / HANYA DI SISTEM + saran perbaikan
+ *   Cek RA-RI   — tiap invoice RA manual: RI manual vs uang masuk invoice itu di Kartu Piutang
+ */
+var CI_TAHUN_ = 2026, CI_SAMPAI_ = 11;
+// [bulan, tanggal, pelanggan, NPP, jumlah] — baris transfer sheet INKASO CSU 2026 (Okt–Nov di file manual tanpa tanggal)
+var CI_INK_ = [
+  [1, "2026-01-06", "PT FAJARPUTERA DINASTI", "254C 1140 JT", 1941079799],
+  [1, "2026-01-06", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 1484326359],
+  [1, "2026-01-06", "PT FAJARPUTERA DINASTI", "254C 1141 JT", 371640102],
+  [1, "2026-01-08", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 320000000],
+  [1, "2026-01-09", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 306575509],
+  [1, "2026-01-15", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 1484301359],
+  [1, "2026-01-19", "PT HARAPAN INTI PERSADA INDAH", "264C 0087 JT", 110517000],
+  [1, "2026-01-19", "PT HARAPAN INTI PERSADA INDAH", "264C 0088 JT", 448127282],
+  [1, "2026-01-21", "PT BARRYCALLEBAUT INDONESIA", "254C 0569 JT", 2449122283],
+  [1, "2026-01-22", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 0823 JT", 2571701195],
+  [1, "2026-01-23", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 3234745967],
+  [1, "2026-01-27", "WIKA - WITON, KSO", "", 125283200],
+  [1, "2026-01-30", "WIKA - WITON, KSO", "", 14062400],
+  [1, "2026-01-28", "TRIKARYA PONDASI", "", 20000000],
+  [2, "2026-02-05", "PT BARRY CALLEBAUT INDONESIA", "254C 0569 JT", 5114768501],
+  [2, "2026-02-11", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 1484326359],
+  [2, "2026-02-11", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 28572428],
+  [2, "2026-02-12", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 2156327402],
+  [2, "2026-02-20", "WIKA - WITON, KSO", "", 14062400],
+  [2, "2026-02-25", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 2845441760],
+  [2, "2026-02-26", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 320000000],
+  [2, "2026-02-27", "KIDOH - WTON, KSO", "244C 0407 JF", 365768850],
+  [2, "2026-02-27", "PT WIJAYA KARYA (Persero) Tbk", "244C 2045 JT", 1000000000],
+  [3, "2026-03-04", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 5651884570],
+  [3, "2026-03-09", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 556195200],
+  [3, "2026-03-11", "WIKA - WITON, KSO", "", 125283200],
+  [3, "2026-03-16", "PT FAJARPUTERA DINASTI", "254C 1777 JT", 1357422832],
+  [3, "2026-03-16", "PT FAJARPUTERA DINASTI", "254C 1777 JT", 1809872108],
+  [3, "2026-03-16", "PT FAJARPUTERA DINASTI", "254C 1777 JT", 1809872108],
+  [3, "2026-03-16", "PT FAJARPUTERA DINASTI", "254C 1141 JT", 3580059],
+  [3, "2026-03-16", "PT WIJAYA KARYA (Persero) Tbk", "254C 1645 JT", 1040746514],
+  [3, "2026-03-17", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 484918200],
+  [3, "2026-03-31", "PT FAJARPUTERA DINASTI", "254C 1777 JT", 1809897108],
+  [3, "2026-03-31", "PT FAJARPUTERA DINASTI", "254C 1140 JT", 1941079799],
+  [4, "2026-04-07", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 1896810907],
+  [4, "2026-04-08", "PT FAJARPUTERA DINASTI", "264C 0089 JT", 1527211322],
+  [4, "2026-04-08", "PT FAJARPUTERA DINASTI", "264C 0089 JT", 763618161],
+  [4, "2026-04-08", "PT FAJARPUTERA DINASTI", "254C 1777 JT", 1809872108],
+  [4, "2026-04-08", "PT FAJARPUTERA DINASTI", "254C 1777 JT", 34869961],
+  [4, "2026-04-09", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 2514929010],
+  [4, "2026-04-10", "WIKA - WITON, KSO", "", 125283200],
+  [4, "2026-04-15", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 0823 JT", 1869438492],
+  [4, "2026-04-15", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 0823 JT", 2219732701],
+  [4, "2026-04-23", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 3767651151],
+  [4, "2026-04-24", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 311003339],
+  [4, "2026-04-27", "WIKA - WITON, KSO", "", 14062400],
+  [4, "2026-04-29", "PT WIJAYA KARYA (Persero) Tbk", "254C 1645 JT", 1000000000],
+  [4, "2026-04-29", "PT WIJAYA KARYA (Persero) Tbk", "254C 1645 JT", 1000000000],
+  [4, "2026-04-29", "PT WIJAYA KARYA (Persero) Tbk", "254C 1645 JT", 658768000],
+  [5, "2026-05-07", "PT FAJAR PUTERA DINASTI", "244C 1876 JT", 6187265691],
+  [5, "2026-05-07", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 138929700],
+  [5, "2026-05-13", "PT FAJAR PUTERA DINASTI", "264C 0089 JT", 4581683967],
+  [5, "2026-05-18", "WIKA - WITON, KSO", "", 125283200],
+  [5, "2026-05-19", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 1676485756],
+  [5, "2026-05-25", "WASKITA - RINENGGO, ANTARAKSA, KSO", "264C 0285 JL", 1765800000],
+  [5, "2026-05-26", "WIKA - WITON, KSO", "", 14062400],
+  [5, "2026-05-26", "WIKA - WITON, KSO", "", 14062400],
+  [5, "2026-05-26", "PT ANDALAN INDAH PERTIWI", "244C 0660 JT", 557191617],
+  [5, "2026-05-26", "PT HARAPAN INTI PERSADA INDAH", "264C 0087 JT", 264660586],
+  [5, "2026-05-29", "KIDOH - WITON, KSO", "244C 0407 JF", 100000000],
+  [5, "2026-05-29", "PT WIJAYA KARYA (PERSERO)", "244C 2045 JT", 1317536000],
+  [6, "2026-06-02", "PT CAHAYA GEMILANG INDAH", "244C 0818 JT", 1610493068],
+  [6, "2026-06-03", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 3855139619],
+  [6, "2026-06-03", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 48091896],
+  [6, "2026-06-05", "PT MULIA BOGA RAYA", "254C 1975 JT", 975147100],
+  [6, "2026-06-09", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 27087500],
+  [6, "2026-06-09", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 91265625],
+  [6, "2026-06-09", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 0823 JT", 3597509540],
+  [6, "2026-06-09", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 0823 JT", 2282456481],
+  [6, "2026-06-09", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 0823 JT", 1427361566],
+  [6, "2026-06-10", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 403887665],
+  [6, "2026-06-10", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 319868071],
+  [6, "2026-06-10", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 235316329],
+  [6, "2026-06-10", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 205160226],
+  [6, "2026-06-10", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 58778659],
+  [6, "2026-06-15", "PT MUSTIKA INDAH PERMAI", "264C 0404 JT", 8084524140],
+  [6, "2026-06-18", "WIKA - WITON, KSO", "", 125283200],
+  [6, "2026-06-18", "WIKA - WITON, KSO", "", 125283200],
+  [6, "2026-06-26", "PT HARAPAN INTI PERSADA INDAH", "264C 0088 JT", 93435144],
+  [6, "2026-06-26", "PT HARAPAN INTI PERSADA INDAH", "264C 0087 JT", 140784843],
+  [6, "2026-06-29", "PT FAJARPUTERA DINASTI", "264C 0089 JT", 3818065806],
+  [6, "2026-06-30", "PT WIJAYA KARYA (Persero) Tbk", "234C 1520 JF", 2098559885],
+  [6, "2026-06-30", "PT WIJAYA KARYA (Persero) Tbk", "234C 1519 JF", 92034153],
+  [7, "2026-07-02", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 4638610387],
+  [7, "2026-07-16", "KIDOH - WITON, KSO", "244C 0407 JF", 326825249],
+  [7, "2026-07-21", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 3092166165],
+  [7, "2026-07-23", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 3780263304],
+  [7, "2026-07-27", "WIKA - WITON, KSO", "", 14062400],
+  [7, "2026-07-27", "WIKA - WITON, KSO", "", 14062400],
+  [7, "2026-07-28", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 301953839],
+  [7, "2026-07-29", "PT FAJARPUTERA DINASTI", "244C 1872 JT", 2356092045],
+  [7, "2026-07-29", "PT FAJARPUTERA DINASTI", "244C 1872 JT", 55708870],
+  [7, "2026-07-31", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 4055758841],
+  [7, "2026-07-31", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 2955817490],
+  [7, "2026-07-31", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 618369416],
+  [8, "2026-08-05", "PT FAJARPUTERA DINASTI", "254C 1140 JT", 2260817143],
+  [8, "2026-08-05", "PT FAJARPUTERA DINASTI", "254C 1140 JT", 38669614],
+  [8, "2026-08-05", "PT MUSTIKA INDAH PERMAI", "264C 0404 JT", 7105488267],
+  [8, "2026-08-11", "PT WIJAYA KARYA (PERSERO)", "244C 2045 JT", 1976304000],
+  [8, "2026-08-13", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 1442992145],
+  [8, "2026-08-18", "PT BUMI SERPONG DAMAI", "254C 1092 JT", 1915292252],
+  [8, "2026-08-18", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 2116104294],
+  [8, "2026-08-22", "PT KARSA EKA NEO TEKNIK", "", 52189200],
+  [8, "2026-08-24", "KIDOH - WITON, KSO", "244C 0407 JF", 505314937],
+  [8, "2026-08-27", "PT BARRYCALLEBAUT INDONESIA", "254C 0569 JT", 255048686],
+  [9, "2026-09-01", "WIKA - WITON, KSO", "", 125283200],
+  [9, "2026-09-02", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 951000000],
+  [9, "2026-09-02", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 345000000],
+  [9, "2026-09-10", "PT HARAPAN INTI PERSADA INDAH", "264C 0087 JT", 91046505],
+  [9, "2026-09-11", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 251219521],
+  [9, "2026-09-11", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 445105983],
+  [9, "2026-09-11", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 282399539],
+  [9, "2026-09-11", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 176601942],
+  [9, "2026-09-11", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 329140252],
+  [9, "2026-09-11", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 211574773],
+  [9, "2026-09-11", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 1335 JT", 290587706],
+  [9, "2026-09-15", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 1043887286],
+  [9, "2026-09-17", "PT KARSA EKA NEO TEKNIK", "264C 1501 JL", 145384200],
+  [9, "2026-08-22", "PT KARSA EKA NEO TEKNIK", "264C 1284 JL", 52189200],
+  [9, "2026-09-24", "PT MUSTIKA INDAH PERMAI", "264C 0404 JT", 4623084150],
+  [9, "2026-09-24", "PT HARAPAN INTI PERSADA INDAH", "264C 0088 JT", 125057349],
+  [9, "2026-09-25", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 1410609407],
+  [9, "2026-09-28", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 2519978093],
+  [9, "2026-09-28", "WIKA - WITON, KSO", "", 14062400],
+  [9, "2026-09-30", "WIKA - WITON, KSO", "", 95972802],
+  [9, "2026-09-30", "KIDOH - WITON, KSO", "244C 0407 JF", 542827853],
+  [10, "", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 1201000000],
+  [10, "", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 137404387],
+  [10, "", "PT HARAPAN INTI PERSADA INDAH", "264C 0088 JT", 300646796],
+  [10, "", "PT FAJARPUTERA DINASTI", "264C 0397 JT", 191478800],
+  [10, "", "PT FAJARPUTERA DINASTI", "264C 0397 JT", 239348513],
+  [10, "", "PT FAJARPUTERA DINASTI", "264C 0089 JT", 5224132582],
+  [10, "", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "254C 0823 JT", 5766264127],
+  [10, "", "PT FAJARPUTERA DINASTI", "244C 1876 JT", 6187290691],
+  [10, "", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 695885511],
+  [10, "", "PT FAJARPUTERA DINASTI", "264C 1235 JT", 2782416794],
+  [10, "", "PT MUSTIKA INDAH PERMAI", "264C 0404 JT", 3453003745],
+  [10, "", "PT FAJARPUTERA DINASTI", "264C 0397 JT", 239348513],
+  [10, "", "PT FAJARPUTERA DINASTI", "264C 0397 JT", 243034695],
+  [10, "", "WIKA - WITON, KSO", "", 250566400],
+  [10, "", "WASKITA - RINENGGO - ANTARAKSA, KSO", "264C 0285 JL", 1324350000],
+  [10, "", "PT ASTAKONA MEGAHTAMA", "254C 0166 JT", 585000000],
+  [10, "", "PT KARSA EKA NEO TEKNIK", "", 7455600],
+  [10, "", "PT KARSA EKA NEO TEKNIK", "", 52189200],
+  [11, "", "KIDOH - WITON, KSO", "254C 0166 JT", 269395935],
+  [11, "", "PT ASTAKONAMEGAHTAMA", "264C 0088 JT", 375478433],
+  [11, "", "PT ASTAKONAMEGAHTAMA", "264C 0397 JT", 234189081],
+  [11, "", "PT HARAPAN INTIPERSADA INDAH", "264C 0397 JT", 250000000],
+  [11, "", "PT MUSTIKA INDAH PERMAI", "264C 0089 JT", 9866465454],
+  [11, "", "PT KARSA EKA NEOTEKNIK", "244C 1876 JT", 145384200],
+  [11, "", "PT INDAH KIAT PULP &PAPER", "264C 0718 JT", 4937031137],
+  [11, "", "PT WIJAYA KARYA (PERSERO) TBk", "264C 0397 JT", 5291520000],
+  [11, "", "PT SAI APPAREL INDUSTRIES", "264C 0397 JT", 158182440],
+  [11, "", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "", 2998252],
+  [11, "", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", "264C 0285 JL", 3560063],
+  [11, "", "PT ASTAKONAMEGAHTAMA", "254C 0166 JT", 99062514],
+  [11, "", "PT WIJAYA KARYA (PERSERO) TBk", "", 426471808],
+  [11, "", "WIKA - WITON, KSO", "", 28124800],
+  [11, "", "PT KARSA EKA NEO TEKNIK", "", 52189200],
+  [11, "", "PT HARAPAN INTIPERSADA INDAH", "", 92886612],
+  [11, "", "PT HARAPAN INTIPERSADA INDAH", "", 250000000]
+];
+// [bulan, nomor invoice, pelanggan, nilai RA, nominal cair (RI), tanggal cair] — sheet RARI TERMIN CSU 2026
+var CI_RA_ = [
+  [1, "KU.02.02/WB.4C.0111/2025", "PT ASTAKONA MEGAHTAMA", 1029238888, 320000000, "2026-01-08"],
+  [1, "KU.02.02/WB-4C.0122/2025", "PT BARRY CALLEBAUT INDONESIA", 2206416472, 2449122283, "2026-01-21"],
+  [1, "KU.02.02/WB-4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 329140252, 0, ""],
+  [1, "KU.02.02/WB.4C.0129/2025", "PT ASTAKONA MEGAHTAMA", 437114017, 0, ""],
+  [1, "KU.02.02/WB-4C.0152/2025", "PT FAJARPUTERA DINASTI", 1791513428, 1941079799, "2026-01-06"],
+  [1, "KU.02.02/WB-4C.0154/2025", "PT FAJARPUTERA DINASTI", 1369936650, 1484326359, "2026-01-06"],
+  [1, "KU.02.02/WB-4C.0155/2025", "PT FAJARPUTERA DINASTI", 1369936650, 1484301359, "2026-01-15"],
+  [1, "KU.02.02/WB-4C.0158/2025", "PT FAJARPUTERA DINASTI", 342999632, 371640102, "2026-01-06"],
+  [1, "KU.02.02/WB-4C.0168/2025", "KIDOH - WTON, KSO", 731537701, 0, ""],
+  [1, "KU.02.02/WB-4C.0169/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 2641706415, 2571701195, "2026-01-22"],
+  [1, "KU.02.02/WB.4C.0175/2025", "PT ASTAKONA MEGAHTAMA", 346182443, 0, ""],
+  [1, "KU.02.02/WB-4C.0177/2025", "PT FAJARPUTERA DINASTI", 1369936649, 0, ""],
+  [1, "KU.02.02/WB.4C.0180/2025", "WIKA - WITON KSO", 127840000, 125283200, "2026-01-27"],
+  [1, "KU.02.02/WB.4C.0181/2025", "PT ASTAKONA MEGAHTAMA", 314073664, 306575509, "2026-01-09"],
+  [1, "KU.02.02/WB.4C.004/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 269844108, 0, ""],
+  [2, "KU.02.02/WB-4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 329140252, 0, ""],
+  [2, "KU.02.02/WB-4C.0168/2025", "KIDOH - WTON, KSO", 731537701, 365768850, "2026-02-27"],
+  [2, "KU.02.02/WB.4C.0169/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 290587706, 0, ""],
+  [2, "KU.02.02/WB.4C.0175/2025", "PT ASTAKONA MEGAHTAMA", 346182443, 320000000, "2026-02-26"],
+  [2, "KU.02.02/WB.4C.0176/2025", "PT BARRY CALLEBAUT INDONESIA", 4607899550, 5114768501, "2026-02-05"],
+  [2, "KU.02.02/WB-4C.0177/2025", "PT FAJARPUTERA DINASTI", 1369936649, 1484326359, "2026-02-11"],
+  [2, "KU.02.02/WB.4C.0191/2025", "PT INDAH KIAT PULP & PAPER", 3382250462, 2156327402, "2026-02-12"],
+  [2, "KU.02.02/WB.4C.0193/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 1923407030, 0, ""],
+  [2, "KU.02.02/WB.4C.002/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 25000000, 0, ""],
+  [2, "KU.02.02/WB.4C.003/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 93750000, 0, ""],
+  [2, "KU.02.02/WB.4C.004/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 269844108, 0, ""],
+  [2, "KU.02.02/WB-4C.009/2026", "PT FAJARPUTERA DINASTI", 1252812950, 0, ""],
+  [2, "KU.02.02/WB.4C.0015/2026", "PT INDAH KIAT PULP & PAPER", 3248049163, 2845441760, "2026-02-25"],
+  [2, "KU.02.02/WB.4C.0013/2026", "WIKA - WITON, KSO", 127840000, 0, ""],
+  [2, "", "PT WIJAYA KARYA", 500000000, 1000000000, "2026-02-27"],
+  [3, "KU.02.02/WB.4C.0175/2025", "PT ASTAKONA MEGAHTAMA", 320000000, 0, ""],
+  [3, "KU.02.02/WB-4C.0168/2025", "KIDOH - WTON, KSO", 365768851, 0, ""],
+  [3, "KU.02.02/WB.4C.0013/2026", "WIKA - WITON, KSO", 127840000, 125283200, "2026-03-11"],
+  [3, "KU.02.02/WB.4C.0193/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 1923407030, 0, ""],
+  [3, "KU.02.02/WB.4C.0014/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 2283813830, 0, ""],
+  [3, "KU.02.02/WB.4C.0169/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 290587705, 0, ""],
+  [3, "KU.02.02/WB.4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 329140252, 0, ""],
+  [3, "KU.02.02/WB.4C.0091/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 269844108, 0, ""],
+  [3, "KU.02.02/WB-4C.009/2026", "PT FAJARPUTERA DINASTI", 1252812950, 1357422832, "2026-03-16"],
+  [3, "KU.02.02/WB-4C.0010/2026", "PT FAJARPUTERA DINASTI", 1670417267, 1809872108, "2026-03-16"],
+  [3, "KU.02.02/WB-4C.0016/2026", "PT FAJARPUTERA DINASTI", 1670417267, 1809872108, "2026-03-16"],
+  [3, "KU.02.02/WB-4C.0033/2026", "PT FAJARPUTERA DINASTI", 704769877, 0, ""],
+  [3, "KU.02.02/WB-4C.0034/2026", "PT FAJARPUTERA DINASTI", 1409539752, 0, ""],
+  [3, "KU.02.02/WB-4C.0026/2026", "PT FAJARPUTERA DINASTI", 1791513428, 1941104799, "2026-03-31"],
+  [3, "KU.02.02/WB.4C.0191/2025", "PT INDAH KIAT PULP & PAPER", 762982798, 0, ""],
+  [3, "KU.02.02/WB.4C.0015/2026", "PT INDAH KIAT PULP & PAPER", 2567973511, 0, ""],
+  [3, "", "PT WIJAYA KARYA", 1000000000, 1040746514, "2026-03-16"],
+  [4, "KU.02.02/WB.4C.0027/2026", "PT FAJARPUTERA DINASTI", 1670417267, 1809872108, "2026-04-08"],
+  [4, "KU.02.02/WB.4C.0027/2026", "PT FAJARPUTERA DINASTI", 45936475, 34869961, "2026-04-08"],
+  [4, "KU.02.02/WB.4C.0033/2026", "PT FAJARPUTERA DINASTI", 704769877, 763618161, "2026-04-08"],
+  [4, "KU.02.02/WB.4C.0034/2026", "PT FAJARPUTERA DINASTI", 1409539752, 1527211322, "2026-04-08"],
+  [4, "KU.02.02/WB.4C.0032/2026", "PT FAJARPUTERA DINASTI", 5710466721, 0, ""],
+  [4, "KU.02.02/WB.4C.0111/2025", "PT ASTAKONA MEGAHTAMA", 311003339, 311003339, "2026-04-24"],
+  [4, "KU.02.02/WB.4C.0175/2025", "PT ASTAKONA MEGAHTAMA", 319868071, 0, ""],
+  [4, "KU.02.02/WB.4C.0038/2026", "PT ASTAKONA MEGAHTAMA", 235316329, 0, ""],
+  [4, "KU.02.02/WB.4C.0046/2026", "PT ASTAKONA MEGAHTAMA", 205160226, 0, ""],
+  [4, "KU.02.02/WB.4C.0191/2025", "PT INDAH KIAT PULP & PAPER", 616061637, 0, ""],
+  [4, "KU.02.02/WB.4C.0015/2026", "PT INDAH KIAT PULP & PAPER", 2438734318, 1896810907, "2026-04-07"],
+  [4, "KU.02.02/WB.4C.0031/2026", "PT INDAH KIAT PULP & PAPER", 4844007290, 3767651151, "2026-04-23"],
+  [4, "KU.02.02/WB.4C.0193/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 1923407030, 1869438492, "2026-04-15"],
+  [4, "KU.02.02/WB.4C.0014/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 2283813830, 2219732701, "2026-04-15"],
+  [4, "KU.02.02/WB.4C.0169/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 290587705, 0, ""],
+  [4, "KU.02.02/WB.4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 329140252, 0, ""],
+  [4, "KU.02.02/WB.4C.0091/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 269844108, 0, ""],
+  [4, "KU.02.02/WB-4C.0045/2025", "PT FAJARPUTERA DINASTI", 1486408000, 0, ""],
+  [5, "KU.02.02/WB.4C.0032/2026", "PT FAJARPUTERA DINASTI", 5559139353, 6187265640, "2026-05-07"],
+  [5, "KU.02.02/WB.4C.0041/2026", "PT FAJARPUTERA DINASTI", 4116560849, 4581683967, "2026-05-13"],
+  [5, "KU.02.02/WB.4C.0055/2026", "PT FAJARPUTERA DINASTI", 3463777348, 0, ""],
+  [5, "KU.02.02/WB.4C.0059/2026", "PT MULIA BOGA RAYA", 900000000, 0, ""],
+  [5, "KU.02.02/WB.4C.0043/2026", "WIKA - WITON, KSO", 125283200, 125283200, "2026-05-18"],
+  [5, "KU.02.02/WB.4C.0168/2025", "KIDOH - WITON, KSO", 446237998, 100000000, "2026-05-29"],
+  [5, "KU.02.02/WB.4C.0063/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 3939187950, 0, ""],
+  [5, "KU.02.02/WB.4C.0067/2026", "WASKITA - RINENGGO - ANTARAKSA, KSO", 1620000000, 1765800000, "2026-05-25"],
+  [5, "KU.02.02/WB.4C.0053/2026", "PT HARAPAN INTI PERSADA INDAH", 237791491, 264660586, "2026-05-26"],
+  [5, "KU.02.02/WB.4C.0054/2026", "PT HARAPAN INTI PERSADA INDAH", 86234558, 0, ""],
+  [5, "KU.02.02/WB.4C.0045/2026", "PT CAHAYA GEMILANG INDAH", 1486408000, 0, ""],
+  [5, "KU.02.02/WB.4C.0052/2026", "PT INDAH KIAT PULP & PAPER", 500000000, 1676485756, "2026-05-19"],
+  [6, "KU.02.02/WB.4C.0109/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 134394666, 0, ""],
+  [6, "KU.02.02/WB.4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 135449442, 0, ""],
+  [6, "KU.02.02/WB.4C.0129/2025", "PT ASTAKONA MEGAHTAMA", 403887664, 403887665, "2026-06-10"],
+  [6, "KU.02.02/WB.4C.0129/2025", "PT ASTAKONA MEGAHTAMA", 319868071, 319868071, "2026-06-10"],
+  [6, "KU.02.02/WB.4C.0188/2026", "PT FAJARPUTERA DINASTI", 342509163, 0, ""],
+  [6, "KU.02.02/WB.4C.0187/2025", "PT FAJARPUTERA DINASTI", 42874954, 0, ""],
+  [6, "KU.02.02/WB.4C.002/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 24337500, 27087500, "2026-06-09"],
+  [6, "KU.02.02/WB.4C.003/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 91265625, 91265625, "2026-06-09"],
+  [6, "KU.02.02/WB.4C.0045/2026", "PT CAHAYA GEMILANG INDAH", 1486408000, 1610493068, "2026-06-02"],
+  [6, "KU.02.02/WB.4C.0055/2026", "PT FAJARPUTERA DINASTI", 3463777348, 3855139619, "2026-06-03"],
+  [6, "KU.02.02/WB.4C.0054/2026", "PT HARAPAN INTI PERSADA INDAH", 86234558, 93435144, "2026-06-26"],
+  [6, "KU.02.02/WB.4C.0063/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 3939187950, 3597509540, "2026-06-09"],
+  [6, "KU.02.02/WB.4C.0064/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 555590795, 0, ""],
+  [6, "KU.02.02/WB.4C.0070/2026", "PT FAJARPUTERA DINASTI", 3430467374, 3818065806, "2026-06-29"],
+  [6, "KU.02.02/WB.4C.0087/2026", "PT INDAH KIAT PULP & PAPER", 4127813470, 0, ""],
+  [6, "KU.02.02/WB.4C.0093/2026", "PT MUSTIKA INDAH PERMAI", 7000000000, 8084524140, "2026-06-15"],
+  [6, "KU.02.02/WB.4C.0064/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 500000000, 0, ""],
+  [6, "KU.02.02/WB.4C.0110/2025", "PT WIJAYA KARYA (PERSERO) TBK", 1000000000, 0, ""],
+  [7, "KU.02.02/WB.4C.0109/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 134394666, 0, ""],
+  [7, "KU.02.02/WB.4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 135449442, 0, ""],
+  [7, "KU.02.02/WB.4C.0193/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 2998252, 0, ""],
+  [7, "KU.02.02/WB.4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 3560063, 0, ""],
+  [7, "KU.02.02/WB.4C.0064/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 555590795, 618369416, "2026-07-31"],
+  [7, "KU.02.02/WB.4C.0090/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 3609205734, 4055758841, "2026-07-31"],
+  [7, "KU.02.02/WB.4C.0099/2026", "PT FAJARPUTERA DINASTI", 2116894883, 2356092045, "2026-07-29"],
+  [7, "KU.02.02/WB.4C.0083/2026", "PT ASTAKONA MEGAHTAMA", 131956755, 301953839, "2026-07-28"],
+  [7, "KU.02.02/WB.4C.0084/2026", "PT ASTAKONA MEGAHTAMA", 630601551, 0, ""],
+  [7, "KU.02.02/WB.4C.0105/2026", "PT ASTAKONA MEGAHTAMA", 579683930, 0, ""],
+  [7, "KU.02.02/WB.4C.060/2026", "PT BUMI SERPONG DAMAI", 1720846338, 0, ""],
+  [7, "KU.02.02/WB.4C.0087/2026", "PT INDAH KIAT PULP & PAPER", 4052903655, 4638610387, "2026-07-02"],
+  [7, "KU.02.02/WB.4C.0168/2025", "KIDOH - WITON, KSO", 265768851, 326825249, "2026-07-16"],
+  [7, "KU.02.02/WB.4C.0011/2026", "KIDOH - WITON, KSO", 454013929, 0, ""],
+  [7, "KU.02.02/WB.4C.0103/2026", "PT FAJARPUTERA DINASTI", 2000000000, 0, ""],
+  [7, "KU.02.02/WB.4C.0106/2027", "PT INDAH KIAT PULP & PAPER", 2992131157, 3780263304, "2026-07-23"],
+  [7, "KU.02.02/WB.4C.0062/2026", "KIDOH - WITON, KSO", 100000000, 0, ""],
+  [8, "KU.02.02/WB.4C.0109/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 134394666, 0, ""],
+  [8, "KU.02.02/WB.4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 135449442, 0, ""],
+  [8, "KU.02.02/WB.4C.0193/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 2998252, 0, ""],
+  [8, "KU.02.02/WB.4C.0131/2025", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 3560063, 0, ""],
+  [8, "KU.02.02/WB.4C.0103/2026", "PT FAJARPUTERA DINASTI", 2031292560, 2299486757, "2026-08-05"],
+  [8, "KU.02.02/WB.4C.0084/2026", "PT ASTAKONA MEGAHTAMA", 630601551, 1442992145, "2026-08-13"],
+  [8, "KU.02.02/WB.4C.0105/2026", "PT ASTAKONA MEGAHTAMA", 579683930, 0, ""],
+  [8, "KU.02.02/WB.4C.0112/2026", "PT ASTAKONA MEGAHTAMA", 210815392, 0, ""],
+  [8, "KU.02.02/WB.4C.060/2026", "PT BUMI SERPONG DAMAI", 1720846338, 1915292252, "2026-08-18"],
+  [8, "KU.02.02/WB.4C.0106/2027", "PT INDAH KIAT PULP & PAPER", 2461255872, 0, ""],
+  [8, "KU.02.02/WB.4C.0132/2026", "PT INDAH KIAT PULP & PAPER", 1526511712, 2116104294, "2026-08-18"],
+  [8, "KU.02.02/WB.4C.0111/2026", "PT MUSTIKA INDAH PERMAI", 6384118900, 7105488267, "2026-08-05"],
+  [8, "KU.02.02/WB.4C.0081/2026", "PT HARAPAN INTI PERSADA INDAH", 82916602, 0, ""],
+  [8, "KU.02.02/WB.4C.0116/2026", "PT HARAPAN INTI PERSADA INDAH", 112431263, 0, ""],
+  [8, "KU.02.02/WB.4C.0117/2026", "PT HARAPAN INTI PERSADA INDAH", 270124279, 0, ""],
+  [8, "KU.02.02/WB.4C.0011/2026", "KIDOH - WITON, KSO", 454013929, 505314937, "2026-08-24"],
+  [8, "KU.02.02/WB-4C.0138/2026", "PT FAJARPUTERA DINASTI", 3000000000, 0, ""],
+  [8, "KU.02.02/WB.4C.0176/2025", "PT BARRY CALLEBAUT INDONESIA", 461257637, 255048686, "2026-08-27"],
+  [9, "KU.02.02/WB.4C.0084/2026", "PT ASTAKONA MEGAHTAMA", 630601551, 951000000, "2026-09-02"],
+  [9, "KU.02.02/WB.4C.0105/2026", "PT ASTAKONA MEGAHTAMA", 579683930, 345000000, "2026-09-02"],
+  [9, "KU.02.02/WB.4C.0112/2026", "PT ASTAKONA MEGAHTAMA", 210815392, 0, ""],
+  [9, "KU.02.02/WB-4C.0124/2026", "PT FAJARPUTERA DINASTI", 176722483, 0, ""],
+  [9, "KU.02.02/WB-4C.0125/2026", "PT FAJARPUTERA DINASTI", 220903104, 0, ""],
+  [9, "KU.02.02/WB-4C.0135/2026", "PT FAJARPUTERA DINASTI", 220903104, 0, ""],
+  [9, "KU.02.02/WB-4C.0144/2026", "PT MUSTIKA INDAH PERMAI", 4153735550, 4623084200, "2026-09-24"],
+  [9, "KU.02.02/WB.4C.0081/2026", "PT HARAPAN INTI PERSADA INDAH", 82916603, 91046505, "2026-09-10"],
+  [9, "KU.02.02/WB.4C.0116/2026", "PT HARAPAN INTI PERSADA INDAH", 112431263, 125057249, "2026-09-24"],
+  [9, "KU.02.02/WB.4C.0117/2026", "PT HARAPAN INTI PERSADA INDAH", 270124279, 0, ""],
+  [9, "KU.02.02/WB.4C.0106/2026", "PT INDAH KIAT PULP & PAPER", 2379965700, 2519978093, "2026-09-28"],
+  [9, "KU.02.02/WB.4C.0132/2026", "PT INDAH KIAT PULP & PAPER", 1421308539, 1410609407, "2026-09-25"],
+  [9, "KU.02.02/WB.4C.0153/2026", "PT INDAH KIAT PULP & PAPER", 1026103013, 1043887286, "2026-09-15"],
+  [9, "KU.02.02/WB.4C.0133/2026", "KIDOH - WITON, KSO", 519694721, 542827853, "2026-09-30"],
+  [9, "KU.02.02/WB.4C.0141/2026", "WIJAYA KARYA REKAYASA KONSTRUKSI", 7422473509, 0, ""],
+  [9, "KU.02.02/WB.4C.0114/2026", "WIKA - WITON, KSO", 125283200, 125283200, "2026-09-01"],
+  [10, "KU.02.02/WB.4C.004/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 269844108, 0, ""],
+  [10, "KU.02.02/WB.4C.0855/2026", "KIDOH - WTON, KSO", 494714939, 0, ""],
+  [10, "KU.02.02/WB.4C.0104/2026", "PT FAJARPUTERA DINASTI", 451128224, 0, ""],
+  [10, "KU.02.02/WB-4C.0105/2026", "PT ASTAKONA MEGAHTAMA", 407921145, 1201000000, "2026-10-27"],
+  [10, "KU.02.02/WB-4C.0112/2026", "PT ASTAKONA MEGAHTAMA", 149292925, 137404387, "2026-10-22"],
+  [10, "KU.02.02/WB-4C.0117/2026", "PT HARAPAN INTI PERSADA INDAH", 270124279, 300646796, "2026-10-23"],
+  [10, "KU.02.02/WB-4C.0124/2026", "PT FAJARPUTERA DINASTI", 172039337, 191478800, "2026-10-01"],
+  [10, "KU.02.02/WB.4C.0125/2026", "PT FAJARPUTERA DINASTI", 215049172, 239348513, "2026-10-01"],
+  [10, "KU.02.02/WB.4C.0137/2026", "PT ASTAKONA MEGAHTAMA", 289296459, 0, ""],
+  [10, "KU.02.02/WB.4C.0138/2026", "PT FAJARPUTERA DINASTI", 4693786254, 5224132582, "2026-10-19"],
+  [10, "KU.02.02/WB.4C.0141/2026", "PT WIJAYA KARYA REKAYASA KONSTRUKSI", 7433473509, 5766264127, "2026-10-23"],
+  [10, "KU.02.02/WB.4C.0145/2026", "PT ASTAKONA MEGAHTAMA", 152106692, 0, ""],
+  [10, "KU.02.02/WB.4C.0149/2026", "PT WIJAYA KARYA (PERSERO) Tbk", 591888000, 0, ""],
+  [10, "KU.02.02/WB.4C.0151/2026", "PT FAJARPUTERA DINASTI", 5559139352, 6187290691, "2026-10-28"],
+  [10, "KU.02.02/WB.4C.0153/2026", "PT INDAH KIAT PULP & PAPER", 739319163, 695885511, "2026-10-26"],
+  [10, "KU.02.02/WB.4C.0159/2026", "PT FAJARPUTERA DINASTI", 145466587, 2782416794, "2026-10-26"],
+  [10, "KU.02.02/WB.4C.0160/2026", "PT FAJARPUTERA DINASTI", 519333541, 0, ""],
+  [10, "KU.02.02/WB.4C.0161/2026", "PT FAJARPUTERA DINASTI", 136099130, 0, ""],
+  [10, "-", "PT HUTAMA KARYA INFRASTRUKTUR", 270351600, 0, ""],
+  [10, "KU.02.02/WB.4C.0194/2026", "PT MUSTIKA INDAH PERMAI", 9106105634, 3453003745, "2026-10-27"],
+  [11, "KU.02.02/WB.4C.004/2026", "KIDOH - WITON, KSO", 480505915, 269395935, "2026-11-06"],
+  [11, "KU.02.02/WB.4C.0855/2026", "KIDOH - WITON, KSO", 340847958, 0, ""],
+  [11, "KU.02.02/WB.4C.0104/2026", "PT ASTAKONAMEGAHTAMA", 375478433, 375478433, "2026-11-06"],
+  [11, "KU.02.02/WB-4C.0137/2026", "PT ASTAKONAMEGAHTAMA", 234189081, 234189081, "2026-11-18"],
+  [11, "KU.02.02/WB-4C.0112/2026", "PT HARAPAN INTIPERSADA INDAH", 802238225, 250000000, "2026-11-20"],
+  [11, "KU.02.02/WB-4C.0117/2026", "PT HARAPAN INTIPERSADA INDAH", 177082900, 0, ""],
+  [11, "KU.02.02/WB-4C.0124/2026", "PT MUSTIKA INDAH PERMAI", 8864793835, 9866465454, "2026-11-05"],
+  [11, "KU.02.02/WB.4C.0125/2026", "PT FAJARPUTERADINASTI", 1558000624, 0, ""],
+  [11, "KU.02.02/WB.4C.0137/2026", "PT FAJARPUTERADINASTI", 1558000624, 0, ""],
+  [11, "KU.02.02/WB.4C.0138/2026", "PT FAJARPUTERADINASTI", 145466587, 0, ""],
+  [11, "KU.02.02/WB.4C.0141/2026", "PT KARSA EKA NEOTEKNIK", 130712400, 145384200, "2026-11-11"],
+  [11, "KU.02.02/WB.4C.0145/2026", "PT FAJARPUTERADINASTI", 408297389, 0, ""],
+  [11, "KU.02.02/WB.4C.0149/2026", "PT HUTAMA KARYAINFRASTRUKTUR", 237105660, 0, ""],
+  [11, "KU.02.02/WB.4C.0151/2026", "PT INDAH KIAT PULP &PAPER", 4378422227, 4937031137, "2026-11-17"],
+  [11, "KU.02.02/WB.4C.0153/2026", "WASKITA - RINENGGO -ANTARAKSA, KSO", 595350000, 0, ""],
+  [11, "KU.02.02/WB.4C.0159/2026", "PT WIJAYA KARYAREKAYASA KONSTRUKSI", 134394666, 0, ""],
+  [11, "KU.02.02/WB.4C.0160/2026", "PT WIJAYA KARYAREKAYASA KONSTRUKSI", 135449442, 0, ""],
+  [11, "KU.02.02/WB.4C.0149/2025", "PT WIJAYA KARYA (PERSERO) TBk", 5291000000, 5291520000, "2026-11-02"],
+  [11, "KU.02.02/WB-4C.0112/2026", "PT HARAPAN INTIPERSADA INDAH", 802238225, 92886612, "2026-11-30"],
+  [11, "KU.02.02/WB-4C.0112/2026", "PT HARAPAN INTIPERSADA INDAH", 802238225, 250000000, "2026-11-30"]
+];
+
+function cekInkasoKartuPiutang() {
+  var out = compute_(), ctx = out.ctx;
+  var R = ciCompare_(ctx, ENGINE, CI_TAHUN_, CI_SAMPAI_, CI_INK_, CI_RA_);
+  var ss = SpreadsheetApp.create('Cek INKASO & RA-RI ' + CI_TAHUN_ + ' — Kartu Piutang vs file manual (' + (out.today || ctx.today) + ')');
+  try { var src = DriveApp.getFileById(SpreadsheetApp.getActive().getId()), dir = src.getParents(); if (dir.hasNext()) DriveApp.getFileById(ss.getId()).moveTo(dir.next()); } catch (e) { }
+  var s1 = ss.getSheets()[0].setName('Ringkasan'), s2 = ss.insertSheet('Detail INKASO'), s3 = ss.insertSheet('Cek RA-RI');
+  ciWrite_(s1, R.sum, { money: [2, 3, 4, 8, 10], widths: [110, 150, 150, 140, 70, 80, 90, 150, 90, 150] });
+  ciWrite_(s2, R.det, { money: [7, 8, 9], date: [3, 4], widths: [90, 150, 95, 95, 260, 110, 140, 140, 120, 260, 150, 420], color: 2 });
+  ciWrite_(s3, R.rari, { money: [4, 5, 6, 9], date: [7], widths: [90, 230, 250, 140, 140, 140, 110, 160, 140, 190, 380], color: 10 });
+  SpreadsheetApp.flush();
+  Logger.log('Selesai · ' + R.det.length + ' baris INKASO, ' + R.rari.length + ' baris RA · ' + ss.getUrl());
+  return ss.getUrl();
+}
+
+function ciWrite_(sh, rows, o) {
+  var nc = rows[0].length;
+  sh.getRange(1, 1, rows.length, nc).setValues(rows).setFontFamily('Arial').setFontSize(10).setVerticalAlignment('top');
+  sh.getRange(1, 1, 1, nc).setBackground('#FFFF00').setFontWeight('bold').setWrap(true).setHorizontalAlignment('center');
+  sh.setFrozenRows(1);
+  (o.money || []).forEach(function (c) { if (rows.length > 1) sh.getRange(2, c, rows.length - 1, 1).setNumberFormat('#,##0;(#,##0);"-"'); });
+  (o.date || []).forEach(function (c) { if (rows.length > 1) sh.getRange(2, c, rows.length - 1, 1).setNumberFormat('dd/mm/yyyy'); });
+  (o.widths || []).forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+  if (o.color) {
+    var C = { 'COCOK': '#d9ead3', 'SAMA': '#d9ead3', 'BEDA': '#fff2cc', 'HANYA': '#f4cccc', 'TIDAK': '#f4cccc', 'BELUM': '#eeeeee' };
+    var bg = rows.slice(1).map(function (r) { var s = String(r[o.color - 1]), k = Object.keys(C).filter(function (x) { return s.indexOf(x) === 0; })[0]; return [k ? C[k] : null]; });
+    if (bg.length) sh.getRange(2, o.color, bg.length, 1).setBackgrounds(bg);
+  }
+  var last = rows[rows.length - 1];
+  if (String(last[0]) === 'TOTAL') sh.getRange(rows.length, 1, 1, nc).setFontWeight('bold').setBackground('#eeeeee');
+}
+
+function ciDate_(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return ''; var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+
+/** Inti perbandingan (murni, tanpa SpreadsheetApp) — dipakai juga oleh uji otomatis. */
+function ciCompare_(ctx, E, y, mUp, INK, RA) {
+  var BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var pk = function (v) { return String(v || '').toUpperCase().replace(/\b(PT|TBK|PERSERO|CV)\b/g, '').replace(/[^A-Z0-9]/g, ''); };
+  var ym = function (t) { return String(t || '').slice(0, 7); }, mon = function (t) { return +String(t).slice(5, 7); };
+  var rp = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  var TOL = 1000, eq = function (a, b) { return Math.abs(a - b) <= TOL; };
+  var y0 = y + '-01-01', y1 = y + '-' + (mUp < 10 ? '0' : '') + mUp + '-31';
+  // --- penerimaan sistem per transfer (Log Penerimaan / Kartu Piutang): uang masuk, tanpa pindah buku & kompensasi
+  var G = {}, ord = [];
+  ctx.pays.forEach(function (p) {
+    if (!p.tgl || p.tgl < y0 || p.tgl > y1 || !(p.nominal > 0) || p._nk) return;
+    var i = p._inv, pel = i ? i.pelanggan : (p.pelanggan || ''), k = p.tgl + '|' + (String(p.ref || '').trim() || '#' + p._row) + '|' + pk(pel);
+    var g = G[k]; if (!g) { g = G[k] = { tgl: p.tgl, m: mon(p.tgl), pel: pel, k: pk(pel), npp: i ? String(i.npp || '') : '', j: 0, inv: [], idp: [], ref: String(p.ref || ''), cat: [] }; ord.push(k); }
+    g.j += p.nominal; var no = i ? i.nomor : (p.inv || '(tanpa nomor)'); if (g.inv.indexOf(no) < 0) g.inv.push(no); g.idp.push(p.idp);
+    if (!i) g.cat.push('invoice tidak ditemukan di sistem'); if (p._migr) g.cat.push('baris MIGRASI');
+  });
+  var SY = ord.map(function (k) { var g = G[k]; g.j = Math.round(g.j); g.used = false; return g; });
+  var MA = INK.filter(function (r) { return r[0] <= mUp; }).map(function (r) { return { m: r[0], tgl: r[1], pel: r[2], k: pk(r[2]), npp: r[3], j: r[4], used: false }; });
+  var pairs = [];
+  var pass = function (st, f) { MA.forEach(function (a) { if (a.used) return; var b = SY.filter(function (s) { return !s.used && f(a, s); })[0]; if (b) { a.used = b.used = true; pairs.push({ st: st, a: a, b: b }); } }); };
+  pass('COCOK', function (a, s) { return a.k === s.k && eq(a.j, s.j) && (a.tgl ? a.tgl === s.tgl : a.m === s.m); });
+  pass('COCOK · tanggal beda', function (a, s) { return a.k === s.k && eq(a.j, s.j) && a.m === s.m; });
+  pass('COCOK · nama pelanggan beda', function (a, s) { return eq(a.j, s.j) && a.m === s.m && (!a.tgl || a.tgl === s.tgl); });
+  pass('BEDA BULAN', function (a, s) { return a.k === s.k && eq(a.j, s.j); });
+  // digabung / dipecah: per pelanggan per bulan, sisa manual = sisa sistem
+  var grp = function (L, k) { var o = {}; L.forEach(function (x) { if (!x.used) (o[x.k + '|' + x.m] = o[x.k + '|' + x.m] || []).push(x); }); return o; };
+  var gA = grp(MA), gS = grp(SY);
+  Object.keys(gA).forEach(function (k) {
+    var la = gA[k], ls = gS[k]; if (!ls) return;
+    var sa = la.reduce(function (t, x) { return t + x.j; }, 0), ss = ls.reduce(function (t, x) { return t + x.j; }, 0);
+    if (eq(sa, ss)) { la.forEach(function (x) { x.used = true; }); ls.forEach(function (x) { x.used = true; }); pairs.push({ st: 'COCOK · digabung/dipecah', A: la, B: ls }); }
+    else if (la.length === 1 && ls.length === 1) { la[0].used = ls[0].used = true; pairs.push({ st: 'BEDA NILAI', a: la[0], b: ls[0] }); }
+  });
+  MA.forEach(function (a) { if (!a.used) pairs.push({ st: 'HANYA DI MANUAL', a: a }); });
+  SY.forEach(function (s) { if (!s.used) pairs.push({ st: 'HANYA DI SISTEM', b: s }); });
+  var saran = function (p) {
+    var a = p.a, b = p.b;
+    switch (p.st) {
+      case 'COCOK': case 'COCOK · nama pelanggan beda': case 'COCOK · digabung/dipecah': return '';
+      case 'COCOK · tanggal beda': return a.tgl ? 'Samakan tanggal: sistem ' + b.tgl + ', manual ' + a.tgl : '';
+      case 'BEDA BULAN': return 'Bulan berbeda: sistem ' + BL[b.m - 1] + ' (' + b.tgl + '), manual ' + BL[a.m - 1] + '. Cek tanggal rekening koran, lalu betulkan TANGGAL BAYAR di Log Penerimaan atau di file manual.';
+      case 'BEDA NILAI': return 'Nilai berbeda ' + rp(b.j - a.j) + '. Cek apakah ada transfer yang belum dicatat / salah ketik nominal.';
+      case 'HANYA DI MANUAL': return 'Tidak ada di Kartu Piutang. Bila memang uang termin: catat di Log Penerimaan (tanggal, ref, nomor invoice). Bila bukan pembayaran invoice (titipan / uang muka belum ditagih / lain-lain), memang tidak masuk sistem.';
+      default: return 'Tidak ada di INKASO manual. Cek apakah lupa dimasukkan ke file manual, atau tanggal bayarnya salah tahun/bulan.' + (b.cat.length ? ' Catatan: ' + b.cat.filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', ') + '.' : '');
+    }
+  };
+  var det = [['BULAN', 'STATUS', 'TGL MANUAL', 'TGL SISTEM', 'PELANGGAN', 'NPP', 'JUMLAH MANUAL', 'JUMLAH SISTEM', 'SELISIH (SISTEM − MANUAL)', 'INVOICE (SISTEM)', 'ID PENERIMAAN', 'SARAN']];
+  var ordSt = { 'HANYA DI MANUAL': 0, 'HANYA DI SISTEM': 1, 'BEDA BULAN': 2, 'BEDA NILAI': 3, 'COCOK · tanggal beda': 4, 'COCOK · nama pelanggan beda': 5, 'COCOK · digabung/dipecah': 6, 'COCOK': 7 };
+  var lines = [];
+  pairs.forEach(function (p) {
+    var A = p.A || (p.a ? [p.a] : []), B = p.B || (p.b ? [p.b] : []);
+    var m = A.length ? A[0].m : B[0].m, ja = A.reduce(function (t, x) { return t + x.j; }, 0), jb = B.reduce(function (t, x) { return t + x.j; }, 0);
+    lines.push({ m: m, o: ordSt[p.st], t: (A[0] || B[0]).tgl || (B[0] || {}).tgl || '', r: [BL[m - 1], p.st, ciDate_(A.length === 1 ? A[0].tgl : ''), ciDate_(B.length === 1 ? B[0].tgl : ''),
+      A.length ? A[0].pel : B[0].pel, (A[0] && A[0].npp) || (B[0] && B[0].npp) || '', A.length ? ja : '', B.length ? jb : '', A.length && B.length ? jb - ja : (B.length ? jb : -ja),
+      [].concat.apply([], B.map(function (x) { return x.inv; })).filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', '), [].concat.apply([], B.map(function (x) { return x.idp; })).join(', '), saran(p) + (p.A ? A.length + ' transfer manual = ' + B.length + ' transfer sistem.' : '')] });
+  });
+  lines.sort(function (x, z) { return x.m - z.m || x.o - z.o || (x.t < z.t ? -1 : x.t > z.t ? 1 : 0); });
+  lines.forEach(function (l) { det.push(l.r); });
+  // --- ringkasan per bulan
+  var sum = [['BULAN', 'INKASO MANUAL', 'PENERIMAAN SISTEM (KARTU PIUTANG)', 'SELISIH (SISTEM − MANUAL)', 'COCOK', 'BEDA BULAN / NILAI', 'HANYA DI MANUAL', 'Rp HANYA DI MANUAL', 'HANYA DI SISTEM', 'Rp HANYA DI SISTEM']], T = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (var m = 1; m <= mUp; m++) {
+    var L = lines.filter(function (l) { return l.m === m; }).map(function (l) { return l.r; });
+    var ma = MA.filter(function (a) { return a.m === m; }).reduce(function (t, a) { return t + a.j; }, 0), sy = SY.filter(function (s) { return s.m === m; }).reduce(function (t, s) { return t + s.j; }, 0);
+    var c = function (re) { return L.filter(function (r) { return re.test(r[1]); }); };
+    var v = [ma, sy, sy - ma, c(/^COCOK/).length, c(/^BEDA/).length, c(/^HANYA DI MANUAL/).length, -c(/^HANYA DI MANUAL/).reduce(function (t, r) { return t + r[8]; }, 0), c(/^HANYA DI SISTEM/).length, c(/^HANYA DI SISTEM/).reduce(function (t, r) { return t + r[8]; }, 0)];
+    v.forEach(function (x, i) { T[i] += x; }); sum.push([BL[m - 1]].concat(v));
+  }
+  sum.push(['TOTAL'].concat(T));
+  // --- RA-RI: tiap invoice RA manual vs uang masuk invoice itu di bulan yang sama
+  var byNo = {}; ctx.invs.forEach(function (i) { byNo[E.normInv(i.nomor)] = i; });
+  var payInv = {}; ctx.pays.forEach(function (p) { if (p._inv && p.tgl && p.nominal > 0 && !p._nk) (payInv[E.normInv(p._inv.nomor)] = payInv[E.normInv(p._inv.nomor)] || []).push(p); });
+  var rari = [['BULAN', 'NO INVOICE', 'PELANGGAN', 'NILAI RA', 'RI MANUAL', 'RI SISTEM (BULAN INI)', 'TGL CAIR MANUAL', 'TGL BAYAR SISTEM', 'SELISIH (SISTEM − MANUAL)', 'STATUS', 'KETERANGAN']];
+  RA.filter(function (r) { return r[0] <= mUp; }).forEach(function (r) {
+    var m = r[0], no = r[1], k = no ? E.normInv(no) : '', i = k ? byNo[k] : null, mm = y + '-' + (m < 10 ? '0' : '') + m;
+    var P = (k && payInv[k]) || [], inM = P.filter(function (p) { return ym(p.tgl) === mm; }), ri = Math.round(inM.reduce(function (t, p) { return t + p.nominal; }, 0));
+    var lain = P.filter(function (p) { return ym(p.tgl) !== mm && p.tgl >= y0; }).map(function (p) { return p.tgl; });
+    var st, ket = '';
+    if (!no) { st = 'TIDAK ADA NOMOR INVOICE'; ket = 'RA tanpa nomor invoice di file manual — tidak bisa dicocokkan.'; }
+    else if (!i) { st = 'TIDAK ADA DI SISTEM'; ket = 'Nomor invoice tidak ditemukan di Monitoring Invoice.'; }
+    else if (!r[4] && !ri) { st = 'BELUM CAIR (keduanya)'; }
+    else if (eq(r[4], ri)) { st = 'SAMA'; if (r[5] && inM.length && inM.map(function (p) { return p.tgl; }).indexOf(r[5]) < 0) ket = 'Nominal sama, tanggal beda.'; }
+    else if (r[4] && !ri) { st = 'HANYA CAIR DI MANUAL'; ket = lain.length ? 'Di sistem invoice ini dibayar tanggal ' + lain.join(', ') + ' (bulan lain).' : 'Belum ada penerimaan invoice ini di Kartu Piutang.'; }
+    else if (!r[4] && ri) { st = 'HANYA CAIR DI SISTEM'; ket = 'Di file manual RI kosong — isi nominal & tanggal cair.'; }
+    else { st = 'BEDA NILAI'; ket = 'Manual ' + rp(r[4]) + ', sistem ' + rp(ri) + '. RI manual mungkin satu transfer untuk beberapa invoice, atau ada cicilan lain.'; }
+    rari.push([BL[m - 1], no, r[2], r[3], r[4] || '', ri || '', ciDate_(r[5]), inM.map(function (p) { return p.tgl.split('-').reverse().join('/'); }).filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', '), (r[4] || ri) ? ri - (r[4] || 0) : '', st, ket]);
+  });
+  return { sum: sum, det: det, rari: rari };
+}
