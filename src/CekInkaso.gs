@@ -438,11 +438,13 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
     switch (p.st) {
       case 'DIKECUALIKAN': return 'Readymix limpahan divisi yang bubar 2023 (NPP JF) — tidak ada di sistem. Jalankan isiInkasoLuarJF agar tercatat di Parameter INKASO_LUAR.';
       case 'COCOK': case 'COCOK · nama pelanggan beda': case 'COCOK · digabung/dipecah': return '';
+      case 'COCOK · digabung/dipecah, selisih adm bank': return 'Selisih kecil (adm bank). ';
       case 'COCOK · tanggal beda': return a.tgl ? 'Samakan tanggal: sistem ' + b.tgl + ', manual ' + a.tgl : '';
       case 'BEDA BULAN': return 'Bulan berbeda: sistem ' + BL[b.m - 1] + ' (' + b.tgl + '), manual ' + BL[a.m - 1] + '. Cek tanggal rekening koran, lalu betulkan TANGGAL BAYAR di Log Penerimaan atau di file manual.';
       case 'BEDA NILAI': return 'Nilai berbeda ' + rp(b.j - a.j) + '. Cek apakah ada transfer yang belum dicatat / salah ketik nominal.';
       case 'HANYA DI MANUAL': return 'Tidak ada di Kartu Piutang. Bila memang uang termin: catat di Log Penerimaan (tanggal, ref, nomor invoice). Bila bukan pembayaran invoice (titipan / uang muka belum ditagih / lain-lain), memang tidak masuk sistem.';
-      default: return 'Tidak ada di INKASO manual. Cek apakah lupa dimasukkan ke file manual, atau tanggal bayarnya salah tahun/bulan.' + (b.cat.length ? ' Catatan: ' + b.cat.filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', ') + '.' : '');
+      case 'HANYA DI SISTEM': return 'Tidak ada di INKASO manual. Cek apakah lupa dimasukkan ke file manual, atau tanggal bayarnya salah tahun/bulan.' + (b.cat.length ? ' Catatan: ' + b.cat.filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', ') + '.' : '');
+      default: return '';
     }
   };
   var det = [['BULAN', 'STATUS', 'TGL MANUAL', 'TGL SISTEM', 'PELANGGAN', 'NPP', 'JUMLAH MANUAL', 'JUMLAH SISTEM', 'SELISIH (SISTEM − MANUAL)', 'INVOICE (SISTEM)', 'ID PENERIMAAN', 'SARAN']];
