@@ -729,3 +729,21 @@ function cekSetelahHapusPNR() {
   Logger.log(L.join('\n'));
   return L.join('\n');
 }
+
+/** v227z — Kenapa Kartu Piutang 264C 1856 JT per 11/12/2026 kosong? HANYA MEMBACA. Daftar invoice NPP itu + syarat masuk kartu. */
+function cekKartuMLI() {
+  var ctx = compute_().ctx, E = ENGINE, L = [], npp = '264C 1856 JT', asOf = '2026-12-11', pro = ctx.M.pro[npp];
+  L.push('Master Proyek ' + npp + ': ' + (pro ? 'ada · pelanggan "' + pro.pelanggan + '" · ' + pro.singkat : 'TIDAK ADA (cek penulisan NPP)'));
+  ctx.invs.filter(function (i) { return String(i.npp || '').replace(/\s+/g, '').indexOf('1856') >= 0 || /\b1856\b/.test(String(i.npp || '')); }).forEach(function (i) {
+    var why = [];
+    if (i.npp !== npp) why.push('NPP tertulis "' + i.npp + '"');
+    if (i._batal) why.push('BATAL');
+    if (i.tgl && i.tgl > asOf) why.push('tanggal invoice ' + i.tgl + ' > ' + asOf);
+    if (pro && pro.pelanggan && i.pelanggan !== pro.pelanggan) why.push('pelanggan invoice "' + i.pelanggan + '" ≠ Master Proyek "' + pro.pelanggan + '"');
+    L.push('• ' + i.nomor + ' · baris ' + i._row + ' · tgl ' + i.tgl + ' · NPP "' + i.npp + '" · ' + i.pelanggan + ' · tagihan ' + Math.round(i._a.netto + i._a.ppn) + ' · FP ' + (i.no_fp || '-') +
+      '\n    ' + (why.length ? 'TIDAK masuk kartu per ' + asOf + ': ' + why.join('; ') : 'masuk kartu per ' + asOf));
+  });
+  [asOf, ctx.today].forEach(function (d) { var k = E.kartuPlain(ctx, npp, d); L.push('Kartu per ' + d + ': ' + (k ? k.groups.length + ' invoice · saldo ' + Math.round(k.T.saldo) : 'tidak bisa dibuat')); });
+  Logger.log(L.join('\n'));
+  return L.join('\n');
+}
