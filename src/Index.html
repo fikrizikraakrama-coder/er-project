@@ -2850,7 +2850,7 @@ function renderBapBayar(d) {
     '<table style="margin:0 0 3mm 6mm;width:166mm">' + party('1.', p1, ptP, 'PIHAK PERTAMA') + '<tr><td colspan="4" style="height:3mm"></td></tr>' + party('2.', p2, ptW, 'PIHAK KEDUA') + '</table>' +
     '<table style="margin-bottom:3mm;width:170mm"><tr><td colspan="4">Sehubungan dengan :</td></tr>' +
     kv('1.', 'Pekerjaan', esc(p.pekerjaan || p.singkat || '')) + kv('', 'Proyek', esc(p.nama_pe || p.singkat || '')) +
-    kv('2.', 'No. Kontrak', esc(S.bapSpk || p.kontrak || '')) + kv('', 'Tgl. Kontrak', tglIndo(S.bapSpkTgl || p.tgl_kontrak || '')) + kv('', 'NPP', esc(p.npp)) +
+    kv('2.', 'No. Kontrak', esc(S.bapSpk || p.kontrak || '')) + kv('', 'Tgl. Kontrak', tglIndo(S.bapSpkTgl || p.tgl_kontrak || '')) +
     kv('', 'Nilai Kontrak', K ? 'Rp ' + nfDot(K) + ' (excl. PPN)' : '-') + kv('', 'No. Invoice', esc(d.nomor || '') + (S.invke ? ' · ' + esc(S.invke) : '')) + '</table>' +
     '<p class="j">Kedua belah pihak telah sepakat bahwa PIHAK KEDUA secara penuh berhak menerima pembayaran dari PIHAK PERTAMA dengan rincian sebagai berikut :</p>';
   var bot = '<table style="width:170mm;margin-top:3mm"><tr><td style="width:9mm" class="b">' + (sec + 1) + '.</td><td class="b">PEMBAYARAN</td></tr>' +
@@ -7318,7 +7318,7 @@ function pgRekapBulan(ym, ov) {
 /* ====================================================== v2.9: Cancel Invoice (FB08) & Reverse Payment (FBRA) — pilih dokumen dari menu */
 function navAct(a) {
   if (STACK) closePackage();
-  if (a === 'ttbg') { ttKind('bg'); TT.sel = ''; return setMode('tt'); }
+  if (a === 'ttbg') { ttKind('bg'); TT.keepK = true; TT.sel = ''; return setMode('tt'); } // v228a: keepK agar setMode tidak mengembalikan ke Tanda Terima Invoice
   if (a === 'xinv') {
     var L = B.invoices.filter(function (i) { return i.status_inv !== 'BATAL'; }).slice().sort(function (x, y) { return x.tgl < y.tgl ? 1 : x.tgl > y.tgl ? -1 : 0; });
     pickDlg('Batalkan Invoice', 'Pilih invoice yang akan dibatalkan. Invoice tetap aktif sampai Section Head menyetujui. Invoice yang sudah ada penerimaannya harus di-reverse atau dipindahbukukan dulu.', L.map(function (i) {
