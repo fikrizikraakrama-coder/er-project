@@ -1854,6 +1854,43 @@ var ENGINE = (function () {
   }
 
 
+  /** v227r: data untuk file manual "Rencana, realisasi … HAD & Piutang" (format INKASO CSU & RARI TERMIN CSU) per bulan Jan s.d. mUpTo tahun y.
+   *  INKASO = satu baris per transfer (tgl + ref + NPP), dasar sama dengan sheet INKASO (uang masuk teralokasi ke invoice, tanpa pindah buku / kompensasi).
+   *  RARI = isi sheet RA-RI Termin bulan itu, disusun ke 12 kolom format manual. Hanya membaca; tidak mengubah data. */
+  function manualInkasoRari(ctx, y, mUpTo) {
+    var P = ctx.pays.filter(function (p) { return p._inv && p.tgl && p.nominal > 0 && !p._nk; });
+    var jenisOf = function (i) { var j = U((i._pel && i._pel.jenis) || 'SWASTA'); return j === 'WIKA' || j === 'BUMN' || j === 'JO' ? j : 'SWASTA'; };
+    var tg = function (m) { return ctx.params.targets[y + '-' + pad(m, 2)] || 0; };
+    var byNo = {}; ctx.invs.forEach(function (i) { byNo[normInv(i.nomor)] = i; });
+    var cum = { n: 0, p: 0, j: 0, WIKA: 0, BUMN: 0, SWASTA: 0, JO: 0 }, out = [];
+    var keepSel = ctx.sel['RA-RI Termin'];
+    for (var m = 1; m <= mUpTo; m++) {
+      var s0 = monthStart(y, m), s1 = monthEnd(y, m), G = {}, ord = [];
+      P.filter(function (p) { return p.tgl >= s0 && p.tgl <= s1; }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a._row - b._row; }).forEach(function (p) {
+        var i = p._inv, k = p.tgl + '|' + (S(p.ref) || ('#' + p._row)) + '|' + S(i.npp) + '|' + i.pelanggan, g = G[k];
+        if (!g) { g = G[k] = { tgl: p.tgl, pel: i.pelanggan, npp: S(i.npp), n: 0, p: 0, j: 0, jenis: jenisOf(i), ref: S(p.ref) }; ord.push(k); }
+        g.n += N(p._keN); g.p += N(p._keP); g.j += N(p.nominal);
+      });
+      var rows = ord.map(function (k) { var g = G[k]; g.n = rnd(g.n); g.p = rnd(g.p); g.j = rnd(g.j); if (Math.abs(g.n + g.p - g.j) <= 2) g.n = g.j - g.p; return g; });
+      var bi = { n: 0, p: 0, j: 0, WIKA: 0, BUMN: 0, SWASTA: 0, JO: 0 }; rows.forEach(function (g) { bi.n += g.n; bi.p += g.p; bi.j += g.j; bi[g.jenis] += g.j; });
+      var lalu = JSON.parse(JSON.stringify(cum)); Object.keys(bi).forEach(function (k) { cum[k] += bi[k]; });
+      // RA-RI bulan ini (repRARI dengan pemilih bulan diganti sementara)
+      ctx.sel['RA-RI Termin'] = y + '-' + pad(m, 2);
+      var rr = repRARI(ctx).blocks[0].rows, ra = [], kat = '';
+      rr.forEach(function (r) {
+        if (r.length === 1 && / · \d+ invoice$/.test(S(r[0]))) { kat = S(r[0]).replace(/ · \d+ invoice$/, ''); return; }
+        if (typeof r[0] !== 'number') return;
+        var i = byNo[normInv(r[4])] || {}, it = S(i.tgl), raN = typeof r[9] === 'number' ? r[9] : '';
+        ra.push({ pel: r[1], proyek: S((i._pro && (i._pro.pekerjaan || i._pro.singkat)) || r[2]), npp: r[3], tglInv: it, nomor: r[4], nilai: raN, umur: it ? Math.max(0, diffDays(s0, it)) : '', ket: S(r[5]) + (/^CAIR DI LUAR/.test(kat) ? ' · di luar RA' : /^POTENSI/.test(kat) ? ' · potensi tambahan' : /^DIKELUARKAN/.test(kat) ? ' · dikeluarkan dari RA' : ''),
+          rtgl: /^\d{4}-\d{2}-\d{2}$/.test(S(r[10])) ? S(r[10]) : '', ri: typeof r[11] === 'number' ? r[11] : '', ritgl: S(r[12]), kat: kat });
+      });
+      out.push({ m: m, label: MONTHS[m - 1], start: s0, end: s1, target: tg(m), real: bi.j, rows: rows, bi: bi, lalu: lalu, sdIni: JSON.parse(JSON.stringify(cum)), ra: ra,
+        raTot: sumBy(ra, function (x) { return N(x.nilai); }), riTot: sumBy(ra, function (x) { return N(x.ri); }) });
+    }
+    if (keepSel === undefined) delete ctx.sel['RA-RI Termin']; else ctx.sel['RA-RI Termin'] = keepSel;
+    return out;
+  }
+
   // ------------------------------------------------------------------ AGING
   function repAging(ctx) {
     var open = openInv(ctx), bp = {};
@@ -3608,7 +3645,7 @@ var ENGINE = (function () {
   }
 
   return {
-    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, invoiceChecks: invoiceChecks, judulProgSync: judulProgSync, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, SURAT_INFO_SEP: SURAT_INFO_SEP, suratInvParts: suratInvParts, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
+    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, manualInkasoRari: manualInkasoRari, invoiceChecks: invoiceChecks, judulProgSync: judulProgSync, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, SURAT_INFO_SEP: SURAT_INFO_SEP, suratInvParts: suratInvParts, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
     MONTHS: MONTHS, CKPN_DEFAULT: CKPN_DEFAULT, kontrakAt: kontrakAt,
     compute: compute, calcInvoice: calcInvoice, kontrakStatus: kontrakStatus, addMonths: addMonths, umRetRows: umRetRows, kpFp: kpFp, rekOf: rekOf, kartuSignBlock: kartuSignBlock, invoiceAmounts: invoiceAmounts, kartuBlocks: kartuBlocks, kartuPlain: kartuPlain,
     jenisTampil: jenisTampil, labelTampil: labelTampil, HDR_LAMA: HDR_LAMA,
