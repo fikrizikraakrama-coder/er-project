@@ -1,5 +1,5 @@
 /**
- * v227t — Cek penerimaan Kartu Piutang (Log Penerimaan) Januari–November 2026 terhadap file manual
+ * v227t/v227u — Cek penerimaan Kartu Piutang (Log Penerimaan) Januari–November 2026 terhadap file manual
  * "Rencana, realisasi, dan Rencana Tindak Lanjut HAD & Piutang 2026" (sheet INKASO CSU 2026 & RARI TERMIN CSU 2026).
  * Jalankan fungsi cekInkasoKartuPiutang dari editor Apps Script (pilih fungsi di atas → Jalankan).
  * HANYA MEMBACA: tidak ada data sistem yang diubah. Hasilnya SPREADSHEET BARU (di folder spreadsheet sistem), link di Log eksekusi:
@@ -7,7 +7,7 @@
  *   Detail INKASO — tiap transfer: COCOK / BEDA BULAN / BEDA NILAI / HANYA DI MANUAL / HANYA DI SISTEM + saran perbaikan
  *   Cek RA-RI   — tiap invoice RA manual: RI manual vs uang masuk invoice itu di Kartu Piutang
  */
-var CI_TAHUN_ = 2026, CI_SAMPAI_ = 11;
+var CI_TAHUN_ = 2026, CI_SAMPAI_ = 11, CI_KECUALI_ = /\bJF\s*$/i;
 // [bulan, tanggal, pelanggan, NPP, jumlah] — baris transfer sheet INKASO CSU 2026 (Okt–Nov di file manual tanpa tanggal)
 var CI_INK_ = [
   [1, "2026-01-06", "PT FAJARPUTERA DINASTI", "254C 1140 JT", 1941079799],
@@ -23,7 +23,6 @@ var CI_INK_ = [
   [1, "2026-01-23", "PT INDAH KIAT PULP & PAPER", "254C 0824 JT", 3234745967],
   [1, "2026-01-27", "WIKA - WITON, KSO", "", 125283200],
   [1, "2026-01-30", "WIKA - WITON, KSO", "", 14062400],
-  [1, "2026-01-28", "TRIKARYA PONDASI", "", 20000000],
   [2, "2026-02-05", "PT BARRY CALLEBAUT INDONESIA", "254C 0569 JT", 5114768501],
   [2, "2026-02-11", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 1484326359],
   [2, "2026-02-11", "PT FAJARPUTERA DINASTI", "254C 0611 JT", 28572428],
@@ -368,7 +367,7 @@ function cekInkasoKartuPiutang() {
   var ss = SpreadsheetApp.create('Cek INKASO & RA-RI ' + CI_TAHUN_ + ' — Kartu Piutang vs file manual (' + (out.today || ctx.today) + ')');
   try { var src = DriveApp.getFileById(SpreadsheetApp.getActive().getId()), dir = src.getParents(); if (dir.hasNext()) DriveApp.getFileById(ss.getId()).moveTo(dir.next()); } catch (e) { }
   var s1 = ss.getSheets()[0].setName('Ringkasan'), s2 = ss.insertSheet('Detail INKASO'), s3 = ss.insertSheet('Cek RA-RI');
-  ciWrite_(s1, R.sum, { money: [2, 3, 4, 8, 10], widths: [110, 150, 150, 140, 70, 80, 90, 150, 90, 150] });
+  ciWrite_(s1, R.sum, { money: [2, 3, 4, 8, 10, 11, 12], widths: [110, 150, 150, 140, 70, 80, 90, 150, 90, 150, 150, 140] });
   ciWrite_(s2, R.det, { money: [7, 8, 9], date: [3, 4], widths: [90, 150, 95, 95, 260, 110, 140, 140, 120, 260, 150, 420], color: 2 });
   ciWrite_(s3, R.rari, { money: [4, 5, 6, 9], date: [7], widths: [90, 230, 250, 140, 140, 140, 110, 160, 140, 190, 380], color: 10 });
   SpreadsheetApp.flush();
@@ -385,7 +384,7 @@ function ciWrite_(sh, rows, o) {
   (o.date || []).forEach(function (c) { if (rows.length > 1) sh.getRange(2, c, rows.length - 1, 1).setNumberFormat('dd/mm/yyyy'); });
   (o.widths || []).forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
   if (o.color) {
-    var C = { 'COCOK': '#d9ead3', 'SAMA': '#d9ead3', 'BEDA': '#fff2cc', 'HANYA': '#f4cccc', 'TIDAK': '#f4cccc', 'BELUM': '#eeeeee' };
+    var C = { 'DIKECUALIKAN': '#eeeeee', 'COCOK': '#d9ead3', 'SAMA': '#d9ead3', 'BEDA': '#fff2cc', 'HANYA': '#f4cccc', 'TIDAK': '#f4cccc', 'BELUM': '#eeeeee' };
     var bg = rows.slice(1).map(function (r) { var s = String(r[o.color - 1]), k = Object.keys(C).filter(function (x) { return s.indexOf(x) === 0; })[0]; return [k ? C[k] : null]; });
     if (bg.length) sh.getRange(2, o.color, bg.length, 1).setBackgrounds(bg);
   }
@@ -416,6 +415,7 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
   var MA = INK.filter(function (r) { return r[0] <= mUp; }).map(function (r) { return { m: r[0], tgl: r[1], pel: r[2], k: pk(r[2]), npp: r[3], j: r[4], used: false }; });
   var pairs = [];
   var pass = function (st, f) { MA.forEach(function (a) { if (a.used) return; var b = SY.filter(function (s) { return !s.used && f(a, s); })[0]; if (b) { a.used = b.used = true; pairs.push({ st: st, a: a, b: b }); } }); };
+  MA.forEach(function (a) { if (CI_KECUALI_.test(a.npp) && /WIJAYA ?KARYA \(PERSERO\)/i.test(a.pel)) { a.used = true; pairs.push({ st: 'DIKECUALIKAN', a: a }); } });
   pass('COCOK', function (a, s) { return a.k === s.k && eq(a.j, s.j) && (a.tgl ? a.tgl === s.tgl : a.m === s.m); });
   pass('COCOK · tanggal beda', function (a, s) { return a.k === s.k && eq(a.j, s.j) && a.m === s.m; });
   pass('COCOK · nama pelanggan beda', function (a, s) { return eq(a.j, s.j) && a.m === s.m && (!a.tgl || a.tgl === s.tgl); });
@@ -434,6 +434,7 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
   var saran = function (p) {
     var a = p.a, b = p.b;
     switch (p.st) {
+      case 'DIKECUALIKAN': return 'Readymix limpahan divisi yang bubar 2023 (NPP JF) — memang tidak dimasukkan ke sistem.';
       case 'COCOK': case 'COCOK · nama pelanggan beda': case 'COCOK · digabung/dipecah': return '';
       case 'COCOK · tanggal beda': return a.tgl ? 'Samakan tanggal: sistem ' + b.tgl + ', manual ' + a.tgl : '';
       case 'BEDA BULAN': return 'Bulan berbeda: sistem ' + BL[b.m - 1] + ' (' + b.tgl + '), manual ' + BL[a.m - 1] + '. Cek tanggal rekening koran, lalu betulkan TANGGAL BAYAR di Log Penerimaan atau di file manual.';
@@ -443,7 +444,7 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
     }
   };
   var det = [['BULAN', 'STATUS', 'TGL MANUAL', 'TGL SISTEM', 'PELANGGAN', 'NPP', 'JUMLAH MANUAL', 'JUMLAH SISTEM', 'SELISIH (SISTEM − MANUAL)', 'INVOICE (SISTEM)', 'ID PENERIMAAN', 'SARAN']];
-  var ordSt = { 'HANYA DI MANUAL': 0, 'HANYA DI SISTEM': 1, 'BEDA BULAN': 2, 'BEDA NILAI': 3, 'COCOK · tanggal beda': 4, 'COCOK · nama pelanggan beda': 5, 'COCOK · digabung/dipecah': 6, 'COCOK': 7 };
+  var ordSt = { 'DIKECUALIKAN': 8, 'HANYA DI MANUAL': 0, 'HANYA DI SISTEM': 1, 'BEDA BULAN': 2, 'BEDA NILAI': 3, 'COCOK · tanggal beda': 4, 'COCOK · nama pelanggan beda': 5, 'COCOK · digabung/dipecah': 6, 'COCOK': 7 };
   var lines = [];
   pairs.forEach(function (p) {
     var A = p.A || (p.a ? [p.a] : []), B = p.B || (p.b ? [p.b] : []);
@@ -455,12 +456,13 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
   lines.sort(function (x, z) { return x.m - z.m || x.o - z.o || (x.t < z.t ? -1 : x.t > z.t ? 1 : 0); });
   lines.forEach(function (l) { det.push(l.r); });
   // --- ringkasan per bulan
-  var sum = [['BULAN', 'INKASO MANUAL', 'PENERIMAAN SISTEM (KARTU PIUTANG)', 'SELISIH (SISTEM − MANUAL)', 'COCOK', 'BEDA BULAN / NILAI', 'HANYA DI MANUAL', 'Rp HANYA DI MANUAL', 'HANYA DI SISTEM', 'Rp HANYA DI SISTEM']], T = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var sum = [['BULAN', 'INKASO MANUAL', 'PENERIMAAN SISTEM (KARTU PIUTANG)', 'SELISIH (SISTEM − MANUAL)', 'COCOK', 'BEDA BULAN / NILAI', 'HANYA DI MANUAL', 'Rp HANYA DI MANUAL', 'HANYA DI SISTEM', 'Rp HANYA DI SISTEM', 'Rp DIKECUALIKAN (JF)', 'SELISIH TANPA JF']], T = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   for (var m = 1; m <= mUp; m++) {
     var L = lines.filter(function (l) { return l.m === m; }).map(function (l) { return l.r; });
     var ma = MA.filter(function (a) { return a.m === m; }).reduce(function (t, a) { return t + a.j; }, 0), sy = SY.filter(function (s) { return s.m === m; }).reduce(function (t, s) { return t + s.j; }, 0);
     var c = function (re) { return L.filter(function (r) { return re.test(r[1]); }); };
     var v = [ma, sy, sy - ma, c(/^COCOK/).length, c(/^BEDA/).length, c(/^HANYA DI MANUAL/).length, -c(/^HANYA DI MANUAL/).reduce(function (t, r) { return t + r[8]; }, 0), c(/^HANYA DI SISTEM/).length, c(/^HANYA DI SISTEM/).reduce(function (t, r) { return t + r[8]; }, 0)];
+    var kx = -c(/^DIKECUALIKAN/).reduce(function (t, r) { return t + r[8]; }, 0); v.push(kx, sy - ma + kx);
     v.forEach(function (x, i) { T[i] += x; }); sum.push([BL[m - 1]].concat(v));
   }
   sum.push(['TOTAL'].concat(T));
@@ -483,4 +485,59 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
     rari.push([BL[m - 1], no, r[2], r[3], r[4] || '', ri || '', ciDate_(r[5]), inM.map(function (p) { return p.tgl.split('-').reverse().join('/'); }).filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', '), (r[4] || ri) ? ri - (r[4] || 0) : '', st, ket]);
   });
   return { sum: sum, det: det, rari: rari };
+}
+
+/**
+ * v227u — Perbaikan tanggal bayar PT WIJAYA KARYA REKAYASA KONSTRUKSI.
+ * Hasil cek: 3 transfer (445.105.983 · 282.399.539 · 176.601.942) tercatat di Log Penerimaan tanggal 09/06/2026,
+ * padahal menurut INKASO manual masuk 11/09/2026. Jalankan perbaikiTanggalWRK sekali:
+ *  - hanya baris WRK bertanggal 09/06/2026 yang nominalnya cocok (± Rp 100.000, selisih adm bank) yang dipindah ke 11/09/2026;
+ *  - bila satu baris berisi gabungan beberapa transfer di atas, baris itu dipindah utuh bila jumlahnya cocok;
+ *  - baris yang ragu (lebih dari satu kandidat / nominal tergabung dengan transfer Juni) TIDAK diubah, hanya dilaporkan di Log eksekusi;
+ *  - kolom KETERANGAN baris yang dipindah diberi catatan; aman dijalankan ulang (baris yang sudah dipindah tidak ditemukan lagi).
+ */
+var CI_WRK_ = { dari: '2026-06-09', ke: '2026-09-11', nominal: [445105983, 282399539, 176601942], tol: 100000 };
+function perbaikiTanggalWRK() {
+  var out = compute_(), ctx = out.ctx;
+  var C = ctx.pays.filter(function (p) { return p.tgl === CI_WRK_.dari && p.nominal > 0 && !p._nk && p._inv && /WIJAYA\s*KARYA\s*REKAYASA/i.test(p._inv.pelanggan); });
+  var plan = ciWrkPlan_(C, CI_WRK_.nominal, CI_WRK_.tol), L = [];
+  L.push('Baris WRK tanggal ' + CI_WRK_.dari + ' di Log Penerimaan: ' + C.length);
+  C.forEach(function (p) { L.push('  ' + p.idp + ' · baris ' + p._row + ' · ' + p._inv.nomor + ' · ' + Math.round(p.nominal) + (plan.move.indexOf(p) >= 0 ? '  → DIPINDAH ke ' + CI_WRK_.ke : '')); });
+  if (plan.sisa.length) L.push('TIDAK DITEMUKAN baris terpisah untuk: ' + plan.sisa.join(', ') + ' — kirim screenshot Log eksekusi ini, nanti dibantu.');
+  if (plan.move.length) {
+    var lock = arLock_(); lock.waitLock(28000);
+    try {
+      var sh = sheet_('Log Penerimaan'), map = colMap_(sh, ENGINE.LOG), R = logRows_(sh, map), p2 = CI_WRK_.ke.split('-');
+      plan.move.forEach(function (p) {
+        var r = R.filter(function (x) { return String(x.idp).trim() === p.idp; })[0];
+        if (!r) { L.push('  ' + p.idp + ' tidak ditemukan di sheet — dilewati'); return; }
+        var t = r.tgl instanceof Date ? Utilities.formatDate(r.tgl, ssTz_(), 'yyyy-MM-dd') : String(r.tgl).slice(0, 10);
+        if (t !== CI_WRK_.dari) { L.push('  ' + p.idp + ' tanggalnya sudah ' + t + ' — dilewati'); return; }
+        sh.getRange(r._row, map.tgl).setValue(dateAt_(+p2[0], +p2[1], +p2[2]));
+        if (map.ket) sh.getRange(r._row, map.ket).setValue((String(r.ket || '').trim() ? String(r.ket).trim() + ' · ' : '') + 'Tgl bayar dikoreksi dari 09/06/2026 sesuai rekening/INKASO (' + Utilities.formatDate(new Date(), ssTz_(), 'dd/MM/yyyy') + ')');
+        L.push('  ✓ ' + p.idp + ' (baris ' + r._row + ') → ' + CI_WRK_.ke);
+      });
+      try { arMarkDirty_(); } catch (e) { }
+    } finally { lock.releaseLock(); }
+    L.push('Selesai. Buka aplikasi → Muat ulang / Perbarui laporan agar laporan Juni & September ikut berubah.');
+  } else if (!plan.sisa.length) L.push('Tidak ada yang perlu dipindah.');
+  Logger.log(L.join('\n'));
+  return L.join('\n');
+}
+/** pilih baris yang dipindah: (1) satu baris = satu nominal; (2) sisanya: gabungan baris yang jumlahnya = jumlah nominal sisa. Hanya bila kandidatnya tunggal. */
+function ciWrkPlan_(C, targets, tol) {
+  var move = [], sisa = [];
+  targets.forEach(function (t) {
+    var m = C.filter(function (p) { return move.indexOf(p) < 0 && Math.abs(p.nominal - t) <= tol; });
+    if (m.length === 1) move.push(m[0]); else sisa.push(t);
+  });
+  if (sisa.length) {
+    var rest = C.filter(function (p) { return move.indexOf(p) < 0; }), goal = sisa.reduce(function (a, b) { return a + b; }, 0), hit = [];
+    if (rest.length <= 16) for (var k = 1; k < (1 << rest.length); k++) {
+      var s = 0, pick = []; for (var j = 0; j < rest.length; j++) if (k & (1 << j)) { s += rest[j].nominal; pick.push(rest[j]); }
+      if (Math.abs(s - goal) <= tol) hit.push(pick);
+    }
+    if (hit.length === 1) { move = move.concat(hit[0]); sisa = []; }
+  }
+  return { move: move, sisa: sisa };
 }
