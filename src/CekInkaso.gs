@@ -384,7 +384,7 @@ function ciWrite_(sh, rows, o) {
   (o.date || []).forEach(function (c) { if (rows.length > 1) sh.getRange(2, c, rows.length - 1, 1).setNumberFormat('dd/mm/yyyy'); });
   (o.widths || []).forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
   if (o.color) {
-    var C = { 'DIKECUALIKAN': '#eeeeee', 'COCOK': '#d9ead3', 'SAMA': '#d9ead3', 'BEDA': '#fff2cc', 'HANYA': '#f4cccc', 'TIDAK': '#f4cccc', 'BELUM': '#eeeeee' };
+    var C = { 'DIKECUALIKAN': '#eeeeee', 'COCOK': '#d9ead3', 'SAMA': '#d9ead3', 'BEDA': '#fff2cc', 'HANYA': '#f4cccc', 'TIDAK': '#f4cccc', 'BELUM': '#eeeeee', 'TANPA': '#eeeeee' };
     var bg = rows.slice(1).map(function (r) { var s = String(r[o.color - 1]), k = Object.keys(C).filter(function (x) { return s.indexOf(x) === 0; })[0]; return [k ? C[k] : null]; });
     if (bg.length) sh.getRange(2, o.color, bg.length, 1).setBackgrounds(bg);
   }
@@ -411,7 +411,9 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
     g.j += p.nominal; var no = i ? i.nomor : (p.inv || '(tanpa nomor)'); if (g.inv.indexOf(no) < 0) g.inv.push(no); g.idp.push(p.idp);
     if (!i) g.cat.push('invoice tidak ditemukan di sistem'); if (p._migr) g.cat.push('baris MIGRASI');
   });
-  var SY = ord.map(function (k) { var g = G[k]; g.j = Math.round(g.j); g.used = false; return g; });
+  // v227x: sama dengan INKASO aplikasi — penerimaan yang invoicenya tidak ada di Monitoring Invoice TIDAK dihitung (ditampilkan terpisah)
+  var NOI = [], SY = [];
+  ord.forEach(function (k) { var g = G[k]; g.j = Math.round(g.j); g.used = false; (g.cat.indexOf('invoice tidak ditemukan di sistem') >= 0 ? NOI : SY).push(g); });
   // v227w: penerimaan di luar sistem (Parameter INKASO_LUAR) ikut sebagai penerimaan sistem
   (E.inkLuar ? E.inkLuar(ctx, y0, y1) : []).forEach(function (x) { SY.push({ tgl: x.tgl, m: mon(x.tgl), pel: x.pel, k: pk(x.pel), npp: x.npp, j: x.nominal, inv: ['(di luar sistem · Parameter INKASO_LUAR)'], idp: [], ref: '', cat: [], used: false }); });
   var MA = INK.filter(function (r) { return r[0] <= mUp; }).map(function (r) { return { m: r[0], tgl: r[1], pel: r[2], k: pk(r[2]), npp: r[3], j: r[4], used: false }; });
@@ -433,6 +435,7 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
   });
   MA.forEach(function (a) { if (!a.used) pairs.push({ st: 'HANYA DI MANUAL', a: a }); });
   SY.forEach(function (s) { if (!s.used) pairs.push({ st: 'HANYA DI SISTEM', b: s }); });
+  NOI.forEach(function (s) { pairs.push({ st: 'TANPA INVOICE · tidak dihitung', b: s }); });
   var saran = function (p) {
     var a = p.a, b = p.b;
     switch (p.st) {
@@ -444,17 +447,18 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
       case 'BEDA NILAI': return 'Nilai berbeda ' + rp(b.j - a.j) + '. Cek apakah ada transfer yang belum dicatat / salah ketik nominal.';
       case 'HANYA DI MANUAL': return 'Tidak ada di Kartu Piutang. Bila memang uang termin: catat di Log Penerimaan (tanggal, ref, nomor invoice). Bila bukan pembayaran invoice (titipan / uang muka belum ditagih / lain-lain), memang tidak masuk sistem.';
       case 'HANYA DI SISTEM': return 'Tidak ada di INKASO manual. Cek apakah lupa dimasukkan ke file manual, atau tanggal bayarnya salah tahun/bulan.' + (b.cat.length ? ' Catatan: ' + b.cat.filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', ') + '.' : '');
+      case 'TANPA INVOICE · tidak dihitung': return 'Ada di Log Penerimaan tetapi invoicenya tidak ada di Monitoring Invoice, jadi TIDAK ikut INKASO aplikasi (tidak dijumlah di kolom sistem).' + (b.cat.indexOf('baris MIGRASI') >= 0 ? ' Baris MIGRASI — bila nominalnya hanya asumsi, hapus barisnya.' : ' Bila uang termin sungguhan (invoice sebelum sistem), catat lewat Parameter INKASO_LUAR (isiInkasoLuarLama).');
       default: return '';
     }
   };
   var det = [['BULAN', 'STATUS', 'TGL MANUAL', 'TGL SISTEM', 'PELANGGAN', 'NPP', 'JUMLAH MANUAL', 'JUMLAH SISTEM', 'SELISIH (SISTEM − MANUAL)', 'INVOICE (SISTEM)', 'ID PENERIMAAN', 'SARAN']];
-  var ordSt = { 'DIKECUALIKAN': 8, 'HANYA DI MANUAL': 0, 'HANYA DI SISTEM': 1, 'BEDA BULAN': 2, 'BEDA NILAI': 3, 'COCOK · tanggal beda': 4, 'COCOK · nama pelanggan beda': 5, 'COCOK · digabung/dipecah': 6, 'COCOK · digabung/dipecah, selisih adm bank': 6, 'COCOK': 7 };
+  var ordSt = { 'DIKECUALIKAN': 8, 'HANYA DI MANUAL': 0, 'HANYA DI SISTEM': 1, 'BEDA BULAN': 2, 'BEDA NILAI': 3, 'COCOK · tanggal beda': 4, 'COCOK · nama pelanggan beda': 5, 'COCOK · digabung/dipecah': 6, 'COCOK · digabung/dipecah, selisih adm bank': 6, 'COCOK': 7, 'TANPA INVOICE · tidak dihitung': 9 };
   var lines = [];
   pairs.forEach(function (p) {
     var A = p.A || (p.a ? [p.a] : []), B = p.B || (p.b ? [p.b] : []);
     var m = A.length ? A[0].m : B[0].m, ja = A.reduce(function (t, x) { return t + x.j; }, 0), jb = B.reduce(function (t, x) { return t + x.j; }, 0);
     lines.push({ m: m, o: ordSt[p.st], t: (A[0] || B[0]).tgl || (B[0] || {}).tgl || '', r: [BL[m - 1], p.st, ciDate_(A.length === 1 ? A[0].tgl : ''), ciDate_(B.length === 1 ? B[0].tgl : ''),
-      A.length ? A[0].pel : B[0].pel, (A[0] && A[0].npp) || (B[0] && B[0].npp) || '', A.length ? ja : '', B.length ? jb : '', A.length && B.length ? jb - ja : (B.length ? jb : -ja),
+      A.length ? A[0].pel : B[0].pel, (A[0] && A[0].npp) || (B[0] && B[0].npp) || '', A.length ? ja : '', B.length ? jb : '', /^TANPA/.test(p.st) ? '' : A.length && B.length ? jb - ja : (B.length ? jb : -ja),
       [].concat.apply([], B.map(function (x) { return x.inv; })).filter(function (x, i, z) { return z.indexOf(x) === i; }).join(', '), [].concat.apply([], B.map(function (x) { return x.idp; })).join(', '), saran(p) + (p.A ? A.length + ' transfer manual = ' + B.length + ' transfer sistem.' : '')] });
   });
   lines.sort(function (x, z) { return x.m - z.m || x.o - z.o || (x.t < z.t ? -1 : x.t > z.t ? 1 : 0); });
@@ -631,6 +635,56 @@ function cekPNR00242() {
     L.push('Log Penerimaan baris ' + p._row + ': tgl ' + p.tgl + ' · nominal ' + p.nominal + ' · invoice "' + p.inv + '" · ref "' + (p.ref || '') + '" · ket "' + (p.ket || '') + '" · rekening "' + (p.rekening || '') + '"');
     L.push('Invoice di Monitoring Invoice: nomor "' + (i.nomor || '-') + '" · pelanggan "' + (i.pelanggan || '') + '" · NPP "' + (i.npp || '') + '" · tgl ' + (i.tgl || '') + ' · status ' + (i._res ? i._res.status : '-') + (i._batal ? ' · BATAL' : '') + ' · baris ' + (i._row || '-'));
   }
+  Logger.log(L.join('\n'));
+  return L.join('\n');
+}
+
+/**
+ * v227x — Penerimaan termin atas invoice SEBELUM sistem dibangun (proyek sudah selesai, invoicenya tidak ada di Monitoring Invoice):
+ * baris Log Penerimaan-nya ada tetapi tidak ikut INKASO aplikasi. Fungsi ini menyalin tanggal & nominalnya ke sheet Parameter sebagai
+ * INKASO_LUAR (per tanggal transfer per invoice) supaya ikut realisasi INKASO. Log Penerimaan, piutang, Kartu Piutang tidak diubah.
+ * Jalankan isiInkasoLuarLama sekali; baris yang sudah ada di Parameter dilewati. Penerimaan tanpa invoice lain hanya DILAPORKAN di Log.
+ * PERHATIAN: bila kelak invoicenya didaftarkan di Monitoring Invoice, hapus baris INKASO_LUAR-nya agar tidak terhitung dua kali.
+ */
+var CI_LAMA_ = {
+  'KU.02.02/WB-4C.0122/2025': ['PT BARRY CALLEBAUT INDONESIA', '254C 0569 JT'],
+  'KU.02.02/WB-4C.0176/2025': ['PT BARRY CALLEBAUT INDONESIA', '254C 0569 JT'],
+  'KU.02.02/WB-4C.0059/2026': ['PT MULIA BOGA RAYA', '254C 1975 JT']
+};
+function isiInkasoLuarLama() {
+  var ctx = compute_().ctx, E = ENGINE, L = [], G = {}, ord = [], lain = [];
+  ctx.pays.forEach(function (p) {
+    if (p._inv || !p.tgl || String(p.tgl).slice(0, 4) !== String(CI_TAHUN_) || !(p.nominal > 0) || p._nk) return;
+    var no = E.normInv(p.inv), d = CI_LAMA_[no];
+    if (!d) { lain.push('  ' + p.idp + ' · baris ' + p._row + ' · ' + p.tgl + ' · ' + no + ' · ' + Math.round(p.nominal) + (p._migr ? ' · MIGRASI' : '')); return; }
+    var k = p.tgl + '|' + no;
+    if (!G[k]) { G[k] = { tgl: p.tgl, no: no, pel: d[0], npp: d[1], j: 0, idp: [] }; ord.push(k); }
+    G[k].j += p.nominal; G[k].idp.push(p.idp);
+  });
+  var rows = ord.map(function (k) {
+    var g = G[k];
+    return ['INKASO_LUAR ' + g.tgl + ' ' + g.npp, Math.round(g.j), g.pel + ' · invoice ' + g.no + ' sebelum sistem (proyek selesai), dari Log Penerimaan ' + g.idp.join(', ')];
+  });
+  if (!rows.length) L.push('Tidak ada penerimaan ' + CI_TAHUN_ + ' untuk invoice 0122/2025, 0176/2025, 0059/2026 tanpa data di Monitoring Invoice. (Mungkin invoicenya sudah didaftarkan.)');
+  else {
+    var par = sheet_('Parameter');
+    if (!par) throw new Error('Sheet Parameter tidak ditemukan.');
+    var v = par.getRange('A4:C120').getValues(), ada = {}, last = 3;
+    v.forEach(function (r, i) { var k = String(r[0] || '').trim(); if (k) { last = 4 + i; ada[k.toUpperCase().replace(/\s+/g, ' ')] = Math.round(Number(r[1]) || 0); } });
+    rows.forEach(function (x) {
+      var key = x[0].toUpperCase();
+      if (key in ada) { L.push('• sudah ada: ' + x[0] + (ada[key] !== x[1] ? ' (nilai di Parameter ' + ada[key] + ', Log ' + x[1] + ' — cek manual)' : '')); return; }
+      if (last + 1 > 120) { L.push('✗ tabel Parameter A4:C120 penuh — ' + x[0] + ' tidak ditulis'); return; }
+      last++; ada[key] = x[1];
+      par.getRange(last, 1).setNumberFormat('@').setValue(x[0]);
+      par.getRange(last, 2).setNumberFormat('#,##0').setValue(x[1]);
+      par.getRange(last, 3).setNumberFormat('@').setValue(x[2]);
+      L.push('✓ baris ' + last + ': ' + x[0] + ' = ' + x[1] + ' · ' + x[2]);
+    });
+    try { arMarkDirty_(); } catch (e) { }
+  }
+  if (lain.length) L.push('Penerimaan ' + CI_TAHUN_ + ' lain yang invoicenya tidak ada di Monitoring Invoice (TIDAK ditulis, tidak ikut INKASO):\n' + lain.join('\n'));
+  L.push('Selesai. Buka aplikasi → Muat ulang / Perbarui laporan.');
   Logger.log(L.join('\n'));
   return L.join('\n');
 }
