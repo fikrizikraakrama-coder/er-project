@@ -307,6 +307,17 @@ var ENGINE = (function () {
       var c = S(r[2]), k = c.indexOf('·');
       p.inkasoLuar.push({ tgl: m[1], npp: S(m[2]).toUpperCase(), nominal: rnd(N(r[1])), pel: S(k < 0 ? c : c.slice(0, k)) || '(di luar sistem)', ket: S(k < 0 ? '' : c.slice(k + 1)), _ix: ix });
     });
+    // v228: BAP (Berita Acara Pembayaran) dibuat oleh kita untuk proyek tertentu — baris Parameter:
+    //   "BAP_BAYAR <NPP>" B = YA (aktif), C = teks rekening pembayaran (opsional; kosong = rekening di invoice)
+    //   "BAP_BAYAR_P1 <NPP>" B = nama Pihak Pertama (pelanggan), C = "jabatan | tempat kedudukan" (kosong = Master Pelanggan › WAKIL/JABATAN UNTUK BAP)
+    //   "BAP_BAYAR_P2 <NPP>" B = nama Pihak Kedua (WIKA Beton), C = "jabatan | tempat kedudukan" (kosong = penandatangan invoice)
+    p.bapBayar = {};
+    (kv || []).forEach(function (r) {
+      var m = /^BAP_BAYAR(_P1|_P2)?\s+(.+)$/i.exec(S(r[0])); if (!m) return;
+      var k = U(m[2]).replace(/\s+/g, ' '), o = p.bapBayar[k] = p.bapBayar[k] || { on: false, rek: '', p1: null, p2: null };
+      if (!m[1]) { o.on = /^(YA|Y|YES|AKTIF|1|TRUE)$/i.test(S(r[1])); o.rek = S(r[2]); return; }
+      var c = S(r[2]).split('|'); o[m[1].slice(1).toLowerCase()] = { nama: S(r[1]), jab: S(c[0]), ked: S(c.slice(1).join('|')) };
+    });
     p.signers = (signers || []).filter(function (r) { return S(r[1]); }).map(function (r) {
       return { batas: isNum(r[0]) ? r[0] : (S(r[0]) === '' ? Infinity : N(r[0]) || Infinity), nama: S(r[1]), jabatan: S(r[2]) };
     }).sort(function (a, b) { return a.batas - b.batas; });
@@ -3070,7 +3081,7 @@ var ENGINE = (function () {
       dok_dasar: S(p.dok_dasar), sistem_termin: S(p.sistem_termin), denda: S(p.denda), jam_um: S(p.jam_um) === '' ? '' : N(p.jam_um), jam_pel: S(p.jam_pel) === '' ? '' : N(p.jam_pel), jam_pem: S(p.jam_pem) === '' ? '' : N(p.jam_pem), jam_basis: U(p.jam_basis),
       pelihara: S(p.pelihara) === '' ? '' : N(p.pelihara), akhirPelihara: p.akhirPelihara || '',
       retDitahan: umr[p.npp] && umr[p.npp].ret ? umr[p.npp].ret[7] : 0, retBatas: umr[p.npp] ? umr[p.npp].batas : 0,
-      prog: ctx.invs.filter(function (i) { return i.npp === p.npp && !i._batal && i._a.jenis === 'PROGRES'; }).map(function (i) { var m = S(i.invke).match(/(\d+)/); return [i.nomor, rnd(i._a.bruto), m ? +m[1] : 0, i.tgl, rnd(i._a.umk)]; }) }; });
+      prog: ctx.invs.filter(function (i) { return i.npp === p.npp && !i._batal && i._a.jenis === 'PROGRES'; }).map(function (i) { var m = S(i.invke).match(/(\d+)/); return [i.nomor, rnd(i._a.bruto), m ? +m[1] : 0, i.tgl, rnd(i._a.umk), rnd(i._a.ret)]; }) }; });
     var params = {}; Object.keys(P).forEach(function (k) { if (['signers', 'targets', 'akun', 'users', 'ckpn'].indexOf(k) < 0) params[k] = P[k]; });
     var pendTutup = ctx.invs.filter(function (i) { return U(i.tutup) === 'CLOSE MANUAL' && /^CLOSE MANUAL –/.test(i._res.status); }).map(function (i) { return { nomor: i.nomor, pelanggan: i.pelanggan, sisa: i._res.sisa, alasan: S(i.alasan_tutup), status: i._res.status }; });
     var y = +ctx.today.substring(0, 4), m = +ctx.today.substring(5, 7), months = [];
