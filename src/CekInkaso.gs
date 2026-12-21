@@ -712,7 +712,12 @@ function cekSetelahHapusPNR() {
     if (!r.berubah) return;
     var now = '', rinci = '';
     try {
-      if (/PENERIMAAN/.test(j) && !/PEMBALIKAN/.test(j)) { var pk = E.payPackage(ctx, r.ref); if (pk) { now = pk.nilai; rinci = pk.rows.map(function (x) { return x.idp + ' ' + x.tgl + ' ' + x.nomor.replace(/^KU\.02\.02\/WB-4C\./, '') + ' ' + Math.round(x.nominal) + (x.pph ? ' pph ' + Math.round(x.pph) : '') + (x.adm ? ' adm ' + Math.round(x.adm) : ''); }).join(' | '); } else now = '(penerimaannya sudah tidak ada)'; }
+      if (/PENERIMAAN/.test(j) && !/PEMBALIKAN/.test(j)) { var pk = E.payPackage(ctx, r.ref); if (pk) { now = pk.nilai; rinci = pk.rows.map(function (x) { return x.idp + ' ' + x.tgl + ' ' + x.nomor.replace(/^KU\.02\.02\/WB-4C\./, '') + ' ' + Math.round(x.nominal) + (x.pph ? ' pph ' + Math.round(x.pph) : '') + (x.adm ? ' adm ' + Math.round(x.adm) : ''); }).join(' | '); } else {
+          var rk = String(r.ref).replace(/^REF\s+/, '').replace(/\s+/g, '').toUpperCase();
+          var cari = ctx.pays.filter(function (p) { return p.idp === r.ref || String(p.ref || '').replace(/\s+/g, '').toUpperCase() === rk; });
+          now = '(paket ini sudah tidak ada dengan kunci yang sama)';
+          rinci = cari.length ? 'baris terkait sekarang: ' + cari.map(function (p) { return p.idp + ' baris ' + p._row + ' ' + p.tgl + ' ref "' + (p.ref || '') + '" ' + (p._inv ? p._inv.nomor.replace(/^KU\.02\.02\/WB-4C\./, '') : 'INVOICE TIDAK ADA: ' + p.inv) + ' ' + Math.round(p.nominal) + (p._nk ? ' (pindah buku/kompensasi)' : ''); }).join(' | ') : 'tidak ada baris penerimaan dengan ID/REF itu (mungkin dihapus atau dibalik)';
+        } }
       else if (/KARTU PIUTANG/.test(j)) { var xp = String(r.ref).split('|'), kp = E.kartuPlain(ctx, xp[0], xp[1]); if (kp) { now = kp.T.saldo; rinci = kp.groups.map(function (g) { return g.nomor.replace(/^KU\.02\.02\/WB-4C\./, '') + ' ' + Math.round(g.saldo); }).join(' | '); } }
     } catch (e) { rinci = 'gagal dibaca: ' + e.message; }
     ubah.push('  ' + (nama[j] || j) + ' · ' + r.ref + ' · ' + r.status + ' ' + String(r.putus_waktu || r.waktu || '').slice(0, 10) + (r.label ? ' · ' + r.label : '') +
