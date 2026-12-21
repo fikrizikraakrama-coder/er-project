@@ -300,6 +300,14 @@ var ENGINE = (function () {
       FAKTUR_KODE_TRANSAKSI: '04', FAKTUR_PENGINGAT_HARI: 10, SAP_COMPANY_CODE: 'B000', SAP_KODE_UNIT: 'BE00100000', MEMORIAL_MULAI: '2026-10-01', MULAI_PERSETUJUAN: '2026-10-01', PE_ABAIKAN: '254C 1584 JL',
       KINERJA_LANCAR_HARI: 15, KINERJA_PERHATIAN_HARI: 60, KINERJA_KURANG_HARI: 90, EWS_LEWAT_JT_HARI: 60, EWS_CICILAN_HENTI_HARI: 30, EWS_OVERDUE_PER_PELANGGAN: 2, EWS_WAITING_SUBMIT_HARI: 14, EWS_KONSENTRASI_PCT: 30 };
     (kv || []).forEach(function (r) { var k = U(r[0]); if (k) p[k] = (isNum(r[1]) ? r[1] : (Object.prototype.toString.call(r[1]) === '[object Date]' ? D(r[1]) : S(r[1]))); });
+    // v227w: penerimaan termin di luar sistem (mis. readymix NPP JF limpahan divisi 2023) — baris Parameter: A = "INKASO_LUAR yyyy-mm-dd <NPP>", B = nominal, C = "<pelanggan> · <keterangan>".
+    //        Hanya ikut INKASO (sheet INKASO, ekspor file manual); tidak menyentuh piutang / Kartu Piutang / jurnal.
+    p.inkasoLuar = [];
+    (kv || []).forEach(function (r, ix) {
+      var m = /^INKASO_LUAR\s+(\d{4}-\d{2}-\d{2})\s*(.*)$/i.exec(S(r[0])); if (!m || !(N(r[1]) > 0)) return;
+      var c = S(r[2]), k = c.indexOf('·');
+      p.inkasoLuar.push({ tgl: m[1], npp: S(m[2]).toUpperCase(), nominal: rnd(N(r[1])), pel: S(k < 0 ? c : c.slice(0, k)) || '(di luar sistem)', ket: S(k < 0 ? '' : c.slice(k + 1)), _ix: ix });
+    });
     p.signers = (signers || []).filter(function (r) { return S(r[1]); }).map(function (r) {
       return { batas: isNum(r[0]) ? r[0] : (S(r[0]) === '' ? Infinity : N(r[0]) || Infinity), nama: S(r[1]), jabatan: S(r[2]) };
     }).sort(function (a, b) { return a.batas - b.batas; });
@@ -1813,38 +1821,49 @@ var ENGINE = (function () {
   }
 
   // ------------------------------------------------------------------ INKASO & REKAP CAIR
+  /** v227w: penerimaan di luar sistem (Parameter INKASO_LUAR) dalam rentang tanggal; jenis dari Master Pelanggan bila namanya ada, selain itu WIKA bila nama berisi WIJAYA KARYA / WIKA, lainnya SWASTA */
+  function inkLuar(ctx, s0, s1) {
+    var MP = (ctx.M && ctx.M.pel) || {}, byK = {}; Object.keys(MP).forEach(function (k) { byK[pelKey(k)] = MP[k]; });
+    return ((ctx.params && ctx.params.inkasoLuar) || []).filter(function (x) { return x.tgl >= s0 && x.tgl <= s1; }).map(function (x) {
+      var mp = byK[pelKey(x.pel)], j = U(mp && mp.jenis);
+      return { tgl: x.tgl, npp: x.npp, nominal: x.nominal, pel: x.pel, ket: x.ket, jenis: ['WIKA', 'BUMN', 'SWASTA', 'JO'].indexOf(j) >= 0 ? j : /WIJAYA\s*KARYA|\bWIKA\b/i.test(x.pel) ? 'WIKA' : 'SWASTA' };
+    }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : 0; });
+  }
   function repInkaso(ctx) {
     var sel = parseMonthSel(ctx.sel['INKASO'], ctx.today, false), y = sel.y;
     var P = ctx.pays.filter(function (p) { return p._inv && p.tgl && p.nominal > 0 && !p._nk; });
     var inM = P.filter(function (p) { return p.tgl >= sel.start && p.tgl <= sel.end; }).sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : a._row - b._row; });
     var tg = function (m) { return ctx.params.targets[y + '-' + pad(m, 2)] || 0; };
-    var target = tg(sel.m), real = sumBy(inM, function (p) { return p.nominal; });
+    var LX = inkLuar(ctx, sel.start, sel.end), lxs = sumBy(LX, function (x) { return x.nominal; });
+    var target = tg(sel.m), real = sumBy(inM, function (p) { return p.nominal; }) + lxs;
     var ytdT = 0, ytdR = 0; for (var m0 = 1; m0 <= sel.m; m0++) ytdT += tg(m0);
-    ytdR = sumBy(P.filter(function (p) { return p.tgl >= monthStart(y, 1) && p.tgl <= sel.end; }), function (p) { return p.nominal; });
+    ytdR = sumBy(P.filter(function (p) { return p.tgl >= monthStart(y, 1) && p.tgl <= sel.end; }), function (p) { return p.nominal; }) + sumBy(inkLuar(ctx, monthStart(y, 1), sel.end), function (x) { return x.nominal; });
     var head = [['', 'BULAN ' + MONTHS[sel.m - 1].toUpperCase() + ' ' + y, '%', 's.d. ' + MONTHS[sel.m - 1].toUpperCase(), '%'],
       ['TARGET INKASO', target, target ? 1 : '', ytdT, ytdT ? 1 : ''], ['REALISASI', real, target ? real / target : '', ytdR, ytdT ? ytdR / ytdT : ''],
       ['KURANG / LEBIH', real - target, target ? (real - target) / target : '', ytdR - ytdT, ytdT ? (ytdR - ytdT) / ytdT : ''],
-      ['  · porsi Netto', sumBy(inM, function (p) { return p._keN; }), '', '', ''], ['  · porsi PPN (wajib disetor)', sumBy(inM, function (p) { return p._keP; }), '', '', '']];
+      ['  · porsi Netto', sumBy(inM, function (p) { return p._keN; }) + lxs, '', '', ''], ['  · porsi PPN (wajib disetor)', sumBy(inM, function (p) { return p._keP; }), '', '', '']];
     var J = {}; inM.forEach(function (p) { var j = (p._inv._pel && p._inv._pel.jenis) || 'SWASTA', o = J[j] || (J[j] = [0, 0, 0, 0]); o[0]++; o[1] += p.nominal; o[2] += p._keN; o[3] += p._keP; });
     var RK = {}; inM.forEach(function (p) { var k = p._rek ? p._rek.label : (S(p.rekening) || '(belum diisi)'), o = RK[k] || (RK[k] = [0, 0]); o[0]++; o[1] += p.nominal; });
+    LX.forEach(function (x) { var o = J[x.jenis] || (J[x.jenis] = [0, 0, 0, 0]); o[0]++; o[1] += x.nominal; o[2] += x.nominal; var r0 = RK['DI LUAR SISTEM (PARAMETER)'] || (RK['DI LUAR SISTEM (PARAMETER)'] = [0, 0]); r0[0]++; r0[1] += x.nominal; });
     var rk = [['PER REKENING PENERIMAAN — ' + sel.label.toUpperCase(), 'TRANSAKSI', 'TOTAL DITERIMA', '% DARI REALISASI']];
     (ctx.params.rek || []).forEach(function (r) { var o = RK[r.label] || [0, 0]; rk.push([r.label, o[0], o[1], real ? o[1] / real : 0]); delete RK[r.label]; });
     Object.keys(RK).forEach(function (k) { rk.push([k, RK[k][0], RK[k][1], real ? RK[k][1] / real : 0]); });
-    rk.push(['TOTAL', inM.length, real, real ? 1 : 0]);
+    rk.push(['TOTAL', inM.length + LX.length, real, real ? 1 : 0]);
     var jr = [['PER JENIS PELANGGAN — ' + sel.label.toUpperCase(), 'TRANSAKSI', 'TOTAL DITERIMA', '→ NETTO', '→ PPN', '% DARI REALISASI']];
     ['WIKA', 'BUMN', 'SWASTA', 'JO'].forEach(function (j) { var o = J[j] || [0, 0, 0, 0]; jr.push([j, o[0], o[1], o[2], o[3], real ? o[1] / real : 0]); });
-    jr.push(['TOTAL', inM.length, real, sumBy(inM, function (p) { return p._keN; }), sumBy(inM, function (p) { return p._keP; }), real ? 1 : 0]);
+    jr.push(['TOTAL', inM.length + LX.length, real, sumBy(inM, function (p) { return p._keN; }) + lxs, sumBy(inM, function (p) { return p._keP; }), real ? 1 : 0]);
     var yr = [['TREN ' + y], ['BULAN', 'TARGET', 'REALISASI', '%', 'KURANG / LEBIH', '→ NETTO', '→ PPN', 'TRANSAKSI', 'INVOICE LUNAS']];
     for (var m = 1; m <= 12; m++) {
-      var s0 = monthStart(y, m), s1 = monthEnd(y, m), L = P.filter(function (p) { return p.tgl >= s0 && p.tgl <= s1; }), rr = sumBy(L, function (p) { return p.nominal; }), t = tg(m);
+      var s0 = monthStart(y, m), s1 = monthEnd(y, m), L = P.filter(function (p) { return p.tgl >= s0 && p.tgl <= s1; }), LXm = inkLuar(ctx, s0, s1), lx = sumBy(LXm, function (x) { return x.nominal; }), rr = sumBy(L, function (p) { return p.nominal; }) + lx, t = tg(m);
       var lun = ctx.invs.filter(function (i) { return i._res.closed && !i._batal && i._res.tgl_bayar >= s0 && i._res.tgl_bayar <= s1; }).length;
-      yr.push([monthLabel(y, m), t, rr, t ? rr / t : '', rr - t, sumBy(L, function (p) { return p._keN; }), sumBy(L, function (p) { return p._keP; }), L.length, lun]);
+      yr.push([monthLabel(y, m), t, rr, t ? rr / t : '', rr - t, sumBy(L, function (p) { return p._keN; }) + lx, sumBy(L, function (p) { return p._keP; }), L.length + LXm.length, lun]);
     }
     var b = yr.slice(2); yr.push(['TOTAL ' + y, sumBy(b, function (r) { return r[1]; }), sumBy(b, function (r) { return r[2]; }), '', sumBy(b, function (r) { return r[4]; }), sumBy(b, function (r) { return r[5]; }), sumBy(b, function (r) { return r[6]; }), sumBy(b, function (r) { return r[7]; }), sumBy(b, function (r) { return r[8]; })]);
     var dr = [['RINCIAN PENERIMAAN — PERIODE 01 s/d ' + monthEnd(y, sel.m).substring(8) + ' ' + MONTHS[sel.m - 1].toUpperCase() + ' ' + y],
       ['NO', 'TGL BAYAR', 'NAMA PELANGGAN', 'JENIS', 'NPP', 'NOMOR INVOICE', 'INVOICE KE-', 'NOMINAL DITERIMA', '→ NETTO', '→ PPN', 'POT. PPh DIAKUI', 'ADM BANK', 'STATUS INVOICE', 'REF. TRANSFER', 'DASAR ALOKASI', 'KETERANGAN', 'REKENING PENERIMAAN']];
     inM.forEach(function (p, ix) { var i = p._inv; dr.push([ix + 1, p.tgl, i.pelanggan, (i._pel && i._pel.jenis) || '', i.npp, i.nomor, invLabel(i), p.nominal, p._keN, p._keP, (p._pph || 0) + (p._sel || 0), p._adm || 0, i._res.status, S(p.ref), p._rule, S(p.ket), p._rek ? p._rek.label : S(p.rekening)]); });
-    dr.push(['', 'TOTAL', '', '', '', '', '', real, sumBy(inM, function (p) { return p._keN; }), sumBy(inM, function (p) { return p._keP; }), sumBy(inM, function (p) { return (p._pph || 0) + (p._sel || 0); }), sumBy(inM, function (p) { return p._adm || 0; })]);
+    LX.forEach(function (x, ix) { dr.push([inM.length + ix + 1, x.tgl, x.pel, x.jenis, x.npp, '(di luar sistem)', '', x.nominal, x.nominal, 0, 0, 0, 'DI LUAR SISTEM', '', 'Parameter INKASO_LUAR', x.ket, '']); });
+    dr.push(['', 'TOTAL', '', '', '', '', '', real, lxs + sumBy(inM, function (p) { return p._keN; }), sumBy(inM, function (p) { return p._keP; }), sumBy(inM, function (p) { return (p._pph || 0) + (p._sel || 0); }), sumBy(inM, function (p) { return p._adm || 0; })]);
     var r1 = 8, r2 = r1 + head.length + 1, r3 = r2 + Math.max(jr.length, rk.length) + 1, r4 = r3 + yr.length + 1;
     return { from: 8, wrapCols: [16], blocks: [
       block(r1, 1, head, { styles: [sty(0, 'hdr'), sty(1, 'kpi', 3)], fmt: { 1: 'money', 2: 'pct', 3: 'money', 4: 'pct' }, span: 2 }),
@@ -1873,6 +1892,8 @@ var ENGINE = (function () {
         g.n += N(p._keN); g.p += N(p._keP); g.j += N(p.nominal);
       });
       var rows = ord.map(function (k) { var g = G[k]; g.n = rnd(g.n); g.p = rnd(g.p); g.j = rnd(g.j); if (Math.abs(g.n + g.p - g.j) <= 2) g.n = g.j - g.p; return g; });
+      inkLuar(ctx, s0, s1).forEach(function (x) { rows.push({ tgl: x.tgl, pel: x.pel, npp: x.npp, n: x.nominal, p: 0, j: x.nominal, jenis: x.jenis, ref: 'DI LUAR SISTEM' }); });
+      rows.sort(function (a, b) { return a.tgl < b.tgl ? -1 : a.tgl > b.tgl ? 1 : 0; });
       var bi = { n: 0, p: 0, j: 0, WIKA: 0, BUMN: 0, SWASTA: 0, JO: 0 }; rows.forEach(function (g) { bi.n += g.n; bi.p += g.p; bi.j += g.j; bi[g.jenis] += g.j; });
       var lalu = JSON.parse(JSON.stringify(cum)); Object.keys(bi).forEach(function (k) { cum[k] += bi[k]; });
       // RA-RI bulan ini (repRARI dengan pemilih bulan diganti sementara)
@@ -3646,7 +3667,7 @@ var ENGINE = (function () {
   }
 
   return {
-    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, manualInkasoRari: manualInkasoRari, invoiceChecks: invoiceChecks, judulProgSync: judulProgSync, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, ramMonth: ramMonth, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, SURAT_INFO_SEP: SURAT_INFO_SEP, suratInvParts: suratInvParts, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
+    tagihanProyekRows: tagihanProyekRows, peRARI: peRARI, masterChecks: masterChecks, masterDiff: masterDiff, MD_SENS: MD_SENS, closingData: closingData, manualInkasoRari: manualInkasoRari, inkLuar: inkLuar, invoiceChecks: invoiceChecks, judulProgSync: judulProgSync, invConsistency: invConsistency, RAM: RAM, ramInv: ramInv, ramMonth: ramMonth, posisiWarning: posisiWarning, HO: HO, handoverData: handoverData, hoNextNo: hoNextNo, isBasah: isBasah, basahKinds: basahKinds, TTD_BASAH_TAG: TTD_BASAH_TAG, computeAt: computeAt, invoiceInput: invoiceInput, numForm: numForm, monthlyMetrics: monthlyMetrics, reconciliationRows: reconciliationRows, periodeTutup: periodeTutup, suratData: suratData, suratNoUrut: suratNoUrut, suratNoGanti: suratNoGanti, suratAlerts: suratAlerts, suratNpp: suratNpp, SURAT: SURAT, SURAT_BATAL_TAG: SURAT_BATAL_TAG, SURAT_INFO_SEP: SURAT_INFO_SEP, suratInvParts: suratInvParts, suratVoid: suratVoid, bupotPendingRows: bupotPendingRows, invAt: invAt, VERSION: VERSION, REG: REG, REG_ALIAS: REG_ALIAS, LOG: LOG, MPEL: MPEL, MPRO: MPRO, MPRO_ALIAS: MPRO_ALIAS, ADD: ADD, TAG: TAG, NOTE: NOTE, APPR: APPR, OPT: OPT, DOC: DOC,
     MONTHS: MONTHS, CKPN_DEFAULT: CKPN_DEFAULT, kontrakAt: kontrakAt,
     compute: compute, calcInvoice: calcInvoice, kontrakStatus: kontrakStatus, addMonths: addMonths, umRetRows: umRetRows, kpFp: kpFp, rekOf: rekOf, kartuSignBlock: kartuSignBlock, invoiceAmounts: invoiceAmounts, kartuBlocks: kartuBlocks, kartuPlain: kartuPlain,
     jenisTampil: jenisTampil, labelTampil: labelTampil, HDR_LAMA: HDR_LAMA,

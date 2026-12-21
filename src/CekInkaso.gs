@@ -412,14 +412,16 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
     if (!i) g.cat.push('invoice tidak ditemukan di sistem'); if (p._migr) g.cat.push('baris MIGRASI');
   });
   var SY = ord.map(function (k) { var g = G[k]; g.j = Math.round(g.j); g.used = false; return g; });
+  // v227w: penerimaan di luar sistem (Parameter INKASO_LUAR) ikut sebagai penerimaan sistem
+  (E.inkLuar ? E.inkLuar(ctx, y0, y1) : []).forEach(function (x) { SY.push({ tgl: x.tgl, m: mon(x.tgl), pel: x.pel, k: pk(x.pel), npp: x.npp, j: x.nominal, inv: ['(di luar sistem · Parameter INKASO_LUAR)'], idp: [], ref: '', cat: [], used: false }); });
   var MA = INK.filter(function (r) { return r[0] <= mUp; }).map(function (r) { return { m: r[0], tgl: r[1], pel: r[2], k: pk(r[2]), npp: r[3], j: r[4], used: false }; });
   var pairs = [];
   var pass = function (st, f) { MA.forEach(function (a) { if (a.used) return; var b = SY.filter(function (s) { return !s.used && f(a, s); })[0]; if (b) { a.used = b.used = true; pairs.push({ st: st, a: a, b: b }); } }); };
-  MA.forEach(function (a) { if (CI_KECUALI_.test(a.npp) && /WIJAYA ?KARYA \(PERSERO\)/i.test(a.pel)) { a.used = true; pairs.push({ st: 'DIKECUALIKAN', a: a }); } });
   pass('COCOK', function (a, s) { return a.k === s.k && eq(a.j, s.j) && (a.tgl ? a.tgl === s.tgl : a.m === s.m); });
   pass('COCOK · tanggal beda', function (a, s) { return a.k === s.k && eq(a.j, s.j) && a.m === s.m; });
   pass('COCOK · nama pelanggan beda', function (a, s) { return eq(a.j, s.j) && a.m === s.m && (!a.tgl || a.tgl === s.tgl); });
   pass('BEDA BULAN', function (a, s) { return a.k === s.k && eq(a.j, s.j); });
+  MA.forEach(function (a) { if (!a.used && CI_KECUALI_.test(a.npp) && /WIJAYA ?KARYA \(PERSERO\)/i.test(a.pel)) { a.used = true; pairs.push({ st: 'DIKECUALIKAN', a: a }); } });
   // digabung / dipecah: per pelanggan per bulan, sisa manual = sisa sistem
   var grp = function (L, k) { var o = {}; L.forEach(function (x) { if (!x.used) (o[x.k + '|' + x.m] = o[x.k + '|' + x.m] || []).push(x); }); return o; };
   var gA = grp(MA), gS = grp(SY);
@@ -434,7 +436,7 @@ function ciCompare_(ctx, E, y, mUp, INK, RA) {
   var saran = function (p) {
     var a = p.a, b = p.b;
     switch (p.st) {
-      case 'DIKECUALIKAN': return 'Readymix limpahan divisi yang bubar 2023 (NPP JF) — memang tidak dimasukkan ke sistem.';
+      case 'DIKECUALIKAN': return 'Readymix limpahan divisi yang bubar 2023 (NPP JF) — tidak ada di sistem. Jalankan isiInkasoLuarJF agar tercatat di Parameter INKASO_LUAR.';
       case 'COCOK': case 'COCOK · nama pelanggan beda': case 'COCOK · digabung/dipecah': return '';
       case 'COCOK · tanggal beda': return a.tgl ? 'Samakan tanggal: sistem ' + b.tgl + ', manual ' + a.tgl : '';
       case 'BEDA BULAN': return 'Bulan berbeda: sistem ' + BL[b.m - 1] + ' (' + b.tgl + '), manual ' + BL[a.m - 1] + '. Cek tanggal rekening koran, lalu betulkan TANGGAL BAYAR di Log Penerimaan atau di file manual.';
@@ -583,6 +585,50 @@ function pecahBarisWRK() {
     });
     if (baru.length) { appendLog_(sh, map, baru); try { arMarkDirty_(); } catch (e) { } L.push('REF baris baru: ' + (refSep || 'sama dengan baris Juni') + '. Buka aplikasi → Muat ulang agar laporan Juni & September ikut berubah.'); }
   } finally { lock.releaseLock(); }
+  Logger.log(L.join('\n'));
+  return L.join('\n');
+}
+
+/**
+ * v227w — Catat penerimaan readymix NPP JF (limpahan divisi yang bubar 2023, tidak ada invoicenya di sistem) di sheet Parameter
+ * sebagai INKASO_LUAR, supaya ikut realisasi INKASO (sheet INKASO & ekspor file manual). Tidak menyentuh piutang / Kartu Piutang / jurnal.
+ * Jalankan isiInkasoLuarJF sekali; baris yang sudah ada tidak ditulis ulang. Transfer JF berikutnya: tambah baris di Parameter dengan format yang sama.
+ */
+var CI_LUAR_ = [
+  ['INKASO_LUAR 2026-06-30 234C 1520 JF', 2098559885, 'PT WIJAYA KARYA (Persero) Tbk · readymix limpahan divisi 2023 (tidak ada di sistem)'],
+  ['INKASO_LUAR 2026-06-30 234C 1519 JF', 92034153, 'PT WIJAYA KARYA (Persero) Tbk · readymix limpahan divisi 2023 (tidak ada di sistem)'],
+  ['INKASO_LUAR 2026-09-30 REIMBURSEMENT', 95972802, 'WIKA - WITON, KSO · reimbursement premi jaminan uang muka Cisumdawu, KU.02.02/WB.4C.0155/2026 (bukan tagihan jasa manajemen)']
+];
+function isiInkasoLuarJF() {
+  var par = sheet_('Parameter'), L = [];
+  if (!par) throw new Error('Sheet Parameter tidak ditemukan.');
+  var v = par.getRange('A4:C120').getValues(), ada = {}, last = 3;
+  v.forEach(function (r, i) { var k = String(r[0] || '').trim(); if (k) { last = 4 + i; ada[k.toUpperCase().replace(/\s+/g, ' ')] = true; } });
+  CI_LUAR_.forEach(function (x) {
+    if (ada[x[0].toUpperCase()]) { L.push('• sudah ada: ' + x[0]); return; }
+    if (last + 1 > 120) { L.push('✗ tabel Parameter A4:C120 penuh — ' + x[0] + ' tidak ditulis'); return; }
+    last++;
+    par.getRange(last, 1).setNumberFormat('@').setValue(x[0]);
+    par.getRange(last, 2).setNumberFormat('#,##0').setValue(x[1]);
+    par.getRange(last, 3).setNumberFormat('@').setValue(x[2]);
+    L.push('✓ baris ' + last + ': ' + x[0] + ' = ' + x[1]);
+  });
+  try { arMarkDirty_(); } catch (e) { }
+  L.push('Selesai. Buka aplikasi → Muat ulang / Perbarui laporan.');
+  Logger.log(L.join('\n'));
+  return L.join('\n');
+}
+
+/** v227w — Lihat isi penerimaan PNR-00242 (10/06/2026, 791.511.529, invoice 0006/2026) di Log Penerimaan & Monitoring Invoice. Hanya membaca. */
+function cekPNR00242() {
+  var out = compute_(), ctx = out.ctx, L = [], p = ctx.pays.filter(function (x) { return x.idp === 'PNR-00242'; })[0];
+  var all = (out.raw && out.raw.log) || null;
+  if (!p) L.push('PNR-00242 tidak ada di data penerimaan yang dihitung (mungkin baris dilewati / arsip).');
+  else {
+    var i = p._inv || {};
+    L.push('Log Penerimaan baris ' + p._row + ': tgl ' + p.tgl + ' · nominal ' + p.nominal + ' · invoice "' + p.inv + '" · ref "' + (p.ref || '') + '" · ket "' + (p.ket || '') + '" · rekening "' + (p.rekening || '') + '"');
+    L.push('Invoice di Monitoring Invoice: nomor "' + (i.nomor || '-') + '" · pelanggan "' + (i.pelanggan || '') + '" · NPP "' + (i.npp || '') + '" · tgl ' + (i.tgl || '') + ' · status ' + (i._res ? i._res.status : '-') + (i._batal ? ' · BATAL' : '') + ' · baris ' + (i._row || '-'));
+  }
   Logger.log(L.join('\n'));
   return L.join('\n');
 }
