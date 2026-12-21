@@ -690,3 +690,29 @@ function isiInkasoLuarLama() {
   Logger.log(L.join('\n'));
   return L.join('\n');
 }
+
+/**
+ * v227z — Cek setelah baris PNR-00242 dihapus dari Log Penerimaan. HANYA MEMBACA.
+ * Membandingkan sidik (fingerprint) setiap persetujuan terakhir (Invoice, Penerimaan, Kartu Piutang, Tutup Manual) dengan data sekarang:
+ * bila ada Kartu Piutang / penerimaan / invoice yang berubah sejak disetujui, akan terdaftar di Log. Juga cek ID penerimaan ganda / kosong.
+ */
+function cekSetelahHapusPNR() {
+  var ctx = compute_().ctx, E = ENGINE, L = [], last = {};
+  var p242 = ctx.pays.filter(function (p) { return p.idp === 'PNR-00242' || E.normInv(p.inv) === 'KU.02.02/WB-4C.0006/2026'; });
+  L.push(p242.length ? '✗ PNR-00242 / invoice 0006/2026 MASIH ADA di Log Penerimaan (baris ' + p242.map(function (p) { return p._row; }).join(', ') + ')' : '✓ PNR-00242 sudah tidak ada di Log Penerimaan');
+  var ids = {}, dup = [], kosong = [];
+  ctx.pays.forEach(function (p) { var k = String(p.idp || '').trim(); if (!k) kosong.push(p._row); else if (ids[k]) dup.push(k + ' (baris ' + ids[k] + ' & ' + p._row + ')'); else ids[k] = p._row; });
+  L.push(dup.length ? '✗ ID penerimaan ganda: ' + dup.join('; ') : '✓ Tidak ada ID penerimaan ganda');
+  L.push(kosong.length ? '• Baris tanpa ID PENERIMAAN: ' + kosong.join(', ') : '✓ Semua baris penerimaan punya ID');
+  var A = E.approvalsPlain(ctx), nama = {}, n = {}, ubah = [];
+  A.forEach(function (r) { if (String(r.status).toUpperCase() !== 'DIBATALKAN') last[r.jenis + '|' + r.ref] = r; });
+  Object.keys(last).forEach(function (k) {
+    var r = last[k]; if (!/DISETUJUI|MENUNGGU/.test(String(r.status).toUpperCase())) return;
+    var j = String(r.jenis).toUpperCase(); n[j] = (n[j] || 0) + 1;
+    if (r.berubah) ubah.push('  ' + (nama[j] || j) + ' · ' + r.ref + ' · ' + r.status + ' ' + String(r.putus_waktu || r.waktu || '').slice(0, 10) + (r.label ? ' · ' + r.label : ''));
+  });
+  L.push('Persetujuan aktif yang dicek: ' + Object.keys(n).map(function (j) { return (nama[j] || j) + ' ' + n[j]; }).join(' · '));
+  L.push(ubah.length ? '✗ ' + ubah.length + ' persetujuan datanya BERUBAH sejak diajukan/disetujui:\n' + ubah.join('\n') : '✓ Tidak ada Kartu Piutang / Penerimaan / Invoice yang berubah sejak disetujui');
+  Logger.log(L.join('\n'));
+  return L.join('\n');
+}
