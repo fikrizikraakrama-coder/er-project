@@ -541,3 +541,48 @@ function ciWrkPlan_(C, targets, tol) {
   }
   return { move: move, sisa: sisa };
 }
+
+/**
+ * v227v — Pecah baris WRK 09/06/2026 yang tergabung dengan transfer 11/09/2026 (hasil perbaikiTanggalWRK: tidak ada baris terpisah).
+ * Jalankan pecahBarisWRK sekali. Untuk tiap baris di bawah: nominal baris Juni dikurangi menjadi nilai INKASO manual Juni,
+ * selisihnya dibuat baris BARU tanggal 11/09/2026 (invoice, rekening, jenis sama; ID penerimaan baru dibuat otomatis).
+ * Hanya berjalan bila ID, tanggal, invoice dan nominal baris masih persis seperti di bawah — aman dijalankan ulang.
+ */
+var CI_PECAH_ = [
+  { idp: 'PNR-00239', inv: '0063/2026', awal: 4042615523, juni: 3597509540 },
+  { idp: 'PNR-00240', inv: '0065/2026', awal: 2564796020, juni: 2282456481 },
+  { idp: 'PNR-00241', inv: '0075/2026', awal: 1603963508, juni: 1427361566 }
+];
+function pecahBarisWRK() {
+  var L = [], lock = arLock_(); lock.waitLock(28000);
+  try {
+    var sh = sheet_('Log Penerimaan'), map = colMap_(sh, ENGINE.LOG), R = logRows_(sh, map), tz = ssTz_();
+    var ymd = function (v) { return v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : String(v || '').slice(0, 10); };
+    var p2 = CI_WRK_.ke.split('-'), tglKe = dateAt_(+p2[0], +p2[1], +p2[2]), hari = Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy');
+    // REF transfer September: pakai REF baris WRK 11/09 yang sudah ada bila semuanya sama
+    var sep = R.filter(function (x) { return ymd(x.tgl) === CI_WRK_.ke && /WIJAYA\s*KARYA\s*REKAYASA/i.test(String(x.pelanggan || '')); });
+    var refs = sep.map(function (x) { return String(x.ref || '').trim(); }).filter(function (x, i, z) { return x && z.indexOf(x) === i; });
+    var refSep = refs.length === 1 && !sep.some(function (x) { return Number(x.transfer) > 0; }) ? refs[0] : '';
+    var baru = [];
+    CI_PECAH_.forEach(function (c) {
+      var r = R.filter(function (x) { return String(x.idp).trim() === c.idp; })[0], sisa = c.awal - c.juni;
+      if (!r) { L.push('✗ ' + c.idp + ' tidak ditemukan — dilewati'); return; }
+      var nom = Math.round(Number(r.nominal) || 0);
+      if (nom === c.juni) { L.push('• ' + c.idp + ' sudah ' + c.juni + ' (sudah dipecah sebelumnya) — dilewati'); return; }
+      if (ymd(r.tgl) !== CI_WRK_.dari || nom !== c.awal || String(r.inv).indexOf(c.inv) < 0) { L.push('✗ ' + c.idp + ' isinya berubah (tgl ' + ymd(r.tgl) + ', ' + nom + ', ' + r.inv + ') — dilewati, tidak diubah'); return; }
+      if (Number(r.transfer) > 0) L.push('  ! ' + c.idp + ' punya NOMINAL TRANSFER ' + r.transfer + ' — periksa setelah dipecah');
+      sh.getRange(r._row, map.nominal).setValue(c.juni);
+      if (map.ket) sh.getRange(r._row, map.ket).setValue((String(r.ket || '').trim() ? String(r.ket).trim() + ' · ' : '') + 'Dipecah ' + hari + ': ' + sisa + ' dipindah ke 11/09/2026 sesuai INKASO');
+      var n = {}; ENGINE.LOG.cols.forEach(function (k) { n[k[0]] = r[k[0]]; });
+      n.idp = ''; n.tgl = tglKe; n.nominal = sisa; n.transfer = ''; n.sap_doc = ''; n.bupot = ''; n.pph_bupot = '';
+      n.ref = refSep || String(r.ref || '');
+      n.ket = 'Pecahan dari ' + c.idp + ' (semula tercatat 09/06/2026) — dipecah ' + hari;
+      if (String(r.lunas || '').trim() && map.lunas) { sh.getRange(r._row, map.lunas).setValue(''); L.push('  tanda PELUNASAN TERAKHIR ' + c.idp + ' dipindah ke baris 11/09'); } else n.lunas = '';
+      baru.push(n);
+      L.push('✓ ' + c.idp + ' (' + r.inv + '): Juni ' + nom + ' → ' + c.juni + ', baris baru 11/09/2026 ' + sisa);
+    });
+    if (baru.length) { appendLog_(sh, map, baru); try { arMarkDirty_(); } catch (e) { } L.push('REF baris baru: ' + (refSep || 'sama dengan baris Juni') + '. Buka aplikasi → Muat ulang agar laporan Juni & September ikut berubah.'); }
+  } finally { lock.releaseLock(); }
+  Logger.log(L.join('\n'));
+  return L.join('\n');
+}
