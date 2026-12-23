@@ -527,7 +527,7 @@ body.full.stack #stage{display:flex!important}body.full.stack #apWrap,body.full.
 .kc-tl{border-left:2px solid #E3E8EF;margin-left:6px;padding-left:14px}.kc-it{position:relative;margin-bottom:12px;font-size:13px}.kc-it:before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:#14A8A0}.kc-it small{display:block;color:#7C3AED;font-weight:600;margin-top:2px}
 .lp-add{display:inline-flex;align-items:center;gap:4px;border:1.5px dashed #14A8A0;color:#0F6E78;background:#F0FBFA;border-radius:8px;padding:3px 9px;font:inherit;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer}.lp-add.y{border-color:#E0A21B;color:#9A6700;background:#FFF8EA}.lp-add:hover{background:#E0F5F2}.lp-ed{border:0;background:none;color:#0F6E78;cursor:pointer;font-size:12px;padding:0 2px}
 .sb-res{margin:6px 0 10px;background:#EEFAF4;border:1px solid #BFE8D3;border-radius:10px;padding:9px 12px;font-size:12.5px}.sb-res.w{background:#FFF8EA;border-color:#F5DCA0}.sb-res small{color:#0E7A55}.sb-ck{display:flex!important;gap:8px;align-items:flex-start;font-weight:500!important;font-size:12.5px;margin-top:6px}.sb-ck input{width:auto!important;margin-top:2px}
-.lp-t tr[data-lpo]{cursor:pointer}.lp-t tr[data-lpo]:hover td{background:#F4FAFA}.lp-t tr.sel td{background:#F1F8F8}.lp-t tr.lp-x td{color:#94A3B8}.lp-s{color:#6A7A8E;font-size:11.5px;margin-top:2px}.lp-mut{color:#9AA7B8}
+.lp-t tr[data-lpo]{cursor:pointer}.lp-t tr[data-lpo]:hover td{background:#F4FAFA}.lp-t tr.sel td{background:#F1F8F8}.lp-t tr.lp-x td{color:#94A3B8}.lp-x td:first-child b,.lp-x td:first-child b a{text-decoration:line-through}.lp-s{color:#6A7A8E;font-size:11.5px;margin-top:2px}.lp-mut{color:#9AA7B8}
 .lp .pill{border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;white-space:nowrap;display:inline-block}.lp .pr{background:#FDE4E2;color:#B3261E}.lp .py{background:#FFF1D6;color:#9A6200}.lp .pg{background:#E2F4EA;color:#1E7A45}.lp .pb{background:#E4EEFA;color:#1F5BA8}.lp .pz{background:#EEF1F5;color:#5B6B80}
 .lp-dk{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:3px;white-space:nowrap}.lp-dk.y{background:#E3F5EA;color:#17733F}.lp-dk.n{background:#FDE2E2;color:#B42318}.lp-dk.z{background:#EEF1F5;color:#9AA7B8}
 .lp-mw{position:relative;display:inline-block}.lp-mb{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:2px 9px;font-weight:800;cursor:pointer;color:#33475B}
@@ -4473,7 +4473,7 @@ function lpTutup(no) {
 }
 /* ---------- Daftar Invoice */
 function lpInvStat(i) {
-  if (i.status_inv === 'BATAL') return '<span class="pill pz">dibatalkan</span>';
+  if (i.status_inv === 'BATAL') return '<span class="pill pr">dibatalkan</span>'; // v228f: merah
   if (i.batalPend) return '<span class="pill py">pembatalan diajukan</span>';
   if (i.tutup && !i.closed) return '<span class="pill py">tutup manual · menunggu</span>';
   if (i.closed) return '<span class="pill pz">' + (i.tutup ? 'ditutup manual' : 'lunas') + '</span>';
@@ -4483,7 +4483,7 @@ function lpInvStat(i) {
   return '<span class="pill pg">disahkan</span>';
 }
 function lpJt(i) {
-  if (i.status_inv === 'BATAL') return '';
+  if (i.status_inv === 'BATAL') return '<span class="lp-mut">tidak dihitung di kartu &amp; memorial</span>'; // v228f
   if (i.closed) return '<span class="lp-mut">—</span>';
   var mk = lpIsMaker(), nm = esc(i.nomor), sub = '';
   if (!i.jt) {
@@ -4535,7 +4535,7 @@ function lpInvMatch(i, f) {
   var open = !i.closed && i.status_inv !== 'BATAL';
   if (f === 'open') return open; if (f === 'od') return open && i.jt && i.jt < B.today;
   if (f === 'docs') return regMatch(i, 'docs'); if (f === 'notsub') return regMatch(i, 'notsub');
-  if (f === 'nojt') return open && !i.jt; if (f === 'done') return i.closed || i.status_inv === 'BATAL'; return true;
+  if (f === 'nojt') return open && !i.jt; if (f === 'done') return i.closed && i.status_inv !== 'BATAL'; if (f === 'batal') return i.status_inv === 'BATAL'; return true; // v228f: invoice batal punya tab sendiri
 }
 function lpInv() {
   var w = $('lstWrap'); if (!w || !B) return;
@@ -4558,7 +4558,7 @@ function lpInv() {
     act: (maker ? '<button class="btn" type="button" id="lpRekap">' + ico('print') + 'Rekap bulan</button><button class="btn primary" type="button" id="lpNew">+ Buat Invoice</button>' : ''),
     k: [{ l: 'Invoice bulan ini', v: cur.length + ' · ' + bgRpS(sum(cur, 'total')), s: 'DPP ' + bgRpS(sum(cur, 'dpp')) + ' · PPN ' + bgRpS(sum(cur, 'ppn')) }, { l: 'Belum jatuh tempo', v: bgRpS(sum(openL, 'sisa') - sum(od, 'sisa')), s: (openL.length - od.length) + ' invoice terbuka', f: 'open' },
       { l: 'Lewat jatuh tempo', v: bgRpS(sum(od, 'sisa')), s: od.length ? od.length + ' invoice · terlama ' + oldest + ' hari' : 'tidak ada', c: od.length ? 'kr' : '', f: 'od' }, { l: 'Berkas belum lengkap', v: docs.length + ' invoice', s: 'invoice ber-TTD / faktur pajak belum diupload', c: docs.length ? 'ky' : '', f: 'docs' }],
-    tabs: [['open', 'Terbuka', base.filter(function (i) { return lpInvMatch(i, 'open'); }).length], ['od', 'Lewat jatuh tempo', baseW.filter(function (i) { return lpInvMatch(i, 'od'); }).length, 1], ['docs', 'Berkas belum lengkap', baseW.filter(function (i) { return lpInvMatch(i, 'docs'); }).length], ['nojt', 'Jatuh tempo belum ada', baseW.filter(function (i) { return lpInvMatch(i, 'nojt'); }).length, 1], ['notsub', 'Belum disahkan', base.filter(function (i) { return lpInvMatch(i, 'notsub'); }).length, 1], ['done', 'Lunas / ditutup', base.filter(function (i) { return lpInvMatch(i, 'done'); }).length], ['all', 'Semua', base.length]],
+    tabs: [['open', 'Terbuka', base.filter(function (i) { return lpInvMatch(i, 'open'); }).length], ['od', 'Lewat jatuh tempo', baseW.filter(function (i) { return lpInvMatch(i, 'od'); }).length, 1], ['docs', 'Berkas belum lengkap', baseW.filter(function (i) { return lpInvMatch(i, 'docs'); }).length], ['nojt', 'Jatuh tempo belum ada', baseW.filter(function (i) { return lpInvMatch(i, 'nojt'); }).length, 1], ['notsub', 'Belum disahkan', base.filter(function (i) { return lpInvMatch(i, 'notsub'); }).length, 1], ['done', 'Lunas / ditutup', base.filter(function (i) { return lpInvMatch(i, 'done'); }).length], ['batal', 'Batal', base.filter(function (i) { return lpInvMatch(i, 'batal'); }).length, 1], ['all', 'Semua', base.length]],
     month: mo, ph: '🔍 No. invoice, NPP, pelanggan…',
     body: L.length ? '<table class="lp-t"><tr><th>No. invoice</th><th>Pelanggan · proyek</th><th>Tagihan</th><th class="n">Nilai (incl. PPN)</th><th class="n">Sisa piutang</th><th>Jatuh tempo</th><th>Berkas</th><th>Status</th><th></th></tr>' + rows + '</table>' + (L.length > 300 ? '<div class="lp-more">Menampilkan 300 terbaru dari ' + L.length + ' — persempit dengan pencarian / bulan.</div>' : '') : '<div class="lp-empty">' + (q ? 'Tidak ada invoice yang cocok' + (!TODO[st.f] && mon !== 'ALL' ? ' di <b>' + esc(monEn(mon)) + '</b>' + (function () { var n = baseW.filter(function (i) { return lpInvMatch(i, st.f); }).length; return n ? '. Ditemukan <b>' + n + '</b> di bulan lain. <a href="#" class="lp-allm">Tampilkan semua bulan ›</a>' : '.'; })() : '.') : 'Tidak ada invoice di tab ini.') + '</div>' });
   lpBind(w);
@@ -7894,6 +7894,10 @@ function rinPage(k, L, aku, o) {
   o = o || {}; var A0 = o.asOf || B.today;
   var kv = function (a, b) { return '<span>' + a + '</span><span>:</span><span>' + b + '</span>'; };
   var kota = (B.params && B.params.KOTA) || 'Jakarta', one = L.length === 1, x0 = L[0];
+  // v228f: semua invoice terpilih masih bersisa → judul Rincian Tagihan Belum Lunas (pelanggan) / Outstanding Invoice (Akuntansi); lampiran penerimaan (o.asOf) tidak berubah
+  var ost = !o.asOf && !o.sub && L.every(function (x) { return x.sal > 0; });
+  var umur = function (jt) { if (!ost || !jt) return ''; var d = lpDays(String(jt).slice(0, 10), String(A0).slice(0, 10)); return d === null ? '' : d < 0 ? ' · lewat jatuh tempo ' + (-d) + ' hari' : d === 0 ? ' · jatuh tempo hari ini' : ' · ' + d + ' hari lagi'; };
+  var mohon = 'Apabila pembayaran telah dilakukan, mohon abaikan rincian ini atau kirimkan bukti transfer kepada kami.';
   var left = kv('Kepada', '<b>' + esc(String(k.pelanggan || '').toUpperCase()) + '</b>' + (k.kode_bp ? '<br>(' + esc(k.kode_bp) + ')' : '')) + kv('Proyek', esc(k.npp || '') + '<br>' + esc(String(k.pekerjaan || k.proyek || '').toUpperCase()));
   var right, body;
   var D = ttDmy;
@@ -7906,7 +7910,8 @@ function rinPage(k, L, aku, o) {
     body = R('TANGGAL', 'URAIAN', 'REFERENSI', 'JUMLAH', 'SALDO', 'tt-th') +
       R(D(x0.tgl), 'TAGIHAN ' + esc(String(x0.label || '').toUpperCase()) + '<br><span class="rin-sub">DPP ' + nfDot(Math.round(x0.dpp)) + ' + PPN ' + nfDot(Math.round(x0.ppn)) + '</span>', (x0.fp ? '<span class="rin-sub">Faktur pajak</span><br>' + esc(x0.fp) : '') + (aku && x0.sap ? '<br><span class="rin-sub">SAP ' + esc(x0.sap) + '</span>' : ''), rinN(x0.deb), rinN(run)) +
       rinRows(x0, aku).map(function (o) { run += o.amt; return R(D(o.tgl), esc(String(o.ur).toUpperCase()) + (o.sub ? '<br><span class="rin-sub">' + esc(o.sub) + '</span>' : ''), esc(o.ref) + (aku && o.sap ? '<br><span class="rin-sub">SAP ' + esc(o.sap) + '</span>' : ''), rinN(o.amt), rinN(run)); }).join('') +
-      R('', 'SISA TAGIHAN', '', '', x0.sal ? rinN(x0.sal) : '0 LUNAS', 'tt-tot rin-b') + (x0.sal > 0 ? '<div class="rin-r rin-1 rin-sub"><span></span><span style="grid-column:2/6">↳ ' + (x0.jt ? 'jatuh tempo ' + D(x0.jt) : 'jatuh tempo belum ditetapkan') + ' · ' + (x0.ev.some(function (r) { return (r.kind === 'pay' || r.kind === 'pb') && (r.kredit || 0) > 0; }) ? 'sisa belum dibayar' : 'belum ada pembayaran') + '</span></div>' : '');
+      R('', 'SISA TAGIHAN', '', '', x0.sal ? rinN(x0.sal) : '0 LUNAS', 'tt-tot rin-b') + (x0.sal > 0 ? '<div class="rin-r rin-1 rin-sub"><span></span><span style="grid-column:2/6">↳ ' + (x0.jt ? 'jatuh tempo ' + D(x0.jt) + umur(x0.jt) : 'jatuh tempo belum ditetapkan') + ' · ' + (x0.ev.some(function (r) { return (r.kind === 'pay' || r.kind === 'pb') && (r.kredit || 0) > 0; }) ? 'sisa belum dibayar' : 'belum ada pembayaran') + '</span></div>' : '');
+    if (ost && !aku) body += '</div><div class="rin-note">' + mohon;
   } else {
     right = kv(o.asOf ? 'Posisi per' : 'Tanggal', D(A0)) + kv('Jumlah invoice', String(L.length));
     var I = function (a, b, c, d, e, f, cls) { return '<div class="rin-r rin-m' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span><span class="n">' + c + '</span><span class="n">' + d + '</span><span class="n">' + e + '</span><span class="n">' + f + '</span></div>'; };
@@ -7915,12 +7920,12 @@ function rinPage(k, L, aku, o) {
       var rows = rinRows(x, aku), ter = 0, pot = 0; x.ev.forEach(function (r) { var v = (r.kredit || 0) - (r.debit || 0); if (r.kind === 'pot' || r.kind === 'adj') pot += v; else ter += v; });
       T[0] += x.deb; T[1] += ter; T[2] += pot; T[3] += x.sal; if (x.sal > 0) nOpen++;
       var subs = rows.filter(function (o) { return o.kind === 'pay' || o.kind === 'pb'; }).map(function (o) { return '<div class="rin-r rin-m rin-sub"><span></span><span class="sp">↳ ' + D(o.tgl) + ' · ' + esc(String(o.ur).toLowerCase().replace(/^pembayaran /, '')) + (o.ref ? ' ' + esc(o.ref) : '') + (aku && o.sap ? ' · SAP ' + esc(o.sap) : '') + (o.sub ? ' (' + esc(o.sub) + ')' : '') + '</span><span class="n">' + rinN(-o.amt) + '</span><span></span><span></span></div>'; }).join('');
-      if (x.sal > 0) subs += '<div class="rin-r rin-m rin-sub"><span></span><span class="sp2">↳ ' + (x.jt ? 'jatuh tempo ' + D(x.jt) : 'jatuh tempo belum ditetapkan') + ' · ' + (subs ? 'sisa ' + rinN(x.sal) + ' belum dibayar' : 'belum ada pembayaran') + '</span><span></span></div>';
+      if (x.sal > 0) subs += '<div class="rin-r rin-m rin-sub"><span></span><span class="sp2">↳ ' + (x.jt ? 'jatuh tempo ' + D(x.jt) + umur(x.jt) : 'jatuh tempo belum ditetapkan') + ' · ' + (subs ? 'sisa ' + rinN(x.sal) + ' belum dibayar' : 'belum ada pembayaran') + '</span><span></span></div>';
       return '<div class="rin-iv">' + I(esc(x.nomor) + '<br><span class="rin-sub">' + D(x.tgl) + '</span>', esc(String(x.label || '').toUpperCase()) + (aku && x.sap ? '<br><span class="rin-sub">SAP ' + esc(x.sap) + '</span>' : ''), rinN(x.deb), rinN(ter), rinN(pot), x.sal ? rinN(x.sal) : '0') + subs + '</div>';
     }).join('') + I('', 'TOTAL', rinN(T[0]), rinN(T[1]), rinN(T[2]), rinN(T[3]), 'tt-tot rin-b');
-    body += '</div><div class="rin-note">' + (T[3] > 1 ? 'Sisa tagihan per ' + D(A0) + ': Rp ' + rinN(T[3]) + ' (' + nOpen + ' invoice belum lunas).' : 'Seluruh invoice di atas sudah lunas per ' + D(A0) + '.');
+    body += '</div><div class="rin-note">' + (ost ? 'Total sisa tagihan per ' + D(A0) + ': Rp ' + rinN(T[3]) + ' (' + L.length + ' invoice).' + (aku ? '' : '<br>' + mohon) : T[3] > 1 ? 'Sisa tagihan per ' + D(A0) + ': Rp ' + rinN(T[3]) + ' (' + nOpen + ' invoice belum lunas).' : 'Seluruh invoice di atas sudah lunas per ' + D(A0) + '.');
   }
-  return '<div class="page rin-pg"><div class="tt-c rin-c"><div class="tt-h"><b>RINCIAN PENERIMAAN INVOICE</b><span>' + (o.sub ? esc(o.sub) : aku ? 'Untuk Akuntansi' : (one ? '' : 'Per proyek · ') + esc(kota) + ', ' + D(B.today)) + '</span></div>' +
+  return '<div class="page rin-pg"><div class="tt-c rin-c"><div class="tt-h"><b>' + (ost ? (aku ? 'RINCIAN OUTSTANDING INVOICE' : 'RINCIAN TAGIHAN BELUM LUNAS') : 'RINCIAN PENERIMAAN INVOICE') + '</b><span>' + (o.sub ? esc(o.sub) : aku ? 'Untuk Akuntansi' : (one ? '' : 'Per proyek · ') + esc(kota) + ', ' + D(B.today)) + '</span></div>' +
     '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' + (o.sig === false || !aku ? '' : rinSig()) + // v227o: versi pelanggan tanpa tanda tangan, cukup kode cetak
 
     '<div class="tt-f">' + (o.foot ? esc(o.foot) : 'Kode cetak: {{KODE}}') + '<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
