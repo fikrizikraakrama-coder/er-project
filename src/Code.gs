@@ -2159,9 +2159,9 @@ function pushMemorial_(res, months) {
     // centang terbaru di tab ini (bisa saja baru dicentang sejak penarikan terakhir)
     var last0 = sh.getLastRow(), cur = {};
     if (last0 >= 4) sh.getRange(4, 15, last0 - 3, 2).getValues().forEach(function (r) { var k = String(r[1]).trim(); if (k && r[0] === true) cur[k] = true; });
-    var rows = [], firsts = [], lasts = [], no = 0;
+    var rows = [], firsts = [], lasts = [], bat = [], no = 0;
     T.blocks.forEach(function (b) {
-      no++; var td = 0, tk = 0; b.rows.forEach(function (r) { td += Number(r.debet) || 0; tk += Number(r.kredit) || 0; });
+      no++; if (/^BATAL/i.test(String(b.status || ''))) bat.push({ r: rows.length, n: b.rows.length }); // v228d: blok invoice batal → merah var td = 0, tk = 0; b.rows.forEach(function (r) { td += Number(r.debet) || 0; tk += Number(r.kredit) || 0; });
       var v = b.verif || !!cur[b.kode]; if (v && !b.verif) extra[b.kode] = true;
       var base = String(b.status || '').replace(/^✓ DIVERIFIKASI( · )?/, '');
       var st = v ? '✓ DIVERIFIKASI' + (/DIKOREKSI/.test(base) ? ' · ' + base : '') : (base || (/-K\d+$/.test(b.kode) ? 'KOREKSI' : 'BARU'));
@@ -2185,7 +2185,7 @@ function pushMemorial_(res, months) {
       sh.getRange(4, 1, rows.length, 16).setValues(rows).setVerticalAlignment('middle').setHorizontalAlignment('center');
       sh.getRange(4, 3, rows.length, 1).setHorizontalAlignment('left').setWrap(true);
       sh.getRange(4, 5, rows.length, 2).setHorizontalAlignment('left').setWrap(true);
-      sh.getRange(4, 8, rows.length, 1).setHorizontalAlignment('left').setWrap(true);
+      sh.getRange(4, 7, rows.length, 2).setHorizontalAlignment('left').setWrap(false).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP); // v228d: PAJAK & NO INVOICE satu baris, rata kiri
       sh.getRange(4, 9, rows.length, 5).setHorizontalAlignment('right');
       sh.getRange(4, 9, rows.length, 5).setNumberFormat('#,##0');
       var cbA = firsts.map(function (x) { return 'O' + (4 + x.r); }), onA = firsts.filter(function (x) { return x.v; }).map(function (x) { return 'O' + (4 + x.r); });
@@ -2193,10 +2193,11 @@ function pushMemorial_(res, months) {
       for (var k1 = 0; k1 < onA.length; k1 += 200) sh.getRangeList(onA.slice(k1, k1 + 200)).check();
       var fr = firsts.map(function (x) { return 'A' + (4 + x.r) + ':P' + (4 + x.r); });
       for (var k = 0; k < fr.length; k += 200) sh.getRangeList(fr.slice(k, k + 200)).setFontWeight('bold');
+      bat.forEach(function (x) { sh.getRange(4 + x.r, 1, x.n, 16).setBackground('#FDE4E2').setFontColor('#B42318'); });
     }
     sh.getRange(1, 1, Math.max(rows.length + 3, 3), 16).setFontFamily('Play').setFontSize(10);
     sh.getRange('A1').setFontSize(12);
-    [5, 9, 76, 12, 29, 55, 18, 24, 14, 15, 16, 16, 10, 20, 7, 15].forEach(function (w, i) { sh.setColumnWidth(i + 1, Math.round(w * 7.3 + 6)); });
+    [5, 9, 76, 14, 29, 55, 23, 28, 14, 15, 16, 16, 10, 20, 7, 15].forEach(function (w, i) { sh.setColumnWidth(i + 1, Math.round(w * 7.3 + 6)); });
     sh.setFrozenRows(3);
     // kunci: hanya kolom VERIF yang boleh diubah
     try {
