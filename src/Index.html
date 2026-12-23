@@ -1100,7 +1100,7 @@ dialog.df{max-width:640px;width:calc(100% - 24px)}
 .rin-m{grid-template-columns:46mm minmax(0,1fr) 26mm 26mm 22mm 27mm;font-size:9pt}.rin-m .sp{grid-column:2/4}.rin-m .sp2{grid-column:2/7}
 .rin-sub{color:#444;font-size:8.6pt}.rin-m.rin-sub{font-size:8.4pt;padding:.3mm 0}.rin-b{font-weight:bold}
 .rin-iv{border-top:1px dashed #bbb;break-inside:avoid}.tt-th+.rin-iv{border-top:0}
-.rin-note{margin-top:3mm;font-size:8.6pt}.rin-s{margin-top:8mm;break-inside:avoid}.rin-s .tt-ln+small{margin-top:.4mm}
+.rin-note{margin-top:3mm;font-size:8.6pt}.rum-m{grid-template-columns:46mm minmax(0,1fr) 19mm 25mm 25mm 26mm;font-size:9pt}.rum-box{display:inline-grid;grid-template-columns:auto 4mm auto;width:max-content;border:1px solid #333;padding:2mm 3mm;margin-top:4mm;margin-right:4mm;font-size:9pt;break-inside:avoid}.rum-box .n{display:block;text-align:right}.bgx-um{margin:10px 0 4px;background:#EAF6F3;border:1px solid #9FD3C7;border-radius:8px;padding:10px 12px;font-size:12.5px}.bgx-um table{border-collapse:collapse;margin:4px 0 6px}.bgx-um td{padding:1px 14px 1px 0}.bgx-um td.n{text-align:right;font-variant-numeric:tabular-nums}.bgx-um .s{color:#5B6B80;font-size:11.5px}.rin-s{margin-top:8mm;break-inside:avoid}.rin-s .tt-ln+small{margin-top:.4mm}
 @media print{#print-root .rin-pg{page:flowP;width:auto;height:auto;padding:0;overflow:visible;break-inside:auto;page-break-inside:auto}}
 .rind-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .rind-u{display:inline-flex;align-items:stretch;border:1px solid #C9D3DF;border-radius:8px;overflow:hidden}.rind-u span{padding:6px 10px;font-size:12px;color:#5B6B80;background:#F6F8FA}
@@ -6658,10 +6658,10 @@ function jamItems(p) {
 function bgUmSaran(r) { var M = BG._memo; if (M && r && r.id) { var k = 'u' + r.id; if (!(k in M)) M[k] = bgUmSaran0(r); return M[k]; } return bgUmSaran0(r); }
 function bgUmSaran0(r) {
   if (!r || r.status !== 'AKTIF' || bgJenisKey(r.jenis) !== 'UANG MUKA') return null;
-  var p = bgPro(r.npp); if (!p || !(+p.um > 0) || p.umLengkap === false || mdBlank(p.umSisa)) return null;
-  var sisa = Math.max(0, Math.round(+p.umSisa)), nv = +r.nilai || 0, th = +(B.params && B.params.BG_UM_TURUN_PCT) || 0.25;
+  var c = umCalc(r.npp, umSubOk); if (!c || !(c.basis > 0) || !c.lengkap) return null; // v228g: hanya invoice yang sudah disubmit
+  var sisa = Math.max(0, Math.round(c.sisa)), nv = +r.nilai || 0, th = +(B.params && B.params.BG_UM_TURUN_PCT) || 0.25;
   if (sisa <= 0) return { lunas: true, sisa: 0, pctTxt: '100%' };
-  if (nv > 0 && (nv - sisa) / nv >= th) return { lunas: false, sisa: sisa, pctTxt: mdPctTxt(Math.round((1 - sisa / +p.um) * 1000) / 1000) };
+  if (nv > 0 && (nv - sisa) / nv >= th) return { lunas: false, sisa: sisa, pctTxt: mdPctTxt(Math.round((1 - sisa / c.basis) * 1000) / 1000) };
   return null;
 }
 function jamRowHtml(p, o, full) {
@@ -7696,7 +7696,7 @@ function kpDetail(k) {
   var h = '<div class="kp-mpick"><div><small>Proyek</small><b>' + esc(npp) + ' · ' + esc(k.proyek || '') + '</b></div><button class="btn sm" type="button" id="kpPick">Ganti ▾</button></div>' +
     '<div class="kp-card"><div class="kp-top"><div style="min-width:0"><div class="kp-crumb"><span class="kp-av" style="background:' + kpCol(k.pelanggan) + '">' + esc(kpIni(k.pelanggan)) + '</span>' + esc(k.pelanggan || '') + '</div>' +
     '<h1><span class="npp">' + esc(npp) + '</span> · ' + esc(k.pekerjaan || k.proyek || '') + '</h1><div class="kp-meta">' + pills.map(function (x) { return '<span class="kp-pill">' + x + '</span>'; }).join('') + '</div></div>' +
-    '<div class="kp-tools">' + asofH + '<div class="kp-btns"><button class="btn" type="button" data-kpa="print">' + ico('print') + ' Cetak / PDF</button>' + (orxOn() ? '<button class="btn" type="button" data-kpa="rin">' + ico('print') + ' Rincian penerimaan</button>' : '') + '<button class="btn xl" type="button" data-kpa="xlsx">' + ico('download') + ' Excel</button></div></div></div>' +
+    '<div class="kp-tools">' + asofH + '<div class="kp-btns"><button class="btn" type="button" data-kpa="print">' + ico('print') + ' Cetak / PDF</button>' + (orxOn() ? '<button class="btn" type="button" data-kpa="rin">' + ico('print') + ' Rincian penerimaan</button>' + (+p.umBasis > 0 ? '<button class="btn" type="button" data-kpa="rum">' + ico('print') + ' Rincian uang muka</button>' : '') : '') + '<button class="btn xl" type="button" data-kpa="xlsx">' + ico('download') + ' Excel</button></div></div></div>' +
     '<div class="kp-comp"><div class="klbl"><span>Nilai kontrak termasuk adendum <b class="num">' + (net ? 'Rp ' + nfDot(net) : '— belum diisi') + '</b></span><span>' + (net ? Math.round(pctB) + '% sudah ditagih (progres)' : '') + '</span></div>' +
     '<div class="kp-bar"><i style="width:' + bar[0].toFixed(2) + '%;background:#2F7D4F"></i><i style="width:' + bar[1].toFixed(2) + '%;background:#147F89"></i><i style="width:' + bar[2].toFixed(2) + '%;background:#7FC3C9"></i></div>' +
     '<div class="kp-leg"><div class="kp-lg" style="border-color:#2F7D4F"><small>Sudah diterima</small><b class="num">' + kpRp(terima) + '</b><em>kas, pindah buku &amp; PPh dipotong</em></div>' +
@@ -7736,6 +7736,7 @@ function kpDetail(k) {
   m.querySelectorAll('[data-kpl]').forEach(function (b) { b.onclick = function () { KP.lunas = b.dataset.kpl === '1'; var sc = m.scrollTop; kpDetail(k); m.scrollTop = sc; }; });
   m.querySelectorAll('[data-kpa]').forEach(function (b) { b.onclick = function () {
     var a = b.dataset.kpa;
+    if (a === 'rum') return rumPick(npp); // v228g
     if (a === 'rin') return rinPick(k.pelanggan, B.invoices.filter(function (i) { return i.npp === npp && i.pelanggan === k.pelanggan && i.status_inv !== 'BATAL'; }).map(function (i) { return i.nomor; }));
     if (a === 'xlsx') { try { saveFile(kpXlsx(k), 'Kartu Piutang ' + npp + ' per ' + tg(A) + '.xlsx'); toast('Excel kartu piutang diunduh.'); } catch (e) { toast('Gagal membuat Excel: ' + (e.message || e)); } return; }
     if (a === 'print' || a === 'sub') { setMode('dok'); openPackage('KP', npp + '|' + A); return; }
@@ -7929,6 +7930,100 @@ function rinPage(k, L, aku, o) {
     '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' + (o.sig === false || !aku ? '' : rinSig()) + // v227o: versi pelanggan tanpa tanda tangan, cukup kode cetak
 
     '<div class="tt-f">' + (o.foot ? esc(o.foot) : 'Kode cetak: {{KODE}}') + '<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
+}
+/* ====================================================== v228g Rincian Pengembalian Uang Muka — untuk pelanggan / owner (tanpa tanda tangan); invoice dipilih dulu, bawaan: yang sudah disubmit */
+var RUM = { u: 'PEL', sel: {} };
+/** invoice dianggap sudah sampai ke pelanggan: ada tgl submit / tanda terima, sudah dibayar / lunas, data lama, atau terbit sebelum persetujuan sistem berjalan */
+function umSubOk(i) { var m = (B.params && B.params.MULAI_PERSETUJUAN) || '2026-10-01'; return !!(i.submit || i.tt || i.closed || (+i.diterima || 0) > 0.5 || i.migr || String(i.tgl || '') < m); }
+function umInvs(npp) {
+  return (B.invoices || []).filter(function (i) { return i.npp === npp && i.status_inv !== 'BATAL' && (i.jenis === 'UANG MUKA' || (+i.umk || 0) > 0.5); })
+    .sort(function (a, b) { return String(a.tgl) < String(b.tgl) ? -1 : String(a.tgl) > String(b.tgl) ? 1 : a.nomor < b.nomor ? -1 : 1; });
+}
+/** sisa UM bila hanya invoice pick(i) yang dihitung; sisaAll = semua invoice (sama dengan Monitoring UM & Retensi) */
+function umCalc(npp, pick) {
+  var p = bgPro(npp); if (!p) return null;
+  var basis = Math.round(+p.umBasis || 0), awal = Math.round(+p.um_awal || 0), L = umInvs(npp), P = L.filter(function (i) { return i.jenis !== 'UANG MUKA'; });
+  var on = P.filter(function (i) { return pick(i); }), off = P.filter(function (i) { return !pick(i); }), s = function (A) { return A.reduce(function (t, i) { return t + Math.round(+i.umk || 0); }, 0); };
+  var pot = s(on), potOff = s(off);
+  return { p: p, basis: basis, awal: awal, um: L.filter(function (i) { return i.jenis === 'UANG MUKA'; }), P: P, on: on, off: off, pot: pot, potOff: potOff, sisa: basis - awal - pot, sisaAll: basis - awal - pot - potOff, lengkap: p.umLengkap !== false };
+}
+function umPct(v, b) { return b ? (Math.round(v / b * 10000) / 100).toFixed(2).replace('.', ',') + '%' : ''; }
+/** progres kumulatif s.d. invoice i (semua invoice progres aktif proyek, bukan hanya yang dicentang) */
+function umKum(p, i) {
+  var n = +p.nilai_ok || 0, t = String(i.tgl || ''), s = 0, hit = false; if (!n || !p.prog) return '';
+  p.prog.forEach(function (x) { var xt = String(x[3] || ''); if (xt < t || (xt === t && x[0] <= i.nomor)) s += +x[1] || 0; if (x[0] === i.nomor) hit = true; });
+  return hit ? umPct(s, n) : '';
+}
+function umNama(i) { return String(i.invke || i.jenis || '').trim() || short(i.nomor); }
+function rumPick(npp) {
+  var c0 = umCalc(npp, umSubOk);
+  if (!c0 || !(c0.basis > 0)) { toast('Proyek ' + npp + ' tidak memakai uang muka.'); return; }
+  if (!c0.lengkap) { toast('Sisa UM ' + npp + ' belum bisa dihitung: invoice lama belum menyimpan potongan UM. Isi "UM sudah dikembalikan sebelum sistem" di Master Proyek.'); return; }
+  var p = c0.p; RUM.sel = {}; c0.on.forEach(function (i) { RUM.sel[i.nomor] = 1; });
+  var html = '<div class="rind"><div class="rind-top"><div class="rind-u"><span>Untuk</span><button type="button" data-rumu="PEL">Pelanggan</button><button type="button" data-rumu="INT">Internal</button></div></div>' +
+    '<div class="rind-q"><a href="#" data-rumq="all">Pilih semua</a><a href="#" data-rumq="sub">Hanya yang sudah disubmit</a><a href="#" data-rumq="paid">Hanya yang sudah dibayar</a><a href="#" data-rumq="none">Kosongkan</a></div>' +
+    '<div class="rind-l" id="rumL"></div><div class="rind-s" id="rumS"></div><p class="rind-n" id="rumU"></p></div>';
+  var st = function (i) { return !umSubOk(i) ? ['pr', 'Belum disubmit'] : rinLun(i) ? ['pg', 'Lunas'] : (+i.diterima || 0) > 0.5 ? ['py', 'Sebagian'] : ['pz', 'Belum dibayar']; };
+  var draw = function () {
+    var c = umCalc(npp, function (i) { return RUM.sel[i.nomor]; }), run = c.basis - c.awal;
+    var h = '<div class="rind-p">' + (c.um.length ? c.um.map(function (i) { var s = st(i); return '<div class="rind-ph"><b>' + esc(umNama(i)) + '</b><span>' + esc(short(i.nomor) + ' · ' + kpTglS(i.tgl)) + '</span><em><span class="pill ' + s[0] + '">' + s[1] + '</span></em></div>'; }).join('') : '') +
+      '<div class="rind-ph"><b>Uang muka</b><span>' + (c.awal ? 'dikembalikan sebelum sistem Rp ' + nfDot(c.awal) : '') + '</span><em class="num">Rp ' + nfDot(c.basis) + '</em></div>' +
+      c.P.map(function (i) { var on = !!RUM.sel[i.nomor], s = st(i), u = Math.round(+i.umk || 0); if (on) run -= u;
+        return '<label class="rind-i"><input type="checkbox" data-rumi="' + esc(i.nomor) + '"' + (on ? ' checked' : '') + '><span class="a"><b>' + esc(umNama(i)) + ' · ' + esc(short(i.nomor)) + '</b><small>' + esc(kpTglS(i.tgl)) + (i.submit ? ' · submit ' + esc(kpTglS(i.submit)) : '') + '</small></span>' +
+          '<span class="n num"><small>Potongan UM</small>' + nfDot(u) + '</span><span class="n num"><small>Sisa UM</small>' + (on ? rinN(run) : '<i style="color:#9AA8B8">tidak dihitung</i>') + '</span><span class="pill ' + s[0] + '">' + s[1] + '</span></label>'; }).join('') + '</div>';
+    $('rumL').innerHTML = c.P.length ? h : h + '<div class="kp-empty">Belum ada invoice yang memotong uang muka.</div>';
+    $('rumS').innerHTML = '<b>Dicetak: ' + (c.um.length ? c.um.length + ' invoice UM + ' : '') + c.on.length + ' invoice progres</b> · sisa uang muka <b>Rp ' + rinN(c.sisa) + '</b> (' + umPct(c.sisa, c.basis) + ')' +
+      (c.off.length ? '<br><span style="color:#5B6B80">' + esc(c.off.map(umNama).join(', ')) + ' tidak dicentang → tidak dihitung. Bila ikut dihitung, sisa UM menjadi Rp ' + rinN(c.sisaAll) + '.</span>' : '');
+    $('rumU').textContent = RUM.u === 'INT' ? 'Internal: ditambah No. SAP, invoice yang tidak dihitung, dan perbandingan nilai BG Uang Muka yang aktif.' : 'Untuk pelanggan / owner: tanpa nomor SAP, tanpa tanda tangan (cukup kode cetak).';
+    document.querySelectorAll('[data-rumu]').forEach(function (b) { b.classList.toggle('on', b.dataset.rumu === RUM.u); });
+    $('rumL').querySelectorAll('[data-rumi]').forEach(function (x) { x.onchange = function () { if (x.checked) RUM.sel[x.dataset.rumi] = 1; else delete RUM.sel[x.dataset.rumi]; draw(); }; });
+  };
+  confirmDlg('Cetak rincian uang muka · ' + titleCaseS(p.pelanggan || '') + ' · ' + npp, html, 'Pratinjau & cetak', function () { rumGo(npp, RUM.u === 'INT'); });
+  var d = $('dlg'), rs = function () { d.style.maxWidth = ''; d.removeEventListener('close', rs); }; d.style.maxWidth = 'min(820px,96vw)'; d.addEventListener('close', rs);
+  document.querySelectorAll('[data-rumu]').forEach(function (b) { b.onclick = function () { RUM.u = b.dataset.rumu; draw(); }; });
+  document.querySelectorAll('[data-rumq]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var q = a.dataset.rumq;
+    c0.P.forEach(function (i) { var ok = q === 'all' || (q === 'sub' ? umSubOk(i) : q === 'paid' ? rinLun(i) || (+i.diterima || 0) > 0.5 : false); if (ok) RUM.sel[i.nomor] = 1; else delete RUM.sel[i.nomor]; });
+    draw(); }; });
+  draw();
+}
+function rumGo(npp, aku) {
+  var go = function () { printHtml(rumPage(npp, aku)); };
+  if (aku && !BG.rows) { toast('Menyiapkan rincian uang muka…'); call('apiBgList', [], function (r) { BG.rows = r.rows || []; BG.def = r.def || {}; BG.sheetUrl = r.sheetUrl || ''; go(); }, function () { go(); }); } else go();
+}
+function rumPage(npp, aku) {
+  var c = umCalc(npp, function (i) { return RUM.sel[i.nomor]; }), p = c.p, D = ttDmy, kota = (B.params && B.params.KOTA) || 'Jakarta', pel = bgPel(p.pelanggan) || {};
+  var kv = function (a, b) { return '<span>' + a + '</span><span>:</span><span>' + b + '</span>'; };
+  var I = function (a, b, x, y, z, w, cls) { return '<div class="rin-r rum-m' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span><span class="n">' + x + '</span><span class="n">' + y + '</span><span class="n">' + z + '</span><span class="n">' + w + '</span></div>'; };
+  var sap = function (i) { return aku && i.sap ? '<br><span class="rin-sub">SAP ' + esc(i.sap) + '</span>' : ''; };
+  var left = kv('Kepada', '<b>' + esc(String(p.pelanggan || '').toUpperCase()) + '</b>' + (pel.kode_bp ? '<br>(' + esc(pel.kode_bp) + ')' : '')) + kv('Proyek', esc(npp) + '<br>' + esc(String(p.pekerjaan || p.singkat || '').toUpperCase())) +
+    kv('No. kontrak/SPK', esc(p.kontrak || '-') + (p.tgl_kontrak ? ' · ' + D(p.tgl_kontrak) : ''));
+  var right = kv('Tanggal', D(B.today)) + (+p.nilai_ok ? kv('Nilai kontrak', nfDot(Math.round(+p.nilai_ok))) : '') + kv('Uang muka', nfDot(c.basis));
+  var kum = c.awal, last = '', body = I('INVOICE / TANGGAL', 'URAIAN', 'PROGRES<br>KUMULATIF', 'POTONGAN<br>UANG MUKA', 'KUMULATIF<br>DIPOTONG', 'SISA<br>UANG MUKA', 'tt-th');
+  if (c.um.length) c.um.forEach(function (i, ix) { body += I(esc(i.nomor) + '<br><span class="rin-sub">' + D(i.tgl) + '</span>', esc(umNama(i).toUpperCase()) + sap(i), '', '', ix === c.um.length - 1 ? '0' : '', ix === c.um.length - 1 ? rinN(c.basis) : ''); });
+  else body += I('', 'UANG MUKA', '', '', '0', rinN(c.basis));
+  if (c.awal) body += I('', 'PENGEMBALIAN UANG MUKA SEBELUM SISTEM', '', rinN(c.awal), rinN(kum), rinN(c.basis - kum));
+  c.on.forEach(function (i) { var u = Math.round(+i.umk || 0), pk = umKum(p, i); kum += u; if (pk) last = pk;
+    body += I(esc(i.nomor) + '<br><span class="rin-sub">' + D(i.tgl) + '</span>', esc(umNama(i).toUpperCase()) + sap(i), pk, rinN(u), rinN(kum), rinN(c.basis - kum)); });
+  body += I('', 'TOTAL', last, rinN(kum), rinN(kum), rinN(c.sisa), 'tt-tot rin-b');
+  body += '</div><div class="rum-box">' + kv('Uang muka', '<span class="n">' + rinN(c.basis) + '</span>') + kv('Sudah dikembalikan (dipotong)', '<span class="n">' + rinN(kum) + ' (' + umPct(kum, c.basis) + ')</span>') +
+    kv('<b>Sisa uang muka</b>', '<b class="n">' + rinN(c.sisa) + ' (' + umPct(c.sisa, c.basis) + ')</b>') + '</div>' +
+    '<div class="rin-note">Potongan uang muka setiap termin = progres kumulatif × uang muka − uang muka yang sudah dipotong sebelumnya. Sisa uang muka dipotong pada termin berikutnya dan habis pada progres 100%. Nilai sebelum PPN.';
+  if (aku && c.off.length) body += '<br>Belum diperhitungkan: ' + c.off.map(function (i) { return esc(umNama(i)) + ' (' + esc(short(i.nomor)) + (umSubOk(i) ? '' : ', belum disubmit') + ') potongan UM ' + rinN(i.umk); }).join('; ') + '. Bila ikut dihitung, sisa uang muka menjadi ' + rinN(c.sisaAll) + '.';
+  if (aku) (BG.rows || []).filter(function (r) { return r.status === 'AKTIF' && r.npp === npp && bgJenisKey(r.jenis) === 'UANG MUKA'; }).forEach(function (r) { var nv = Math.round(+r.nilai || 0), s = Math.max(0, c.sisa);
+    body += '</div><div class="rum-box">' + kv('BG Uang Muka aktif', esc(r.no_bg || r.id) + (r.sampai ? ' · berlaku s.d. ' + D(r.sampai) : '')) + kv('Nilai BG saat ini', rinN(nv)) + kv('<b>Nilai BG sesuai sisa UM</b>', '<b>' + rinN(s) + '</b>' + (nv > s ? ' (turun ' + rinN(nv - s) + ')' : '')); });
+  return '<div class="page rin-pg rum-pg"><div class="tt-c rin-c"><div class="tt-h"><b>RINCIAN PENGEMBALIAN UANG MUKA</b><span>' + (aku ? 'Internal · ' : '') + esc(kota) + ', ' + D(B.today) + '</span></div>' +
+    '<div class="tt-g"><div class="tt-kv">' + left + '</div><div class="tt-kv tt-kr">' + right + '</div></div><div class="tt-t">' + body + '</div>' +
+    '<div class="tt-f">Kode cetak: ' + rinKode().replace(/^RPI/, 'RUM') + '<span>' + (aku ? 'internal' : '') + '</span></div></div></div>';
+}
+/** kotak sisa UM di form perpanjangan / perubahan BG Uang Muka (hanya invoice yang sudah disubmit) */
+function bgUmBox(F) {
+  var c = F.npp ? umCalc(F.npp, umSubOk) : null; if (!c || !(c.basis > 0)) return '';
+  if (!c.lengkap) return '<div class="bgx-tip">💡 Sisa uang muka ' + esc(F.npp) + ' belum bisa dihitung: invoice lama belum menyimpan potongan UM (isi <b>UM sudah dikembalikan sebelum sistem</b> di Master Proyek).</div>';
+  var dip = c.awal + c.pot, s = Math.max(0, c.sisa), mk = !!(B.access && B.access.maker);
+  return '<div class="bgx-um"><b>💡 Sisa uang muka per ' + esc(tg(B.today)) + '</b><table><tr><td>Uang muka</td><td class="n">' + nfDot(c.basis) + '</td><td></td></tr><tr><td>Sudah dipotong (' + c.on.length + ' invoice' + (c.awal ? ' + sebelum sistem' : '') + ')</td><td class="n">' + nfDot(dip) + '</td><td class="s">' + umPct(dip, c.basis) + '</td></tr>' +
+    '<tr><td><b>Sisa uang muka</b></td><td class="n"><b>' + rinN(c.sisa) + '</b></td><td class="s">' + umPct(c.sisa, c.basis) + '</td></tr></table>' +
+    (c.off.length ? '<div class="s">Belum disubmit, tidak dihitung: ' + esc(c.off.map(function (i) { return umNama(i) + ' (potongan ' + nfDot(i.umk) + ')'; }).join(', ')) + '. Bila ikut dihitung, sisa UM ' + rinN(c.sisaAll) + '.</div>' : '') +
+    '<div style="margin-top:8px">' + (mk ? '<button class="btn sm primary" type="button" data-bga="umpakai">Pakai sisa UM sebagai nilai baru → Rp ' + nfDot(s) + '</button> ' : '') + '<button class="btn sm" type="button" data-bga="umcetak">' + ico('print') + ' Cetak rincian sisa UM</button></div></div>';
 }
 /** v2.14 Kartu Piutang dalam Excel: A4 lanskap, 1 halaman lebar, judul kolom mutasi berulang, angka tetap angka (SUM), blok TTD */
 function kpXlsx(k) {
@@ -8918,6 +9013,7 @@ function bgFormHtml(F) {
     h += '<div class="g4"><div><label>Persen (%)</label><input ' + a('pct') + ' value="' + esc(x.pct) + '" class="num" inputmode="decimal"></div><div><label>7. Nilai jaminan (Rp)</label><input ' + a('nilai') + ' value="' + (x.nilai ? nfDot(x.nilai) : '') + '" class="num" inputmode="decimal"></div>' +
       '<div><label>8. Diperlukan tanggal</label><input type="date" ' + a('perlu') + ' value="' + esc(x.perlu) + '"></div><div><label>9. Tanggal penerbitan</label><input type="date" ' + a('terbit') + ' value="' + esc(x.terbit) + '"></div></div>';
     h += '<div class="g2b"><div><label>Catatan nilai (opsional)</label><input ' + a('nilaiKet') + ' value="' + esc(x.nilaiKet) + '" placeholder="mis. (20% dari nilai kontrak)"></div><div><label>Lampiran (tercetak tebal)</label><div class="bgx-lc">' + BG_LAMP.map(function (y) { return '<button type="button" data-bgil="' + y[0] + '" data-bgij="' + esc(j) + '" class="' + (x.lamp[y[0]] ? 'on' : '') + '" title="' + esc(y[1]) + '">' + y[0] + ')</button>'; }).join('') + '<span class="tg">' + esc(BG_LAMP.filter(function (y) { return x.lamp[y[0]]; }).map(function (y) { return y[1].replace(/\s*\(.*$/, ''); }).join(' · ') || '—') + '</span></div></div></div>';
+    if (j === 'PERUBAHAN' && F.perJenis === 'UANG MUKA') h += bgUmBox(F); // v228g
     if (multi && !F.jwSame) h += '<label>6. Jangka waktu</label>' + bgJwHtml(F, bgRule(F, j), j, j);
     h += bgResHtml(F, j) + '</div></div>';
   });
@@ -9563,6 +9659,9 @@ function bgAct(k) {
   if (k === 'new') { BG.form = bgNewForm(); BG.sel = ''; BG.act = ''; BG.imp = null; BG.showList = false; BG.dTab = 0; return bgRender(); }
   if (k === 'cancel') { BG.form = null; BG.showList = false; return bgRender(); }
   if (k === 'list') { BG.showList = !BG.showList; return bgRender(); }
+  // v228g: sisa uang muka (invoice yang sudah disubmit) untuk perpanjangan / perubahan BG UM
+  if (k === 'umcetak') { var un = (BG.form && BG.form.npp) || (r && r.npp); return un ? rumPick(un) : toast('BG ini belum terhubung ke NPP.'); }
+  if (k === 'umpakai') { var F3 = BG.form, c3 = F3 && F3.npp ? umCalc(F3.npp, umSubOk) : null; if (!c3) return; var x3 = F3.it[F3.list[0]]; x3.nilai = Math.max(0, c3.sisa); x3.nilaiManual = true; x3.nilaiKet = '(sisa uang muka belum dikembalikan per ' + tglIndo(B.today) + ')'; bgCalc(F3); bgRender(); return toast('Nilai jaminan diisi sisa uang muka Rp ' + nfDot(x3.nilai) + ' — periksa lalu simpan.'); }
   if (k === 'up') { if (BG.form && !confirm('Tutup form permohonan yang sedang diisi?')) return; BG.form = null; BG.act = ''; BG.imp = null; BG.up = BG.up || { items: [], busy: false, reading: false }; bgRender(); var fi = $('bgUpF'); if (fi && !BG.up.items.length) fi.click(); return; }
   if (k === 'upx') { if (BG.up.reading || BG.up.busy) return toast('Tunggu proses selesai.'); if (BG.up.items.some(function (x) { return !x.done; }) && !confirm('Tutup tanpa menyimpan scan yang sudah dibaca?')) return; BG.up = null; return bgRender(); }
   if (k === 'upgo') return bgUpGo();
