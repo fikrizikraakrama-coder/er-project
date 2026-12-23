@@ -2161,7 +2161,8 @@ function pushMemorial_(res, months) {
     if (last0 >= 4) sh.getRange(4, 15, last0 - 3, 2).getValues().forEach(function (r) { var k = String(r[1]).trim(); if (k && r[0] === true) cur[k] = true; });
     var rows = [], firsts = [], lasts = [], bat = [], no = 0;
     T.blocks.forEach(function (b) {
-      no++; if (/^BATAL/i.test(String(b.status || ''))) bat.push({ r: rows.length, n: b.rows.length }); // v228d: blok invoice batal → merah var td = 0, tk = 0; b.rows.forEach(function (r) { td += Number(r.debet) || 0; tk += Number(r.kredit) || 0; });
+      no++; var td = 0, tk = 0; b.rows.forEach(function (r) { td += Number(r.debet) || 0; tk += Number(r.kredit) || 0; });
+      if (/^BATAL/i.test(String(b.status || ''))) bat.push({ r: rows.length, n: b.rows.length }); // v228e: blok invoice batal → merah
       var v = b.verif || !!cur[b.kode]; if (v && !b.verif) extra[b.kode] = true;
       var base = String(b.status || '').replace(/^✓ DIVERIFIKASI( · )?/, '');
       var st = v ? '✓ DIVERIFIKASI' + (/DIKOREKSI/.test(base) ? ' · ' + base : '') : (base || (/-K\d+$/.test(b.kode) ? 'KOREKSI' : 'BARU'));
